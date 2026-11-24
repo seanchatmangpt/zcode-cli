@@ -31,16 +31,10 @@
 }
 ```
 
-## 2. Dry-Run Soundness Check
+## 2. Execute Live
 
 ```bash
-node /Users/sac/zcode-cli/bin/zcode.js run workflow.json --dry-run
+node /Users/sac/zcode-cli/bin/zcode.js run workflow.json --out-dir /tmp/ops-out
 ```
 
-## 3. Execute Live
-
-```bash
-node /Users/sac/zcode-cli/bin/zcode.js run workflow.json --live --out-dir /tmp/ops-out
-```
-
-Exits `0` (`ALIVE`) when `fitness === 1.0 && soundTermination === true`, writing `run_receipt.json` and `ocel/workflow.ocel.json`.
+Exits `0` (`ALIVE`) when `fitness === 1.0 && soundTermination === true`, writing `run_receipt.json`, `ocel/workflow.ocel.json`, and `ocel/workflow.ocel.mmd`.

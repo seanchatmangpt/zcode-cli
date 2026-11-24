@@ -1,6 +1,7 @@
 /**
  * Composite POWL transition router: dispatches each activity to its declared
- * executor (`mcp` | `a2a` | `http` | `cmd` | `zcode`) in one sound Workflow Net.
+ * live executor (`mcp` | `a2a` | `http` | `cmd` | `zcode`) in one sound Workflow Net.
+ * No dry-run short-circuit exists; every transition executes its real backend.
  */
 
 import type { ExecutionOutcome, Transition } from "../../powl-ocel-orchestrator.ts";
@@ -13,7 +14,6 @@ import type { TransitionExecutorFn, TransitionSpec } from "./types.ts";
 
 export interface CompositeExecutorOptions {
   executors: Record<string, TransitionSpec>;
-  dryRun?: boolean;
   logDir?: string;
 }
 
@@ -26,14 +26,6 @@ export function createCompositeExecutor(opts: CompositeExecutorOptions): Transit
         ok: false,
         exitCode: 2,
         detail: `no executor configured for transition "${key}"`
-      };
-    }
-
-    if (opts.dryRun) {
-      return {
-        ok: true,
-        exitCode: 0,
-        detail: `dry-run:${spec.kind}:${key}`
       };
     }
 

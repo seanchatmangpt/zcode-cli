@@ -77,10 +77,11 @@ export function ocelToMermaid(log: Ocel2Log, title?: string): string {
     lines.push(`  ${a} --> ${b}`);
   }
 
-  // E2O edges (skip noisy workflow-wide edges if artifact edges exist, or show all qualifiers)
+  // E2O edges (omit redundant per-event `workflow` edges; O2O `part_of` already links artifacts to workflow)
   for (const ev of events) {
     const from = `ev_${safeId(ev.id)}`;
     for (const rel of ev.relationships ?? []) {
+      if (rel.qualifier === "workflow") continue;
       const to = `obj_${safeId(rel.objectId)}`;
       lines.push(`  ${from} -. "${escLabel(rel.qualifier)}" .-> ${to}`);
     }

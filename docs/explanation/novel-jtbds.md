@@ -14,9 +14,6 @@
 ## Running Any Template
 
 ```bash
-# Validate POWL soundness & dry-run replay
-node /Users/sac/zcode-cli/bin/zcode.js run examples/workflows/01-vendor-security-airlock.json --dry-run
-
 # Execute live once endpoints/MCP servers are configured
-node /Users/sac/zcode-cli/bin/zcode.js run examples/workflows/01-vendor-security-airlock.json --live
+node /Users/sac/zcode-cli/bin/zcode.js run examples/workflows/01-vendor-security-airlock.json --out-dir /tmp/airlock-out
 ```

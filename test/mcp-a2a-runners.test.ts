@@ -156,7 +156,7 @@ describe("Universal MCP / A2A / HTTP / Command POWL runners (Chicago zero-mock)"
     writeFileSync(wfPath, JSON.stringify(doc, null, 2));
 
     try {
-      const proc = Bun.spawn(["node", ZCODE_JS, "run", wfPath, "--live", "--out-dir", outDir], {
+      const proc = Bun.spawn(["node", ZCODE_JS, "run", wfPath, "--out-dir", outDir], {
         cwd: ROOT,
         stdout: "pipe",
         stderr: "pipe"
