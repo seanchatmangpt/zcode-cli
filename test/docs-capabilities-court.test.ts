@@ -162,7 +162,7 @@ describe("Executable Diátaxis capabilities court (real bin/zcode.js)", () => {
         cwd: ROOT,
         encoding: "utf8"
       });
-      expect([0, 2]).toContain(r.status);
+      expect([0, 2]).toContain(r.status ?? -1);
       expect(`${r.stdout}${r.stderr}`.trim().length).toBeGreaterThan(0);
     }
   });

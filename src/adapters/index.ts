@@ -22,6 +22,7 @@ export * from "./castle-publish.ts";
 export * from "./foundry-loop.ts";
 export * from "./repo-verifier-court.ts";
 export * from "./zcode-executor.ts";
+export * from "./executors/index.ts";
 export * from "./ui-layout-court.ts";
 
 import { existsSync, readFileSync } from "node:fs";

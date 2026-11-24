@@ -54,6 +54,7 @@ import { runPartsCommand } from "./parts-cli.ts";
 import { runPluginCommand } from "./plugin-cli.ts";
 import { runComplianceCommand, resolveComplianceTomlPath } from "./compliance-cli.ts";
 import { runFoundryCommand } from "./foundry-cli.ts";
+import { runWorkflowCommand } from "./run-cli.ts";
 import {
   ComplianceRefusalError,
   isHighRiskProfile,
@@ -1026,6 +1027,10 @@ export async function main(args: string[]): Promise<number> {
   // HITL-free POWL/OCEL foundry CLI (hermetic pre-bootstrap dispatch).
   const foundryCommand = await runFoundryCommand(args);
   if (foundryCommand !== undefined) return foundryCommand;
+
+  // Universal MCP/A2A/HTTP/Command POWL workflow runner CLI.
+  const workflowCommand = await runWorkflowCommand(args);
+  if (workflowCommand !== undefined) return workflowCommand;
 
   if (!existsSync(runtimePath)) {
     console.error(
