@@ -1,0 +1,73 @@
+{
+  "id": "20-agent-ggen-ecosystem-upgrade",
+  "powl": {
+    "kind": "partial_order",
+    "id": "20-agent-ggen-ecosystem-upgrade",
+    "children": [
+      { "kind": "activity", "id": "A01", "label": "ggen Topology Explorer (readonly)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A02", "label": "ggen-marketplace Governance Explorer (readonly)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A03", "label": "ggen_igniter Sync & Clock Explorer (readonly)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A04", "label": "Cross-Repo Seam & Contract Explorer (readonly)", "objectType": "Artifact" },
+
+      { "kind": "activity", "id": "A05", "label": "ggen Independent Court Author", "objectType": "Artifact", "targetFile": "tests/upgrade_court_test.rs" },
+      { "kind": "activity", "id": "A06", "label": "ggen-marketplace Independent Court Author", "objectType": "Artifact", "targetFile": "tests/test_upgrade_court.py" },
+      { "kind": "activity", "id": "A07", "label": "ggen_igniter Independent Court Author", "objectType": "Artifact", "targetFile": "test/upgrade_court_test.exs" },
+
+      { "kind": "activity", "id": "A08", "label": "ggen sJira, POWL Bridge & rmcp Hardening", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A09", "label": "ggen Taffy AOT Layout Pre-Flight Gate", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A10", "label": "ggen-marketplace Court & Truex Upgrade", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A11", "label": "ggen-marketplace ABB/SBB Pack Qualification", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A12", "label": "ggen_igniter Clean-Room Sync & Clock Purity Upgrade", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A13", "label": "ggen_igniter Auto-Emitted Playwright Spatial Court", "objectType": "Artifact" },
+
+      { "kind": "activity", "id": "A14", "label": "End-to-End Spine Integrator", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A15", "label": "Anti-Vacuity Mutation Prover", "objectType": "Artifact" },
+
+      { "kind": "activity", "id": "A16", "label": "Rubric Reviewer 1 (ggen + marketplace)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A17", "label": "Rubric Reviewer 2 (igniter + OCEL)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A18", "label": "Adversarial Challenger 1 (paths/SHAs/FM-CONFIG-101)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A19", "label": "Adversarial Challenger 2 (mutations/clock/digests)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "A20", "label": "Zero-Context Victory Auditor & 5-Field Chatman Receipt", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["A01", "A05"], ["A02", "A05"], ["A03", "A05"], ["A04", "A05"],
+      ["A01", "A06"], ["A02", "A06"], ["A03", "A06"], ["A04", "A06"],
+      ["A01", "A07"], ["A02", "A07"], ["A03", "A07"], ["A04", "A07"],
+
+      ["A05", "A08"], ["A06", "A10"], ["A07", "A12"],
+      ["A08", "A09"], ["A10", "A11"], ["A12", "A13"],
+
+      ["A09", "A14"], ["A11", "A14"], ["A13", "A14"],
+      ["A14", "A15"],
+
+      ["A15", "A16"], ["A15", "A17"], ["A15", "A18"], ["A15", "A19"],
+      ["A16", "A20"], ["A17", "A20"], ["A18", "A20"], ["A19", "A20"]
+    ]
+  },
+  "executors": {
+    "A01": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 12, "repoInstructions": "Read-only survey A01: record HEAD SHA, dirty count, GGEN_BIN ancestry (>= fd4f99bbd), inspect powl_bridge.rs, ggen sjira, and ggen-mcp. Write .zcode/survey/ggen_topology.toml." },
+    "A02": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_marketplace.py"] },
+    "A03": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 12, "repoInstructions": "Read-only survey A03: record HEAD SHA, check ggen_igniter.pack.lock, verify zero generated/ dirs, grep domain modules for DateTime.utc_now/System.os_time, audit sjira-loop recipes. Write .zcode/survey/igniter_topology.toml." },
+    "A04": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_seams.py"] },
+
+    "A05": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 16, "repoInstructions": "Author independent Chicago tests under tests/upgrade_court_* for ggen sjira frontier, ggen-mcp stdio introspection, and Taffy AOT layout pre-flight." },
+    "A06": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen-marketplace", "maxTurns": 16, "repoInstructions": "Author independent zero-mock tests in tests/test_upgrade_court.py for minimal pack.toml, ASK refusal, shui: admission, double-run marketplace.py check, and FM-CONFIG-101." },
+    "A07": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 16, "repoInstructions": "Author independent ExUnit tests under test/upgrade_court_*_test.exs for clean-room sync, zero generated/ dirs, Edge-Shell Clock Injection, sjira-loop live exit 2, and Playwright Spatial Court." },
+
+    "A08": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 20, "repoInstructions": "Harden ggen sjira (zero TTY, 0/1/2/3 exit codes), audit 64-op cap in powl_bridge.rs, verify ggen-mcp stdio introspection." },
+    "A09": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 20, "repoInstructions": "Implement/upgrade #![no_std] Taffy AOT layout pre-flight gate across 6 canonical widths + WCAG 1.4.12 1.5x text expansion." },
+    "A10": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen-marketplace", "maxTurns": 20, "repoInstructions": "Admit shui: in gates/000_forbid_private_namespaces.rq, enforce minimal pack.toml, reject ASK gates, enforce double-run marketplace.py check & FM-CONFIG-101." },
+    "A11": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen-marketplace", "maxTurns": 20, "repoInstructions": "Double-qualify packs/htn-fond-powl2-compiler-pack and standardize ABB/SBB + shui: Mobile UI Layout Pack." },
+    "A12": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 20, "repoInstructions": "Enforce clean-room sync (git diff --exit-code == 0, zero generated/ dirs), Edge-Shell Clock Injection static check, and sjira-loop parity." },
+    "A13": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 20, "repoInstructions": "Auto-emit zero-mock Playwright Spatial Court alongside Mode B Tailwind v4 / AshSurface projections sweeping 9 canonical viewports." },
+
+    "A14": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 24, "repoInstructions": "End-to-end spine integration across ~/ggen, ~/ggen-marketplace, ~/ggen_igniter: rebuild ggen, double-pass marketplace.py check, lock SHA-256 in ggen_igniter.pack.lock, run Wave 1 courts." },
+    "A15": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 20, "repoInstructions": "Anti-vacuity mutation drill: inject & revert 4 defects (ASK gate, private IRI, DateTime.utc_now/0, layout overflow), proving EXIT 0 -> EXIT 1 and clean post-revert git status." },
+
+    "A16": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 12, "repoInstructions": "Read-only Rubric Reviewer 1: score ggen and ggen-marketplace deliverables against Section 0 invariants and Wave 1-3 gates." },
+    "A17": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 12, "repoInstructions": "Read-only Rubric Reviewer 2: score ggen_igniter, cross-repo lock parity, and OCEL 2.0 telemetry." },
+    "A18": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 12, "repoInstructions": "Read-only Adversarial Challenger 1: falsify claimed paths, commit SHAs, GGEN_BIN ancestry, generated/ absence, and FM-CONFIG-101." },
+    "A19": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 12, "repoInstructions": "Read-only Adversarial Challenger 2: falsify anti-vacuity mutation receipts, clock purity, capsule determinism, and honest standing." },
+    "A20": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 16, "repoInstructions": "Zero-Context Victory Auditor: independently re-run all verification commands across all 3 repos and emit the 5-field Chatman Receipt validated against ~/.zcode/dfcm/receipt.schema.json." }
+  }
+}
