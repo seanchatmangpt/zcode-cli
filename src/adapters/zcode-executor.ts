@@ -36,13 +36,24 @@ const TRANSPORT_BACKPRESSURE_RE =
 
 export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: string } {
   const here = dirname(fileURLToPath(import.meta.url));
+  // 1. Bundled inside bin/zcode.js (import.meta.url is .../bin/zcode.js)
+  const bundledJs = join(here, "zcode.js");
+  if (existsSync(bundledJs)) {
+    return { runtimeBin: "node", scriptPath: bundledJs };
+  }
+  // 2. Unbundled under src/adapters/zcode-executor.ts
   const repoRoot = resolve(here, "../..");
   const jsBin = join(repoRoot, "bin", "zcode.js");
   if (existsSync(jsBin)) {
     return { runtimeBin: "node", scriptPath: jsBin };
   }
   const tsBin = join(repoRoot, "bin", "zcode.ts");
-  return { runtimeBin: "bun", scriptPath: tsBin };
+  if (existsSync(tsBin)) {
+    return { runtimeBin: "bun", scriptPath: tsBin };
+  }
+  // 3. Fallback to currently executing CLI entrypoint
+  const argv1 = process.argv[1] ? resolve(process.argv[1]) : tsBin;
+  return { runtimeBin: argv1.endsWith(".ts") ? "bun" : "node", scriptPath: argv1 };
 }
 
 export function buildTransitionPrompt(
@@ -94,6 +105,8 @@ export function createZcodeAgentExecutor(
       prompt,
       "--mode",
       "yolo",
+      "--output-format",
+      "stream-json",
       "--max-turns",
       String(maxTurns)
     ];
