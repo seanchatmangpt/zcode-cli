@@ -154,6 +154,17 @@ bun test test/powl-ocel-chicago.test.ts
 
 ---
 
+## Documentation (Diátaxis)
+
+Start at [docs/README.md](docs/README.md):
+
+- **Tutorials:** [First HITL-Free Foundry Run](docs/tutorials/01-first-hitl-free-foundry-run.md) · [Claude Code Parity (Headless)](docs/tutorials/02-claude-code-parity-headless.md)
+- **How-to Guides:** [Finish a Codebase Without HITL](docs/how-to/finish-a-codebase-without-hitl.md) · [Debug Refused Cycles](docs/how-to/debug-refused-cycles.md) · [Add a Custom Court](docs/how-to/add-a-custom-transition-court.md) · [Enable Compliance & OCEL Audit](docs/how-to/enable-compliance-and-ocel-audit.md)
+- **Reference:** [CLI Reference](docs/reference/cli.md) · [Configuration](docs/reference/configuration.md) · [Receipts & OCEL 2.0 Schema](docs/reference/receipts-and-ocel-schema.md)
+- **Explanation:** [Process Intelligence & POWL v2](docs/explanation/process-intelligence-and-powl.md) · [Fail-Closed Standing & Rollback](docs/explanation/fail-closed-standing-and-rollback.md) · [Gall's Law Adapter Spine](docs/explanation/galls-law-adapter-spine.md)
+
+---
+
 ## License
 
 `zcode-cli` source code is MIT licensed. Bundled upstream ZCode runtime artifacts retain their respective licenses (see `LICENSES/` and `docs/THIRD_PARTY_CONTENT.md`).
