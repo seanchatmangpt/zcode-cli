@@ -2,17 +2,26 @@
 
 `zcode-cli` includes a built-in EU AI Act compliance CLI (`zcode compliance`) and credential-redacted OCEL 2.0 telemetry.
 
-## 1. Initialize Compliance Configuration
+## 1. Inspect Active Compliance Profile & Capabilities
 
 ```bash
-node /Users/sac/zcode-cli/bin/zcode.js compliance init
+node /Users/sac/zcode-cli/bin/zcode.js compliance info
 ```
 
-## 2. Run Discovery & Alignment Checks
+## 2. Generate Risk Register, Annex IV, and Assessment Artifacts
+
+Supported `zcode compliance` subcommands:
+- `info` — inspect active compliance profile and config
+- `risk-register` — emit AIRO risk register
+- `annex-iv` — generate Annex IV technical documentation
+- `assess` — run compliance conformance assessment
+- `doc` — generate compliance documentation bundle
+- `deployer-check` — verify deployer obligations
+- `fria-export` — export Fundamental Rights Impact Assessment
 
 ```bash
-node /Users/sac/zcode-cli/bin/zcode.js compliance discover
-node /Users/sac/zcode-cli/bin/zcode.js compliance align
+node /Users/sac/zcode-cli/bin/zcode.js compliance risk-register
+node /Users/sac/zcode-cli/bin/zcode.js compliance assess
 ```
 
 ## 3. Enable OCEL 2.0 Capture on Headless Runs

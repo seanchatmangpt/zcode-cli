@@ -39,7 +39,7 @@ zcode foundry [--repo <path>]... [--all] [--candidates <jsonl>]
 
 ## Other Subcommands
 
-- `zcode compliance` — EU AI Act discovery, alignment, dossiers, and oversight CLI.
+- `zcode compliance <subcommand>` — EU AI Act compliance CLI (`info`, `risk-register`, `annex-iv`, `assess`, `doc`, `deployer-check`, `fria-export`).
 - `zcode gall` — Gall's Law work-lease lifecycle commands.
 - `zcode evidence` — Evidence inspection and receipt verification.
 - `zcode parts` — Runtime parts management.
