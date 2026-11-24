@@ -1,0 +1,28 @@
+{
+  "id": "ggen-mcp-live",
+  "powl": {
+    "kind": "partial_order",
+    "id": "ggen-mcp-live",
+    "children": [
+      { "kind": "activity", "id": "ggen-capabilities", "label": "Query ggen-mcp capability status", "objectType": "Artifact" },
+      { "kind": "activity", "id": "ggen-frontmatter-schema", "label": "Query ggen-mcp frontmatter schema", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["ggen-capabilities", "ggen-frontmatter-schema"]
+    ]
+  },
+  "executors": {
+    "ggen-capabilities": {
+      "kind": "mcp",
+      "command": ["/Users/sac/ggen/target/debug/ggen-mcp"],
+      "tool": "ggen_capability_status",
+      "arguments": { "root": "/Users/sac/ggen" }
+    },
+    "ggen-frontmatter-schema": {
+      "kind": "mcp",
+      "command": ["/Users/sac/ggen/target/debug/ggen-mcp"],
+      "tool": "ggen_frontmatter_schema",
+      "arguments": {}
+    }
+  }
+}

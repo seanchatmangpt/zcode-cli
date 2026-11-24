@@ -151,7 +151,7 @@ async function executeMcpStdio(spec: McpTransitionSpec, timeoutMs: number): Prom
       }
     });
 
-    // Send initialize + tools/call as newline-delimited JSON-RPC 2.0
+    // Send initialize + notifications/initialized + tools/call as newline-delimited JSON-RPC 2.0 (rmcp compatible)
     const initMsg = JSON.stringify({
       jsonrpc: "2.0",
       id: 1,
@@ -162,13 +162,18 @@ async function executeMcpStdio(spec: McpTransitionSpec, timeoutMs: number): Prom
         clientInfo: { name: "zcode-cli", version: "27.1.1" }
       }
     });
+    const initializedNote = JSON.stringify({
+      jsonrpc: "2.0",
+      method: "notifications/initialized",
+      params: {}
+    });
     const callMsg = JSON.stringify({
       jsonrpc: "2.0",
       id: 2,
       method: "tools/call",
       params: { name: spec.tool, arguments: spec.arguments ?? {} }
     });
-    child.stdin.write(`${initMsg}\n${callMsg}\n`);
+    child.stdin.write(`${initMsg}\n${initializedNote}\n${callMsg}\n`);
   });
 }
 
