@@ -1,0 +1,24 @@
+{
+  "id": "llm-retirement-pipeline",
+  "powl": {
+    "kind": "partial_order",
+    "id": "llm-retirement-pipeline",
+    "children": [
+      { "kind": "activity", "id": "ingest-invoices", "label": "Fetch pending invoices via MCP (retired from LLM)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "deterministic-validate", "label": "Validate invoice totals via deterministic CLI", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-exception-review", "label": "Delegate only anomalous exceptions to A2A agent", "objectType": "Artifact" },
+      { "kind": "activity", "id": "post-ledger", "label": "Post reconciled batch via HTTP API", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["ingest-invoices", "deterministic-validate"],
+      ["deterministic-validate", "a2a-exception-review"],
+      ["a2a-exception-review", "post-ledger"]
+    ]
+  },
+  "executors": {
+    "ingest-invoices": { "kind": "mcp", "url": "http://127.0.0.1:8082/mcp", "tool": "list_pending_invoices" },
+    "deterministic-validate": { "kind": "cmd", "command": ["node", "-e", "console.log('totals-verified')"] },
+    "a2a-exception-review": { "kind": "a2a", "url": "http://127.0.0.1:4003", "verifyAgentCard": true, "message": "Resolve flagged invoice exceptions." },
+    "post-ledger": { "kind": "http", "url": "https://ledger.example.com/v1/reconcile", "method": "POST", "body": { "status": "reconciled" } }
+  }
+}

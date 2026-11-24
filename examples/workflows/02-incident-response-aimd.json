@@ -1,0 +1,27 @@
+{
+  "id": "incident-response-aimd",
+  "powl": {
+    "kind": "partial_order",
+    "id": "incident-response-aimd",
+    "children": [
+      { "kind": "activity", "id": "probe-health", "label": "Probe production health endpoint", "objectType": "Artifact" },
+      { "kind": "activity", "id": "mcp-fetch-logs", "label": "Query observability MCP for error spikes", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-triage", "label": "Delegate root-cause triage to A2A SRE agent", "objectType": "Artifact" },
+      { "kind": "activity", "id": "mcp-apply-mitigation", "label": "Apply bounded mitigation via ops MCP", "objectType": "Artifact" },
+      { "kind": "activity", "id": "verify-recovery", "label": "Verify post-mitigation health endpoint", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["probe-health", "a2a-triage"],
+      ["mcp-fetch-logs", "a2a-triage"],
+      ["a2a-triage", "mcp-apply-mitigation"],
+      ["mcp-apply-mitigation", "verify-recovery"]
+    ]
+  },
+  "executors": {
+    "probe-health": { "kind": "http", "url": "https://api.example.com/healthz", "method": "GET", "expectedStatus": [200] },
+    "mcp-fetch-logs": { "kind": "mcp", "url": "http://127.0.0.1:8081/mcp", "tool": "query_recent_errors", "arguments": { "windowMinutes": 15 } },
+    "a2a-triage": { "kind": "a2a", "url": "http://127.0.0.1:4002", "verifyAgentCard": true, "message": "Identify root cause and select safe bounded mitigation." },
+    "mcp-apply-mitigation": { "kind": "mcp", "url": "http://127.0.0.1:8081/mcp", "tool": "scale_or_rollback", "arguments": { "dryRun": false } },
+    "verify-recovery": { "kind": "http", "url": "https://api.example.com/healthz", "method": "GET", "expectedStatus": [200] }
+  }
+}

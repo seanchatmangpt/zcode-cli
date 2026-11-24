@@ -1,0 +1,33 @@
+{
+  "id": "sovereign-a2a-supply-chain",
+  "powl": {
+    "kind": "partial_order",
+    "id": "sovereign-a2a-supply-chain",
+    "children": [
+      { "kind": "activity", "id": "a2a-legal-review", "label": "Delegate contract review to external Legal A2A peer (with failover)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-tax-check", "label": "Delegate tax compliance to external Tax A2A peer (with failover)", "objectType": "Artifact" },
+      { "kind": "activity", "id": "publish-approval", "label": "Publish cross-org approval receipt via HTTP", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["a2a-legal-review", "publish-approval"],
+      ["a2a-tax-check", "publish-approval"]
+    ]
+  },
+  "executors": {
+    "a2a-legal-review": {
+      "kind": "a2a",
+      "url": "http://127.0.0.1:4010",
+      "fallbackUrls": ["http://127.0.0.1:4011"],
+      "verifyAgentCard": true,
+      "message": "Verify MSA clauses against standard redlines."
+    },
+    "a2a-tax-check": {
+      "kind": "a2a",
+      "url": "http://127.0.0.1:4020",
+      "fallbackUrls": ["http://127.0.0.1:4021"],
+      "verifyAgentCard": true,
+      "message": "Validate VAT/GST jurisdiction and withholding rules."
+    },
+    "publish-approval": { "kind": "http", "url": "https://erp.example.com/v1/approvals", "method": "POST", "body": { "approved": true } }
+  }
+}

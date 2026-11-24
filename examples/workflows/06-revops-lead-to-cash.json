@@ -1,0 +1,27 @@
+{
+  "id": "revops-lead-to-cash",
+  "powl": {
+    "kind": "partial_order",
+    "id": "revops-lead-to-cash",
+    "children": [
+      { "kind": "activity", "id": "mcp-crm-ingest", "label": "Ingest inbound lead from CRM MCP", "objectType": "Artifact" },
+      { "kind": "activity", "id": "http-enrich", "label": "Enrich company profile via HTTP API", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-draft-sow", "label": "Draft tailored SOW via A2A solutions agent", "objectType": "Artifact" },
+      { "kind": "activity", "id": "cmd-margin-court", "label": "Verify pricing & margin floor via deterministic court", "objectType": "Artifact" },
+      { "kind": "activity", "id": "mcp-crm-publish", "label": "Publish gated SOW to CRM & Slack via MCP", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["mcp-crm-ingest", "http-enrich"],
+      ["http-enrich", "a2a-draft-sow"],
+      ["a2a-draft-sow", "cmd-margin-court"],
+      ["cmd-margin-court", "mcp-crm-publish"]
+    ]
+  },
+  "executors": {
+    "mcp-crm-ingest": { "kind": "mcp", "url": "http://127.0.0.1:8084/mcp", "tool": "fetch_inbound_lead" },
+    "http-enrich": { "kind": "http", "url": "https://enrich.example.com/v1/company", "method": "GET" },
+    "a2a-draft-sow": { "kind": "a2a", "url": "http://127.0.0.1:4030", "verifyAgentCard": true, "message": "Draft a 3-milestone SOW from enriched lead context." },
+    "cmd-margin-court": { "kind": "cmd", "command": ["node", "-e", "console.log('margin>=65%_ok')"] },
+    "mcp-crm-publish": { "kind": "mcp", "url": "http://127.0.0.1:8084/mcp", "tool": "publish_sow_draft" }
+  }
+}

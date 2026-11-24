@@ -1,0 +1,27 @@
+{
+  "id": "vendor-security-airlock",
+  "powl": {
+    "kind": "partial_order",
+    "id": "vendor-security-airlock",
+    "children": [
+      { "kind": "activity", "id": "scan-secrets", "label": "Run gitleaks secret scan", "objectType": "Artifact" },
+      { "kind": "activity", "id": "scan-vuln", "label": "Run trivy vulnerability scan", "objectType": "Artifact" },
+      { "kind": "activity", "id": "mcp-sbom-license", "label": "Query MCP SBOM & license registry", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-risk-synthesis", "label": "Delegate risk synthesis to A2A security specialist", "objectType": "Artifact" },
+      { "kind": "activity", "id": "emit-compliance-info", "label": "Emit compliance profile snapshot", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["scan-secrets", "a2a-risk-synthesis"],
+      ["scan-vuln", "a2a-risk-synthesis"],
+      ["mcp-sbom-license", "a2a-risk-synthesis"],
+      ["a2a-risk-synthesis", "emit-compliance-info"]
+    ]
+  },
+  "executors": {
+    "scan-secrets": { "kind": "cmd", "command": ["gitleaks", "detect", "--no-git", "--source", "."] },
+    "scan-vuln": { "kind": "cmd", "command": ["trivy", "fs", "--quiet", "."] },
+    "mcp-sbom-license": { "kind": "mcp", "url": "http://127.0.0.1:8080/mcp", "tool": "check_sbom_licenses", "arguments": { "policy": "strict" } },
+    "a2a-risk-synthesis": { "kind": "a2a", "url": "http://127.0.0.1:4001", "verifyAgentCard": true, "message": "Synthesize vendor security airlock findings into an executive risk verdict." },
+    "emit-compliance-info": { "kind": "cmd", "command": ["node", "bin/zcode.js", "compliance", "info"] }
+  }
+}

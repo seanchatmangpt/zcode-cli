@@ -1,0 +1,24 @@
+{
+  "id": "regulated-evidence-factory",
+  "powl": {
+    "kind": "partial_order",
+    "id": "regulated-evidence-factory",
+    "children": [
+      { "kind": "activity", "id": "mcp-load-case", "label": "Load regulated case record via MCP", "objectType": "Artifact" },
+      { "kind": "activity", "id": "a2a-policy-eval", "label": "Evaluate decision policy via A2A compliance agent", "objectType": "Artifact" },
+      { "kind": "activity", "id": "emit-risk-register", "label": "Emit AIRO risk register artifact", "objectType": "Artifact" },
+      { "kind": "activity", "id": "archive-evidence", "label": "Archive receipted decision via HTTP webhook", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["mcp-load-case", "a2a-policy-eval"],
+      ["a2a-policy-eval", "emit-risk-register"],
+      ["emit-risk-register", "archive-evidence"]
+    ]
+  },
+  "executors": {
+    "mcp-load-case": { "kind": "mcp", "url": "http://127.0.0.1:8083/mcp", "tool": "get_case_dossier", "arguments": { "redactPii": true } },
+    "a2a-policy-eval": { "kind": "a2a", "url": "http://127.0.0.1:4004", "verifyAgentCard": true, "message": "Evaluate case against EU AI Act Annex IV obligations." },
+    "emit-risk-register": { "kind": "cmd", "command": ["node", "bin/zcode.js", "compliance", "info"] },
+    "archive-evidence": { "kind": "http", "url": "https://audit.example.com/v1/evidence", "method": "POST", "body": { "schema": "ocel-2.0" } }
+  }
+}
