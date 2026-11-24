@@ -14,6 +14,7 @@ import {
   executePowlWithTokenReplay,
   validatePowlTree
 } from "./powl-ocel-orchestrator.ts";
+import { ocelToMermaid } from "./ocel-mermaid.ts";
 
 export async function runWorkflowCommand(args: string[]): Promise<number | undefined> {
   if (args[0] !== "run") return undefined;
@@ -74,6 +75,9 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
   const run = await executePowlWithTokenReplay(doc.powl, executor, {
     outputDir: join(outDir, "ocel")
   });
+
+  const mermaidPath = join(outDir, "ocel", "workflow.ocel.mmd");
+  writeFileSync(mermaidPath, ocelToMermaid(run.ocel, run.workflowId));
 
   const allAlive = run.replay.soundTermination && run.replay.fitness === 1.0;
   const standing = dryRun ? "PARTIAL_ALIVE" : allAlive ? "ALIVE" : "REFUSED";
