@@ -45,9 +45,9 @@
     ]
   },
   "executors": {
-    "A01": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 12, "repoInstructions": "Read-only survey A01: record HEAD SHA, dirty count, GGEN_BIN ancestry (>= fd4f99bbd), inspect powl_bridge.rs, ggen sjira, and ggen-mcp. Write .zcode/survey/ggen_topology.toml." },
+    "A01": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_ggen.py"] },
     "A02": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_marketplace.py"] },
-    "A03": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen_igniter", "maxTurns": 12, "repoInstructions": "Read-only survey A03: record HEAD SHA, check ggen_igniter.pack.lock, verify zero generated/ dirs, grep domain modules for DateTime.utc_now/System.os_time, audit sjira-loop recipes. Write .zcode/survey/igniter_topology.toml." },
+    "A03": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_igniter.py"] },
     "A04": { "kind": "cmd", "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_seams.py"] },
 
     "A05": { "kind": "zcode", "workspaceDir": "/Users/sac/ggen", "maxTurns": 16, "repoInstructions": "Author independent Chicago tests under tests/upgrade_court_* for ggen sjira frontier, ggen-mcp stdio introspection, and Taffy AOT layout pre-flight." },
