@@ -1,8 +1,14 @@
 /**
  * Composite POWL transition router: dispatches each activity to its declared
  * live executor (`mcp` | `a2a` | `http` | `cmd` | `zcode`) in one sound Workflow Net.
- * No dry-run short-circuit exists; every transition executes its real backend.
+ *
+ * Enforces a per-workspaceDir async mutex for local `zcode` and `cmd` transitions
+ * (one writer per canonical checkout; prevents Cargo/Mix lock contention) while
+ * preserving full Kingman/AIMD parallelism across different repos and remote
+ * `mcp`/`a2a`/`http` transitions.
  */
+
+import { resolve } from "node:path";
 
 import type { ExecutionOutcome, Transition } from "../../powl-ocel-orchestrator.ts";
 import { createZcodeAgentExecutor } from "../zcode-executor.ts";
@@ -15,6 +21,29 @@ import type { TransitionExecutorFn, TransitionSpec } from "./types.ts";
 export interface CompositeExecutorOptions {
   executors: Record<string, TransitionSpec>;
   logDir?: string;
+}
+
+const workspaceLocks = new Map<string, Promise<void>>();
+
+export async function withWorkspaceLock<T>(dir: string, fn: () => Promise<T>): Promise<T> {
+  const key = resolve(dir);
+  const prev = workspaceLocks.get(key) ?? Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((r) => {
+    release = r;
+  });
+  const tail = prev.then(() => next);
+  workspaceLocks.set(key, tail);
+
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (workspaceLocks.get(key) === tail) {
+      workspaceLocks.delete(key);
+    }
+  }
 }
 
 export function createCompositeExecutor(opts: CompositeExecutorOptions): TransitionExecutorFn {
@@ -37,16 +66,19 @@ export function createCompositeExecutor(opts: CompositeExecutorOptions): Transit
       case "http":
         return await executeHttpTransition(spec);
       case "cmd":
-        return await executeCommandTransition(spec);
-      case "zcode": {
-        const exec = createZcodeAgentExecutor({
-          workspaceDir: spec.workspaceDir,
-          maxTurns: spec.maxTurns,
-          repoInstructions: spec.repoInstructions,
-          logDir: opts.logDir
+        return spec.cwd
+          ? await withWorkspaceLock(spec.cwd, () => executeCommandTransition(spec))
+          : await executeCommandTransition(spec);
+      case "zcode":
+        return await withWorkspaceLock(spec.workspaceDir, async () => {
+          const exec = createZcodeAgentExecutor({
+            workspaceDir: spec.workspaceDir,
+            maxTurns: spec.maxTurns,
+            repoInstructions: spec.repoInstructions,
+            logDir: opts.logDir
+          });
+          return await exec(t);
         });
-        return await exec(t);
-      }
     }
   };
 }

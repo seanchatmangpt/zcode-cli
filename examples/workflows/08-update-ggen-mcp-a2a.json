@@ -1,0 +1,80 @@
+{
+  "id": "update-ggen-mcp-a2a",
+  "powl": {
+    "kind": "partial_order",
+    "id": "update-ggen-mcp-a2a",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "probe-ggen-mcp",
+        "label": "Probe live ggen-mcp capability status before update",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "update-ggen-mcp",
+        "label": "Audit and update crates/ggen-mcp tools, schemas, and tests against current ggen-engine/ggen-cli",
+        "objectType": "Artifact",
+        "targetFile": "crates/ggen-mcp/src/lib.rs"
+      },
+      {
+        "kind": "activity",
+        "id": "update-ggen-a2a",
+        "label": "Audit and update crates/ggen-cli/src/cmds/a2a.rs and ggen-cli A2A subcommand wiring",
+        "objectType": "Artifact",
+        "targetFile": "crates/ggen-cli/src/cmds/a2a.rs"
+      },
+      {
+        "kind": "activity",
+        "id": "verify-ggen-mcp-build",
+        "label": "Rebuild ggen-mcp binary cleanly",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "reprobe-ggen-mcp",
+        "label": "Re-probe live ggen-mcp capability status after update",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["probe-ggen-mcp", "update-ggen-mcp"],
+      ["probe-ggen-mcp", "update-ggen-a2a"],
+      ["update-ggen-mcp", "verify-ggen-mcp-build"],
+      ["update-ggen-a2a", "verify-ggen-mcp-build"],
+      ["verify-ggen-mcp-build", "reprobe-ggen-mcp"]
+    ]
+  },
+  "executors": {
+    "probe-ggen-mcp": {
+      "kind": "mcp",
+      "command": ["/Users/sac/ggen/target/debug/ggen-mcp"],
+      "tool": "ggen_capability_status",
+      "arguments": { "root": "/Users/sac/ggen" }
+    },
+    "update-ggen-mcp": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/ggen",
+      "maxTurns": 16,
+      "repoInstructions": "Inspect crates/ggen-mcp/src/ for any out-of-date tool schemas, stale capabilities, or failing tests. Fix any concrete drift cleanly and verify with `cargo test -p ggen-mcp --lib`. Do not touch unrelated dirty files."
+    },
+    "update-ggen-a2a": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/ggen",
+      "maxTurns": 16,
+      "repoInstructions": "Inspect crates/ggen-cli/src/cmds/a2a.rs and crates/ggen-cli/src/lib.rs to ensure A2A subcommands/receipts are up to date and compile cleanly with `cargo check -p ggen-cli`. Do not touch unrelated dirty files."
+    },
+    "verify-ggen-mcp-build": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/ggen",
+      "command": ["cargo", "build", "-p", "ggen-mcp", "--bin", "ggen-mcp"],
+      "timeoutMs": 300000
+    },
+    "reprobe-ggen-mcp": {
+      "kind": "mcp",
+      "command": ["/Users/sac/ggen/target/debug/ggen-mcp"],
+      "tool": "ggen_capability_status",
+      "arguments": { "root": "/Users/sac/ggen" }
+    }
+  }
+}

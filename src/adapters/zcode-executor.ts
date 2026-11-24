@@ -1,9 +1,10 @@
 /**
  * Live ZCode headless agent executor for the Gall's Law foundry loop.
  *
- * Spawns `bin/zcode.js --cwd <workspaceDir> -p <prompt> --mode yolo --max-turns <N>`
+ * Spawns `bin/zcode.js --cwd <workspaceDir> -p <prompt> --mode yolo --output-format stream-json --max-turns <N>`
  * with non-interactive stdin (`ignore`), `ZCODE_OCEL=1` telemetry tap, per-transition
- * log files, and Kingman/AIMD transport backpressure detection.
+ * log files, automatic `--resume <sessionId>` continuation on `error_max_turns`,
+ * and Kingman/AIMD transport backpressure detection.
  */
 
 import { spawn } from "node:child_process";
@@ -19,8 +20,10 @@ export interface ZcodeExecutorOptions {
   zcodeBin?: string;
   /** Runtime executable (defaults to "node" for .js or "bun" for .ts). */
   runtimeBin?: string;
-  /** Max agent turns per transition (default 12). */
+  /** Max agent turns per invocation (default 12). */
   maxTurns?: number;
+  /** Automatic `--resume <sessionId>` continuations on `error_max_turns` (default 1). */
+  maxContinuations?: number;
   /** Directory to write per-transition logs. */
   logDir?: string;
   /** Extra context appended to every transition prompt (e.g., verify commands). */
@@ -34,14 +37,15 @@ export interface ZcodeExecutorOptions {
 const TRANSPORT_BACKPRESSURE_RE =
   /UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|\b429\b|\b503\b|rate.?limit/i;
 
+const MAX_TURNS_RE = /error_max_turns|Reached maximum number of turns/i;
+const SESSION_ID_RE = /"sessionId"\s*:\s*"([^"]+)"/;
+
 export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: string } {
   const here = dirname(fileURLToPath(import.meta.url));
-  // 1. Bundled inside bin/zcode.js (import.meta.url is .../bin/zcode.js)
   const bundledJs = join(here, "zcode.js");
   if (existsSync(bundledJs)) {
     return { runtimeBin: "node", scriptPath: bundledJs };
   }
-  // 2. Unbundled under src/adapters/zcode-executor.ts
   const repoRoot = resolve(here, "../..");
   const jsBin = join(repoRoot, "bin", "zcode.js");
   if (existsSync(jsBin)) {
@@ -51,7 +55,6 @@ export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: stri
   if (existsSync(tsBin)) {
     return { runtimeBin: "bun", scriptPath: tsBin };
   }
-  // 3. Fallback to currently executing CLI entrypoint
   const argv1 = process.argv[1] ? resolve(process.argv[1]) : tsBin;
   return { runtimeBin: argv1.endsWith(".ts") ? "bun" : "node", scriptPath: argv1 };
 }
@@ -82,6 +85,12 @@ export function buildTransitionPrompt(
   return lines.join("\n");
 }
 
+interface SingleRunResult {
+  outcome: ExecutionOutcome;
+  sessionId?: string;
+  hitMaxTurns: boolean;
+}
+
 export function createZcodeAgentExecutor(
   opts: ZcodeExecutorOptions
 ): (t: Transition) => Promise<ExecutionOutcome> {
@@ -90,14 +99,83 @@ export function createZcodeAgentExecutor(
   const runtimeBin =
     opts.runtimeBin ?? (scriptPath.endsWith(".ts") ? "bun" : resolved.runtimeBin);
   const maxTurns = opts.maxTurns ?? 12;
+  const maxContinuations = opts.maxContinuations ?? 1;
 
   if (opts.logDir) {
     mkdirSync(opts.logDir, { recursive: true });
   }
 
+  const runOnce = (args: string[], safeId: string): Promise<SingleRunResult> => {
+    const logStream = opts.logDir
+      ? createWriteStream(join(opts.logDir, `${safeId}.log`), { flags: "a" })
+      : null;
+
+    return new Promise<SingleRunResult>((resolveRun) => {
+      const child = spawn(runtimeBin, args, {
+        cwd: opts.workspaceDir,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          ZCODE_OCEL: "1",
+          ...(opts.env ?? {})
+        }
+      });
+
+      let stderr = "";
+      let stdout = "";
+      let sessionId: string | undefined;
+
+      child.stdout.on("data", (chunk) => {
+        const text = String(chunk);
+        stdout += text;
+        logStream?.write(text);
+        if (!sessionId) {
+          const m = text.match(SESSION_ID_RE);
+          if (m?.[1]) sessionId = m[1];
+        }
+      });
+      child.stderr.on("data", (chunk) => {
+        const text = String(chunk);
+        stderr += text;
+        logStream?.write(text);
+      });
+
+      child.on("close", (code) => {
+        logStream?.end();
+        const exitCode = code ?? 1;
+        const combined = `${stderr}\n${stdout}`;
+        const transportBackpressure = TRANSPORT_BACKPRESSURE_RE.test(stderr);
+        const hitMaxTurns = exitCode !== 0 && MAX_TURNS_RE.test(combined);
+        const detail =
+          exitCode === 0
+            ? "zcode-agent-ok"
+            : (stderr.trim() || stdout.trim() || `zcode exited ${exitCode}`).slice(-800);
+        resolveRun({
+          outcome: { ok: exitCode === 0, exitCode, transportBackpressure, detail },
+          sessionId,
+          hitMaxTurns
+        });
+      });
+
+      child.on("error", (err) => {
+        logStream?.end();
+        resolveRun({
+          outcome: {
+            ok: false,
+            exitCode: 2,
+            transportBackpressure: false,
+            detail: `spawn failed: ${err.message}`
+          },
+          hitMaxTurns: false
+        });
+      });
+    });
+  };
+
   return async (t: Transition): Promise<ExecutionOutcome> => {
     const prompt = buildTransitionPrompt(t, opts);
-    const args = [
+    const safeId = (t.activityId ?? t.id).replace(/[^a-zA-Z0-9._-]+/g, "_");
+    const baseArgs = [
       scriptPath,
       "--cwd",
       opts.workspaceDir,
@@ -111,61 +189,29 @@ export function createZcodeAgentExecutor(
       String(maxTurns)
     ];
 
-    const safeId = (t.activityId ?? t.id).replace(/[^a-zA-Z0-9._-]+/g, "_");
-    const logStream = opts.logDir
-      ? createWriteStream(join(opts.logDir, `${safeId}.log`), { flags: "a" })
-      : null;
+    let result = await runOnce(baseArgs, safeId);
+    let continuations = 0;
 
-    return await new Promise<ExecutionOutcome>((resolveOutcome) => {
-      const child = spawn(runtimeBin, args, {
-        cwd: opts.workspaceDir,
-        stdio: ["ignore", "pipe", "pipe"],
-        env: {
-          ...process.env,
-          ZCODE_OCEL: "1",
-          ...(opts.env ?? {})
-        }
-      });
+    while (!result.outcome.ok && result.hitMaxTurns && result.sessionId && continuations < maxContinuations) {
+      continuations += 1;
+      const resumeArgs = [
+        scriptPath,
+        "--cwd",
+        opts.workspaceDir,
+        "--resume",
+        result.sessionId,
+        "-p",
+        "Continue from where you left off and finish the remaining edits and verification.",
+        "--mode",
+        "yolo",
+        "--output-format",
+        "stream-json",
+        "--max-turns",
+        String(maxTurns)
+      ];
+      result = await runOnce(resumeArgs, safeId);
+    }
 
-      let stderr = "";
-      let stdout = "";
-
-      child.stdout.on("data", (chunk) => {
-        const text = String(chunk);
-        stdout += text;
-        logStream?.write(text);
-      });
-      child.stderr.on("data", (chunk) => {
-        const text = String(chunk);
-        stderr += text;
-        logStream?.write(text);
-      });
-
-      child.on("close", (code) => {
-        logStream?.end();
-        const exitCode = code ?? 1;
-        const transportBackpressure = TRANSPORT_BACKPRESSURE_RE.test(stderr);
-        const detail =
-          exitCode === 0
-            ? "zcode-agent-ok"
-            : (stderr.trim() || stdout.trim() || `zcode exited ${exitCode}`).slice(-800);
-        resolveOutcome({
-          ok: exitCode === 0,
-          exitCode,
-          transportBackpressure,
-          detail
-        });
-      });
-
-      child.on("error", (err) => {
-        logStream?.end();
-        resolveOutcome({
-          ok: false,
-          exitCode: 2,
-          transportBackpressure: false,
-          detail: `spawn failed: ${err.message}`
-        });
-      });
-    });
+    return result.outcome;
   };
 }

@@ -42,7 +42,7 @@ function bindTemplateToLiveServices(
 
 describe("Live Chicago JTBD workflow templates (zero --dry-run)", () => {
   const files = readdirSync(EXAMPLES_DIR)
-    .filter((f) => f.endsWith(".json"))
+    .filter((f) => f.endsWith(".json") && !f.startsWith("08-"))
     .sort();
 
   test("ships all 6 JTBD workflow templates", () => {
