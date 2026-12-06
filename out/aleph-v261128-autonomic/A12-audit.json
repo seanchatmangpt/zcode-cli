@@ -1,0 +1,111 @@
+{
+  "schema": "aleph.v26_11_28.audit_receipt/1",
+  "generated_at": "2026-11-28T13:41:10-08:00",
+  "constraints": {
+    "blk_ext_05_published": false,
+    "git_commits": 0,
+    "git_tags": 0,
+    "git_pushes": 0
+  },
+  "zcode_cli": {
+    "tests_command": "bun test test/autonomic-swarm-orchestrator.test.ts test/zcode-executor-fixes.test.ts test/powl-ocel-orchestrator.test.ts test/powl-token-conservation.test.ts && bun run typecheck && bun run build",
+    "passed": 28,
+    "failed": 0,
+    "expect_calls": 113,
+    "typecheck_exit": 0,
+    "build_bin": "/Users/sac/zcode-cli/bin/zcode.js"
+  },
+  "chicago_purity_sweep": {
+    "skill": "/Users/sac/.gemini/config/skills/chicago-purity-sweep/SKILL.md",
+    "ratchet_script": "/Users/sac/fmam/scripts/verify_chicago_test_purity.py",
+    "sweep_script": "/Users/sac/fmam/scripts/chicago_sweep_audit.py",
+    "unit_court": "/Users/sac/fmam/scripts/test_verify_chicago_test_purity.py",
+    "release_dry_run_wired": true,
+    "workflow_receipt": {
+      "workflowId": "chicago-purity-sweep",
+      "standing": "ALIVE",
+      "exitCode": 0,
+      "fitness": 1,
+      "soundTermination": true,
+      "equilibriumWip": 10,
+      "ocelSha256": "c11452fd3a45676da067ba26d2acef941c848c5aafd07a5e8fcf8a6dc1767e75",
+      "xaas_ocel_validation": {
+        "status": "valid",
+        "events": 22,
+        "objects": 12
+      }
+    },
+    "audit_summary": {
+      "total_files_scanned": 271,
+      "test_files_scanned": 254,
+      "pack_files_scanned": 17,
+      "chicago_pure": 148,
+      "flagged_files": 123,
+      "ci_ratchet_standing": "ALIVE",
+      "ci_ratchet_violation_count": 0,
+      "elapsed_ms": 530.03,
+      "counts_by_code": {
+        "NC-01": 18,
+        "NC-02": 58,
+        "NC-03": 0,
+        "NC-04": 10,
+        "NC-05": 7,
+        "NC-06": 54
+      }
+    },
+    "aleph_v27_court_c7": {
+      "file": "/Users/sac/fmam/tests/aleph_v27_court.mjs",
+      "filter": "C7",
+      "pass": 1,
+      "fail": 0,
+      "mutants_verified": ["0xE501", "0xE503", "0xE50A"]
+    }
+  },
+  "aleph_v26_11_28": {
+    "otp_exunit": {
+      "passed": 1439,
+      "doctests": 371,
+      "tests": 1068,
+      "failed": 0
+    },
+    "autonomic_workflow_runs": {
+      "task_793": {
+        "completed": 13,
+        "refused": 1,
+        "fitness": 0.9878048780487805,
+        "note": "release-dry-run failed due to mid-execution external edit on scripts/release_dry_run.sh; build-release passed"
+      },
+      "task_858": {
+        "standing": "REFUSED",
+        "fitness": 0.8571428571428572,
+        "wip_backoff": 5,
+        "ocelSha256": "28458130f7313f743b77e15e9abb5b438c5c4160ea825c0c496ebb2b22e5aa3e",
+        "xaas_ocel_validation": {
+          "status": "valid",
+          "events": 26,
+          "objects": 9
+        },
+        "refusal_cause": "serde_json ratchet FAIL: crates/fmam-core/src sites 239 exceed baseline 238 (concurrent external edits in crates/fmam-core/src)"
+      }
+    },
+    "release_dryrun_json": {
+      "path": "/Users/sac/fmam/dist/RELEASE_DRYRUN.json",
+      "version": "v26.11.27",
+      "status": "PASS",
+      "published": false,
+      "git_head": "5d910db255a8a71a5f578612f5f4fecac317f2f7",
+      "dist_fmam_wasm_bytes": 93148153,
+      "dist_fmam_wasm_sha256": "4957c2c852c0ba3226e4040a66e22819d89a3759439de6e24f15917135656ab7"
+    },
+    "bench_aod_aoq1": {
+      "path": "/Users/sac/zcode-cli/out/aleph-v261128-autonomic/bench_aod_aoq1.json",
+      "raw_0x0601_ops_per_sec": 10916.9,
+      "raw_0x0601_p50_us": 85.63,
+      "raw_0x0601_cv_trimmed_pct": 3.6153,
+      "wafer_encode_verify_decode_p50_us": 80.25,
+      "json_parse_share_pct": 3.3,
+      "aod_64mib_speedup_vs_json": 46.5,
+      "wasi_call_counts_total": 1
+    }
+  }
+}

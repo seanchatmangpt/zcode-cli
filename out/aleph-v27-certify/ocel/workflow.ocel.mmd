@@ -1,0 +1,46 @@
+%% aleph-v27-certify
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v27_certify["wf:aleph-v27-certify (Workflow: ALIVE)"]
+    obj_art_cert_01_aleph_v27_court["art:cert-01-aleph-v27-court (Artifact: ALIVE)"]
+    obj_art_cert_02_sovereign_ifr_fibo_court["art:cert-02-sovereign-ifr-fibo-court (Artifact: ALIVE)"]
+    obj_art_cert_03_dflss_47ops_capstone["art:cert-03-dflss-47ops-capstone (Artifact: ALIVE)"]
+    obj_art_cert_04_mcp_parity["art:cert-04-mcp-parity (Artifact: ALIVE)"]
+    obj_art_cert_05_doctor_sgi["art:cert-05-doctor-sgi (Artifact: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_completed"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_completed"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00001 -. "produces" .-> obj_art_cert_01_aleph_v27_court
+  ev_e_00002 -. "verifies" .-> obj_art_cert_01_aleph_v27_court
+  ev_e_00003 -. "produces" .-> obj_art_cert_02_sovereign_ifr_fibo_court
+  ev_e_00004 -. "verifies" .-> obj_art_cert_02_sovereign_ifr_fibo_court
+  ev_e_00005 -. "produces" .-> obj_art_cert_03_dflss_47ops_capstone
+  ev_e_00006 -. "verifies" .-> obj_art_cert_03_dflss_47ops_capstone
+  ev_e_00007 -. "produces" .-> obj_art_cert_04_mcp_parity
+  ev_e_00008 -. "verifies" .-> obj_art_cert_04_mcp_parity
+  ev_e_00009 -. "produces" .-> obj_art_cert_05_doctor_sgi
+  ev_e_00010 -. "verifies" .-> obj_art_cert_05_doctor_sgi
+  obj_art_cert_01_aleph_v27_court ==>|"part_of"| obj_wf_aleph_v27_certify
+  obj_art_cert_02_sovereign_ifr_fibo_court ==>|"part_of"| obj_wf_aleph_v27_certify
+  obj_art_cert_03_dflss_47ops_capstone ==>|"part_of"| obj_wf_aleph_v27_certify
+  obj_art_cert_04_mcp_parity ==>|"part_of"| obj_wf_aleph_v27_certify
+  obj_art_cert_05_doctor_sgi ==>|"part_of"| obj_wf_aleph_v27_certify

@@ -1,0 +1,13 @@
+{
+  "schema": "zcode.powl.run_receipt/1",
+  "workflowId": "aleph-v27-implement",
+  "standing": "REFUSED",
+  "exitCode": 1,
+  "fitness": 0.9705882352941176,
+  "soundTermination": false,
+  "equilibriumWip": 1,
+  "ocelSha256": "6deaf2f93b8f6f114d32ccc0e871f20d5f3e5dbbcb8c26ecfc45c3266e6a61dd",
+  "ocelPath": "/Users/sac/zcode-cli/out/aleph-v27-build/ocel/workflow.ocel.json",
+  "mermaidPath": "/Users/sac/zcode-cli/out/aleph-v27-build/ocel/workflow.ocel.mmd",
+  "outDir": "/Users/sac/zcode-cli/out/aleph-v27-build"
+}

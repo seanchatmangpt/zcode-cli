@@ -77,6 +77,8 @@ export interface AlignmentMove {
   transitionId?: string;
   eventId?: string;
   cost: number;
+  /** True only for silent (tau) transitions surfaced as model moves via includeSilentMoves. */
+  silent?: boolean;
 }
 
 export interface AlignmentDeviation {
@@ -1184,7 +1186,7 @@ function runAStarCore(
   for (const mv of internalMoves) {
     if (mv.kind === "silent") {
       if (includeSilentMoves) {
-        moves.push({ kind: "model_move", activity: mv.activity, transitionId: mv.transitionId, cost: mv.cost });
+        moves.push({ kind: "model_move", activity: mv.activity, transitionId: mv.transitionId, cost: mv.cost, silent: true });
       }
       continue;
     }
@@ -1485,17 +1487,15 @@ export function computeAlignmentConformance(
       return { ...m };
     });
 
-    let devEvCursor = 0;
+    // Classify exactly the moves that produced result.deviations: every log move and
+    // every visible model move. Silent (tau) moves surfaced via includeSilentMoves carry
+    // no deviation and must not consume one.
     const caseDeviations: AlignmentDeviation[] = [];
     for (const m of caseMoves) {
       if (m.kind === "log_move") {
         caseDeviations.push(classifyDeviation("log_move", m.activity, undefined, m.eventId));
-        devEvCursor += 1;
-      } else if (m.kind === "model_move") {
-        // Only classify visible model moves (matching result.deviations when includeSilentMoves is true)
-        if (devEvCursor < result.deviations.length || !options.includeSilentMoves) {
-          caseDeviations.push(classifyDeviation("model_move", m.activity, m.transitionId, undefined));
-        }
+      } else if (m.kind === "model_move" && !m.silent) {
+        caseDeviations.push(classifyDeviation("model_move", m.activity, m.transitionId, undefined));
       }
     }
 

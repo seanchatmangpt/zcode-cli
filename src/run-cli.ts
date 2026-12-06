@@ -14,9 +14,31 @@ import {
 } from "./adapters/executors/index.ts";
 import {
   executePowlWithTokenReplay,
-  validatePowlTree
+  validatePowlTree,
+  type Ocel2Log
 } from "./powl-ocel-orchestrator.ts";
 import { ocelToMermaid } from "./ocel-mermaid.ts";
+
+/** Project IEEE OCEL 2.0 trace to XaaS closed-vocabulary `ocel:*` format. */
+export function projectToXaasOcel2(log: Ocel2Log) {
+  return {
+    "ocel:objectTypes": log.objectTypes.map((ot) => ({ name: ot.name })),
+    "ocel:eventTypes": log.eventTypes.map((et) => ({ name: et.name })),
+    "ocel:objects": log.objects.map((o) => ({
+      id: o.id,
+      type: o.type,
+      attributes: Object.fromEntries(o.attributes.map((a) => [a.name, a.value])),
+      ...(o.relationships && o.relationships.length > 0 ? { relationships: o.relationships } : {})
+    })),
+    "ocel:events": log.events.map((e) => ({
+      id: e.id,
+      type: e.type,
+      time: e.time,
+      attributes: Object.fromEntries(e.attributes.map((a) => [a.name, a.value])),
+      relationships: e.relationships
+    }))
+  };
+}
 
 export async function runWorkflowCommand(args: string[]): Promise<number | undefined> {
   if (args[0] !== "run") return undefined;
@@ -72,12 +94,39 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
     logDir: join(outDir, "logs")
   });
 
-  const run = await executePowlWithTokenReplay(doc.powl, executor, {
-    outputDir: join(outDir, "ocel")
-  });
+  // Receipt path is fail-closed: a thrown run (executor failure, step timeout,
+  // rollback error) must still produce run_receipt.json with standing BLOCKED
+  // instead of crashing the CLI without a receipt.
+  let run: Awaited<ReturnType<typeof executePowlWithTokenReplay>>;
+  try {
+    run = await executePowlWithTokenReplay(doc.powl, executor, {
+      outputDir: join(outDir, "ocel"),
+      ...(doc.orchestrator?.initialWip !== undefined
+        ? { initialWip: doc.orchestrator.initialWip }
+        : {}),
+      ...(doc.orchestrator?.maxWip !== undefined ? { maxWip: doc.orchestrator.maxWip } : {}),
+      maxRetriesPerSignature: doc.orchestrator?.maxRetriesPerSignature ?? 6,
+      backpressureCooldownMs: doc.orchestrator?.backpressureCooldownMs ?? 2000
+    });
+  } catch (err) {
+    const blockedSummary = {
+      schema: "zcode.powl.run_receipt/1",
+      workflowId: doc.id || "workflow",
+      standing: "BLOCKED",
+      exitCode: 2,
+      error: err instanceof Error ? err.message : String(err),
+      ocelPath: join(outDir, "ocel", "workflow.ocel.json"),
+      outDir
+    };
+    writeFileSync(join(outDir, "run_receipt.json"), `${JSON.stringify(blockedSummary, null, 2)}\n`);
+    console.log(JSON.stringify(blockedSummary, null, 2));
+    return 2;
+  }
 
   const mermaidPath = join(outDir, "ocel", "workflow.ocel.mmd");
   writeFileSync(mermaidPath, ocelToMermaid(run.ocel, run.workflowId));
+  const xaasOcelPath = join(outDir, "ocel", "workflow.xaas-ocel2.json");
+  writeFileSync(xaasOcelPath, `${JSON.stringify(projectToXaasOcel2(run.ocel), null, 2)}\n`);
 
   const allAlive = run.replay.soundTermination && run.replay.fitness === 1.0;
   const standing = allAlive ? "ALIVE" : "REFUSED";
@@ -94,6 +143,7 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
     equilibriumWip: run.equilibriumWip,
     ocelSha256: run.ocelSha256,
     ocelPath: join(outDir, "ocel", "workflow.ocel.json"),
+    xaasOcelPath,
     mermaidPath,
     outDir
   };

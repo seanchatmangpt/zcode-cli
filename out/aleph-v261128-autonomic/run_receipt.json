@@ -1,0 +1,14 @@
+{
+  "schema": "zcode.powl.run_receipt/1",
+  "workflowId": "aleph-v261128-autonomic",
+  "standing": "REFUSED",
+  "exitCode": 1,
+  "fitness": 0.8571428571428572,
+  "soundTermination": false,
+  "equilibriumWip": 10,
+  "ocelSha256": "28458130f7313f743b77e15e9abb5b438c5c4160ea825c0c496ebb2b22e5aa3e",
+  "ocelPath": "/Users/sac/zcode-cli/out/aleph-v261128-autonomic/ocel/workflow.ocel.json",
+  "xaasOcelPath": "/Users/sac/zcode-cli/out/aleph-v261128-autonomic/ocel/workflow.xaas-ocel2.json",
+  "mermaidPath": "/Users/sac/zcode-cli/out/aleph-v261128-autonomic/ocel/workflow.ocel.mmd",
+  "outDir": "/Users/sac/zcode-cli/out/aleph-v261128-autonomic"
+}

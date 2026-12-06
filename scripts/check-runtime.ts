@@ -79,6 +79,13 @@ if (packageManifest.dependencies?.["playwright-core"] !== "1.59.1"
   || playwrightManifest.version !== packageManifest.dependencies["playwright-core"]) {
   throw new Error("The runtime-compatible playwright-core dependency is missing or has the wrong version.");
 }
+const keyringManifest = await Bun.file(require.resolve("@napi-rs/keyring/package.json")).json() as {
+  version?: unknown;
+};
+if (packageManifest.dependencies?.["@napi-rs/keyring"] !== "2.1.2"
+  || keyringManifest.version !== packageManifest.dependencies["@napi-rs/keyring"]) {
+  throw new Error("The runtime-compatible @napi-rs/keyring dependency is missing or has the wrong version.");
+}
 
 const runtimeSource = await Bun.file(runtime).text();
 const metadataCapabilities = capabilitiesFromExtractionMetadata(extractionMetadata);
@@ -103,6 +110,7 @@ if (patchRuntimeLoginModelDefaults(runtimeSource) !== runtimeSource
   || !runtimeSource.includes(".readRuntimeProjection=async()=>{let $zRuntimeProjectionBridge=await ")
   || !runtimeSource.includes('"plugin://"')
   || !runtimeSource.includes('return await import("playwright-core")')
+  || !runtimeSource.includes('import("@napi-rs/keyring")')
   || !runtimeSource.includes('pluginsReferenceCatalog:"plugins/referenceCatalog"')
   || !runtimeSource.includes('pluginsMarketplaceAdd:"plugins/marketplace/add"')
   || !runtimeSource.includes('pluginsInstall:"plugins/install"')

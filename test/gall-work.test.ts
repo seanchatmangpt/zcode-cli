@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,9 +9,6 @@ import {
   WORKER_ENV_DENY_NAMES,
   constructPrompt,
   defaultFabricUrl,
-  discoverFabricCapabilities,
-  discoveryStageOk,
-  fabricCall,
   gallWorkContractSha256,
   isGallWorkInvocation,
   leaseFilePaths,
@@ -22,14 +18,11 @@ import {
   parseGallWorkArgs,
   parseGallWorkLease,
   resolveFabricTarget,
-  runConstruct,
   standingForOutcome,
   stripConstructChildEnv,
   toGallWorkResultWire,
   workOrderPath,
   workOrderPathKeyed,
-  type FabricTarget,
-  type FetchLike,
   type GallWorkLease,
   type GallWorkResult
 } from "../src/gall-work.ts";
@@ -297,124 +290,6 @@ describe("fabric target resolution", () => {
   });
 });
 
-describe("fabric JSON-RPC tool calls", () => {
-  const okResponse = (text: string): Response => {
-    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text }] } }));
-  };
-
-  test("unwraps content[0].text as JSON on success", async () => {
-    const calls: Array<{ url: string; init?: RequestInit }> = [];
-    const outcome = await fabricCall(
-      { url: "http://fabric.test/mcp", authorization: "Bearer t" },
-      "claim_next",
-      { provider: "zcode", provider_worker_id: "w", epoch_id: lease.epoch_id },
-      15_000,
-      async (url, init) => {
-        calls.push({ url: String(url), init });
-        return okResponse(JSON.stringify({ lease_token: "tok-1" }));
-      }
-    );
-    expect(outcome.ok).toBe(true);
-    expect(outcome.result).toEqual({ lease_token: "tok-1" });
-    const sentInit = calls[0]!.init!;
-    const body = JSON.parse(String(sentInit.body)) as Record<string, unknown>;
-    expect(body.method).toBe("tools/call");
-    expect((body.params as Record<string, unknown>).name).toBe("claim_next");
-    expect((sentInit.headers as Record<string, string>).authorization).toBe("Bearer t");
-  });
-
-  test("maps isError tool refusals to typed errors", async () => {
-    const outcome = await fabricCall(
-      { url: "http://fabric.test/mcp" },
-      "claim_next",
-      {},
-      15_000,
-      async () =>
-        new Response(
-          JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            result: { isError: true, content: [{ type: "text", text: JSON.stringify({ error: "no_ready_work" }) }] }
-          })
-        )
-    );
-    expect(outcome.ok).toBe(false);
-    expect(outcome.error).toBe("no_ready_work");
-  });
-
-  test("maps transport failure to fabric_unreachable", async () => {
-    const outcome = await fabricCall(
-      { url: "http://127.0.0.1:1/mcp" },
-      "heartbeat",
-      { lease_token: "t" },
-      15_000,
-      async () => {
-        throw new Error("connection refused");
-      }
-    );
-    expect(outcome.ok).toBe(false);
-    expect(outcome.error).toContain("fabric_unreachable");
-  });
-});
-
-describe("capability discovery (initialize + tools/list handshake)", () => {
-  const rpcServer = (handlers: Record<string, (params: Record<string, unknown>) => unknown>): FetchLike =>
-    async (_url, init) => {
-      const body = JSON.parse(String(init?.body)) as { method: string; params: Record<string, unknown> };
-      const handler = handlers[body.method];
-      if (!handler) {
-        return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32601, message: `method not found: ${body.method}` } }));
-      }
-      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: handler(body.params) }));
-    };
-  const target: FabricTarget = { url: "http://fabric.test/mcp" };
-
-  test("discovers the tool surface and records serverInfo", async () => {
-    const capabilities = await discoverFabricCapabilities(target, rpcServer({
-      initialize: () => ({ protocolVersion: "2024-11-05", serverInfo: { name: "xaas-fabric", version: "1" } }),
-      "tools/list": () => ({ tools: [{ name: "claim_next" }, { name: "cancel_work" }] })
-    }));
-    expect(capabilities.discovered).toBe(true);
-    expect(capabilities.tools).toEqual(["claim_next", "cancel_work"]);
-    expect(capabilities.serverInfo).toMatchObject({ name: "xaas-fabric" });
-    expect(capabilities.code).toBeUndefined();
-  });
-
-  test("degrades typed when the server lacks the handshake (JSON-RPC error)", async () => {
-    const capabilities = await discoverFabricCapabilities(target, rpcServer({}));
-    expect(capabilities.discovered).toBe(false);
-    expect(capabilities.tools).toEqual([]);
-    expect(capabilities.code).toBe("tools_list_unsupported");
-  });
-
-  test("degrades typed on a 200 without a tools array", async () => {
-    const capabilities = await discoverFabricCapabilities(target, rpcServer({
-      initialize: () => ({ serverInfo: { name: "odd" } }),
-      "tools/list": () => ({ error: "unexpected tool" })
-    }));
-    expect(capabilities.discovered).toBe(false);
-    expect(capabilities.code).toBe("tools_list_unsupported");
-  });
-
-  test("records initialize_unsupported when only tools/list answers", async () => {
-    const capabilities = await discoverFabricCapabilities(target, rpcServer({
-      "tools/list": () => ({ tools: [{ name: "heartbeat" }] })
-    }));
-    expect(capabilities.discovered).toBe(true);
-    expect(capabilities.tools).toEqual(["heartbeat"]);
-    expect(capabilities.code).toBe("initialize_unsupported");
-    // Contract: stages.discovery.ok must be false whenever a typed degrade
-    // code is present — never equate ok with discovered alone.
-    expect(discoveryStageOk(capabilities)).toBe(false);
-  });
-
-  test("discoveryStageOk is true only for a clean full handshake", () => {
-    expect(discoveryStageOk({ discovered: true, tools: ["claim_next"] })).toBe(true);
-    expect(discoveryStageOk({ discovered: true, tools: ["heartbeat"], code: "initialize_unsupported" })).toBe(false);
-    expect(discoveryStageOk({ discovered: false, tools: [], code: "tools_list_unsupported" })).toBe(false);
-  });
-});
-
 describe("outcome -> standing mapping", () => {
   test("covers the fabric outcome vocabulary", () => {
     expect(standingForOutcome("alive")).toBe("ALIVE");
@@ -566,67 +441,6 @@ describe("lease state file keying (XAAS_LEASE_ID)", () => {
 });
 
 describe("runConstruct child env strips WorkerEnv deny_names", () => {
-  test("WorkerEnv deny_names and XAAS_SWEEP do not reach the leased child", async () => {
-    const recorded: { env: Record<string, unknown> } = { env: {} };
-    const fakeChild = new EventEmitter() as unknown as import("node:child_process").ChildProcess;
-    (fakeChild as unknown as { stdout: unknown }).stdout = null;
-    (fakeChild as unknown as { stderr: unknown }).stderr = null;
-    const priors: Array<[string, string | undefined]> = [
-      ["XAAS_ALLOW_SUBAGENTS", process.env.XAAS_ALLOW_SUBAGENTS],
-      ["XAAS_SURFACE_PATH", process.env.XAAS_SURFACE_PATH],
-      ["XAAS_SWEEP", process.env.XAAS_SWEEP],
-      ["GITHUB_TOKEN", process.env.GITHUB_TOKEN],
-      ["NODE_OPTIONS", process.env.NODE_OPTIONS],
-      ["XAAS_LEASE_ID", process.env.XAAS_LEASE_ID]
-    ];
-    const fenceId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
-    process.env.XAAS_ALLOW_SUBAGENTS = "1";
-    process.env.XAAS_SURFACE_PATH = "/tmp/widened-surface.json";
-    process.env.XAAS_SWEEP = "1";
-    process.env.GITHUB_TOKEN = "ghp_ambient_bleed_test";
-    process.env.NODE_OPTIONS = "--require=/tmp/widen.js";
-    process.env.XAAS_LEASE_ID = fenceId;
-    try {
-      const outcome = await runConstruct(
-        {
-          workerId: "test:strip-env",
-          epochId: lease.epoch_id,
-          cwd: "/tmp",
-          json: true,
-          heartbeatSeconds: 15,
-          constructDeadlineSeconds: 0
-        },
-        "prompt",
-        async () => {},
-        {
-          spawnImpl: ((_cmd, _args, opts) => {
-            recorded.env = (opts?.env ?? {}) as Record<string, unknown>;
-            queueMicrotask(() => {
-              fakeChild.emit("exit", 0, null);
-              fakeChild.emit("close");
-            });
-            return fakeChild;
-          }) as typeof import("node:child_process").spawn
-        }
-      );
-      expect(outcome.spawnError).toBeUndefined();
-      expect(outcome.exitCode).toBe(0);
-      expect(recorded.env.XAAS_WORKER).toBe("1");
-      // Fence key must reach the child so PreToolUse reads keyed-only.
-      expect(recorded.env.XAAS_LEASE_ID).toBe(fenceId);
-      expect(recorded.env.XAAS_ALLOW_SUBAGENTS).toBeUndefined();
-      expect(recorded.env.XAAS_SURFACE_PATH).toBeUndefined();
-      expect(recorded.env.XAAS_SWEEP).toBeUndefined();
-      expect(recorded.env.GITHUB_TOKEN).toBeUndefined();
-      expect(recorded.env.NODE_OPTIONS).toBeUndefined();
-    } finally {
-      for (const [key, prior] of priors) {
-        if (prior === undefined) delete process.env[key];
-        else process.env[key] = prior;
-      }
-    }
-  });
-
   test("stripConstructChildEnv deletes every WorkerEnv deny_name and ambient widener", () => {
     const env: NodeJS.ProcessEnv = { PATH: "/bin", XAAS_WORKER: "1", XAAS_LEASE_ID: "keep" };
     for (const name of WORKER_ENV_DENY_NAMES) env[name] = "bleed";

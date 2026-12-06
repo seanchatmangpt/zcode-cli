@@ -1,0 +1,36 @@
+%% operation-0xdec25-wave-2
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_operation_0xdec25_wave_2["wf:operation-0xdec25-wave-2 (Workflow: ALIVE)"]
+    obj_art_A18["art:A18 (CyberneticElf: ALIVE)"]
+    obj_art_A19["art:A19 (CyberneticElf: ALIVE)"]
+    obj_art_A20["art:A20 (CyberneticElf: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_fired"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["wip_backoff"])
+    ev_e_00005(["transition_completed"])
+    ev_e_00006(["transition_fired"])
+    ev_e_00007(["transition_completed"])
+    ev_e_00008(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00001 -. "produces" .-> obj_art_A18
+  ev_e_00002 -. "produces" .-> obj_art_A19
+  ev_e_00003 -. "produces" .-> obj_art_A20
+  ev_e_00005 -. "verifies" .-> obj_art_A19
+  ev_e_00006 -. "produces" .-> obj_art_A20
+  ev_e_00007 -. "verifies" .-> obj_art_A18
+  ev_e_00008 -. "verifies" .-> obj_art_A20
+  obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A20 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A20 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2

@@ -308,8 +308,12 @@ export function structuralPrivateNamespaceScan(
   packDir: string,
   _rqPath: string
 ): { status: number; stdout: string; stderr: string } {
+  // Fail-closed scan root: canonical packs carry a root-level ontology.ttl (源:
+  // pack.toml → ontology.ttl → templates/ → gates/), so an absent ontology/ dir
+  // must widen the scan to the pack dir itself — never fail open as "no-ontology".
   const ontologyDir = join(packDir, "ontology");
-  if (!existsSync(ontologyDir)) return { status: 0, stdout: "no-ontology", stderr: "" };
+  const scanRoot =
+    existsSync(ontologyDir) && statSync(ontologyDir).isDirectory() ? ontologyDir : packDir;
   const violations: string[] = [];
   const seen = new Set<string>();
   const record = (p: string, detail: string) => {
@@ -346,7 +350,7 @@ export function structuralPrivateNamespaceScan(
       }
     }
   };
-  walk(ontologyDir);
+  walk(scanRoot);
   if (violations.length > 0) {
     return { status: 1, stdout: "", stderr: violations.slice(0, 20).join("\n") };
   }

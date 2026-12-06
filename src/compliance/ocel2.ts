@@ -2073,8 +2073,28 @@ function unescapeXml(value: string): string {
       if (entity === "gt") return ">";
       if (entity === "quot") return '"';
       if (entity === "apos") return "'";
-      if (dec !== undefined) return String.fromCodePoint(Number.parseInt(dec, 10));
-      if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
+      // Fail closed on numeric character references outside XML 1.0: code points
+      // beyond U+10FFFF would throw a raw RangeError from fromCodePoint, and lone
+      // surrogates can never round-trip serializeOcel2Xml's escaping.
+      if (dec !== undefined || hex !== undefined) {
+        const cp = Number.parseInt(dec ?? hex!, dec !== undefined ? 10 : 16);
+        const xml1Legal =
+          Number.isFinite(cp) &&
+          cp >= 0 &&
+          cp <= 0x10ffff &&
+          cp !== 0xfffe &&
+          cp !== 0xffff &&
+          (cp >= 0x20 || cp === 0x09 || cp === 0x0a || cp === 0x0d) &&
+          !(cp >= 0xd800 && cp <= 0xdfff);
+        if (!xml1Legal) {
+          throw new ComplianceRefusalError(
+            "INVALID_COMPLIANCE_CONFIG",
+            `Invalid XML numeric character reference '${match}' in OCEL 2.0 XML.`,
+            "mu_on_O"
+          );
+        }
+        return String.fromCodePoint(cp);
+      }
       return match;
     }
   );

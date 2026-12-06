@@ -37,7 +37,9 @@ export interface PreflightResult {
 export interface TransitionReceipt {
   cycleId: string;
   workOrderId: string;
+  /** Raw executor standing as observed at transition completion (pre-court). */
   outcome: Standing;
+  /** Final honest standing after courts/adapters; authoritative for ledger admission. */
   standing: Standing;
   sha256Receipt: string;
   detail?: string;

@@ -13,7 +13,7 @@ export interface McpTransitionSpec {
   kind: "mcp";
   /** Stdio MCP server command, e.g. ["node", "server.js"] */
   command?: string[];
-  /** HTTP JSON-RPC MCP endpoint URL (mutually exclusive with command) */
+  /** HTTP JSON-RPC MCP endpoint URL (takes precedence over `command`; exactly one of the two is required) */
   url?: string;
   /** Optional HTTP headers (e.g. Authorization) */
   headers?: Record<string, string>;
@@ -53,6 +53,7 @@ export interface HttpTransitionSpec {
   body?: unknown;
   /** Accepted HTTP status codes (default: any 2xx) */
   expectedStatus?: number[];
+  /** Per-call timeout in ms (default 30_000) */
   timeoutMs?: number;
 }
 
@@ -61,7 +62,16 @@ export interface CommandTransitionSpec {
   command: string[];
   cwd?: string;
   env?: Record<string, string>;
+  /** Per-call timeout in ms (default 60_000); timeout emits exitCode 1 + transportBackpressure=true. */
   timeoutMs?: number;
+  /**
+   * Optional relative path/dir write scope(s) for disjoint parallel execution in one checkout.
+   * Scopes are normalized relative to `cwd` (glob `**` suffixes stripped; parent/absolute → `*`).
+   * Absent or empty defaults to repo-wide `"*"` (serializes against all other writers).
+   */
+  writeScope?: string[];
+  /** When true, bypasses write-scope lease serialization (pure read/verify step). */
+  readOnly?: boolean;
 }
 
 export interface ZcodeTransitionSpec {
@@ -69,6 +79,18 @@ export interface ZcodeTransitionSpec {
   workspaceDir: string;
   maxTurns?: number;
   repoInstructions?: string;
+  /** Optional relative path/dir write scope(s); defaults to `[transition.targetFile]` or repo-wide `"*"`. */
+  writeScope?: string[];
+  /** When true, runs without acquiring a workspace write lease. */
+  readOnly?: boolean;
+  /**
+   * When true, spawns `zcode -p "<prompt>"` with ZERO extra CLI flags or arguments
+   * (also disables automatic `--resume <sessionId>` continuation on error_max_turns).
+   */
+  minimalFlags?: boolean;
+  /** Optional stall timeout in ms; on trigger the child is killed and the outcome is
+   *  exitCode 124 + transportBackpressure=true for AIMD re-queue. */
+  timeoutMs?: number;
 }
 
 export type TransitionSpec =
@@ -78,11 +100,30 @@ export type TransitionSpec =
   | CommandTransitionSpec
   | ZcodeTransitionSpec;
 
+/**
+ * Online AIMD / retry orchestration knobs forwarded to `executePowlWithTokenReplay`
+ * (`OcelPowlRunOptions`) for `zcode run`-style concurrent transitions.
+ */
+export interface WorkflowOrchestratorConfig {
+  /** Starting AIMD WIP; clamped to [1, maxWip ?? 64]. Ignored when the run sets `workspaceDir`
+   *  (lease-scoped concurrency then owns parallelism and WIP is pinned to 1). */
+  initialWip?: number;
+  /** Upper WIP ceiling for the AIMD controller. */
+  maxWip?: number;
+  /** Bounded retries per stable failure signature (direct-run fallback: 3; foundry runner: 6). */
+  maxRetriesPerSignature?: number;
+  /** Exponential cooldown base in ms after transportBackpressure (429/timeout) before re-queue
+   *  (direct-run fallback: 0; foundry runner: 5000). */
+  backpressureCooldownMs?: number;
+}
+
 export interface WorkflowDocument {
   id: string;
   powl: PowlNode;
   /** Map from POWL activityId (or transition id) -> TransitionSpec */
   executors: Record<string, TransitionSpec>;
+  /** Optional online AIMD / retry orchestration settings for `zcode run`. */
+  orchestrator?: WorkflowOrchestratorConfig;
 }
 
 export type TransitionExecutorFn = (t: Transition) => Promise<ExecutionOutcome>;

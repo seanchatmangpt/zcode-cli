@@ -28,6 +28,8 @@ export interface KingmanSchedulerConfig {
 
 export interface TransportTelemetrySample {
   ttftMs?: number;
+  turnIndex?: number;
+  observedInFlight?: number;
   rpmHeadroomRatio?: number;
   tpmHeadroomRatio?: number;
   interArrivalMs?: number;
@@ -151,9 +153,9 @@ export class KingmanScheduler {
 
   constructor(config: KingmanSchedulerConfig = {}) {
     this.minWip = Math.max(1, config.minWip ?? 1);
-    this.maxWip = Math.max(this.minWip, config.maxWip ?? 64);
-    this.wip = this.minWip;
-    this.peakEquilibriumWip = this.minWip;
+    this.maxWip = config.maxWip !== undefined ? Math.max(this.minWip, config.maxWip) : Number.POSITIVE_INFINITY;
+    this.wip = Number.isFinite(this.maxWip) ? this.minWip : Number.POSITIVE_INFINITY;
+    this.peakEquilibriumWip = Number.isFinite(this.wip) ? this.wip : 0;
     this.ttftSpikeFactor = config.ttftSpikeFactor ?? 2.0;
     this.ttftWindow = config.ttftWindow ?? 32;
     this.serviceWindow = config.serviceWindow ?? 64;
@@ -175,23 +177,32 @@ export class KingmanScheduler {
     const meanSvc = svcStats.count > 0 ? svcStats.meanMs : 100;
     const cs2 = svcStats.count >= 2 ? svcStats.cs2 : 1;
     const ca2 = arrStats.count >= 2 ? arrStats.cs2 : 1;
+    const finiteWip = Number.isFinite(this.wip)
+      ? Math.max(1, this.wip)
+      : Math.max(1, this.peakEquilibriumWip || 1);
+    const finiteMax = Number.isFinite(this.maxWip)
+      ? Math.max(2, this.maxWip)
+      : Math.max(2, finiteWip * 2 + 1);
     const rho =
       arrStats.count >= 1 && arrStats.meanMs > 0
-        ? meanSvc / (arrStats.meanMs * Math.max(1, this.wip))
-        : Math.min(0.95, this.wip / Math.max(2, this.maxWip));
+        ? meanSvc / (arrStats.meanMs * finiteWip)
+        : Math.min(0.95, finiteWip / finiteMax);
     return computeKingmanQueueEstimate(
       rho,
       ca2,
       cs2,
       meanSvc,
       this.targetWaitRatio,
-      Math.max(1, this.wip)
+      finiteWip
     );
   }
 
   onSuccess(serviceMs: number, transport: TransportTelemetrySample = {}): KingmanStepDecision {
     const oldWip = this.wip;
     const nowMs = Date.now();
+    if (transport.observedInFlight !== undefined && transport.observedInFlight > this.peakEquilibriumWip) {
+      this.peakEquilibriumWip = transport.observedInFlight;
+    }
     const interArrival =
       transport.interArrivalMs !== undefined
         ? transport.interArrivalMs
@@ -206,17 +217,19 @@ export class KingmanScheduler {
     const prevSvcMedian = medianOf(this.serviceSamples);
     this.pushBounded(this.serviceSamples, serviceMs, this.serviceWindow);
 
-    // Check transport-layer congestion ONLY (never coding-turn serviceMs!)
+    // Check transport-layer congestion ONLY (never coding-turn serviceMs or Turn-1 cold prefill!)
+    const isColdTurn1 = transport.turnIndex === 1;
     const prevTtftMedian = medianOf(this.ttftSamples);
     const hasTtftWarmup = this.ttftSamples.length >= this.warmupSamples;
     const ttftSpike =
+      !isColdTurn1 &&
       transport.ttftMs !== undefined &&
       hasTtftWarmup &&
       Number.isFinite(prevTtftMedian) &&
       prevTtftMedian > 0 &&
       transport.ttftMs > prevTtftMedian * this.ttftSpikeFactor;
 
-    if (transport.ttftMs !== undefined) {
+    if (!isColdTurn1 && transport.ttftMs !== undefined) {
       this.pushBounded(this.ttftSamples, transport.ttftMs, this.ttftWindow);
     }
 
@@ -228,7 +241,10 @@ export class KingmanScheduler {
       transport.tpmHeadroomRatio < this.rateLimitSafetyFloor;
 
     if (ttftSpike || rpmLow || tpmLow) {
-      this.wip = Math.max(this.minWip, Math.floor(this.wip * 0.5));
+      const baseWip = Number.isFinite(this.wip)
+        ? this.wip
+        : Math.max(2, transport.observedInFlight ?? (this.peakEquilibriumWip || 2));
+      this.wip = Math.max(this.minWip, Math.floor(baseWip * 0.5));
       if (ttftSpike) {
         this.ttftMdTriggered = true;
       }
@@ -271,9 +287,25 @@ export class KingmanScheduler {
       };
     }
 
+    if (!Number.isFinite(this.wip)) {
+      this.peakEquilibriumWip = Math.max(
+        this.peakEquilibriumWip,
+        transport.observedInFlight ?? 1
+      );
+      return {
+        changed: false,
+        oldWip,
+        newWip: this.wip,
+        reason: heavyTailed ? "heavy_tail_protected_unbounded" : "unbounded_clean",
+        ttftMdTriggered: false,
+        heavyTailedProtected: heavyTailed,
+        estimate
+      };
+    }
+
     // Cap AI growth using Kingman recommendedMaxRho when combined arrival/service variability is high
     const kingmanCeiling =
-      estimate.variabilityFactor > 1.25
+      Number.isFinite(this.maxWip) && estimate.variabilityFactor > 1.25
         ? Math.min(this.maxWip, Math.max(this.minWip + 1, Math.round(estimate.recommendedMaxRho * this.maxWip)))
         : this.maxWip;
 
@@ -293,9 +325,12 @@ export class KingmanScheduler {
     };
   }
 
-  onTransportBackpressure(): KingmanStepDecision {
+  onTransportBackpressure(observedInFlight?: number): KingmanStepDecision {
     const oldWip = this.wip;
-    this.wip = Math.max(this.minWip, Math.floor(this.wip * 0.5));
+    const baseWip = Number.isFinite(this.wip)
+      ? this.wip
+      : Math.max(2, observedInFlight ?? (this.peakEquilibriumWip || 2));
+    this.wip = Math.max(this.minWip, Math.floor(baseWip * 0.5));
     this.mdCount += 1;
     return {
       changed: this.wip !== oldWip,

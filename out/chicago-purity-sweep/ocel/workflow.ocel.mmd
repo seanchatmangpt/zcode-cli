@@ -1,0 +1,94 @@
+%% chicago-purity-sweep
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_chicago_purity_sweep["wf:chicago-purity-sweep (Workflow: ALIVE)"]
+    obj_art_audit_otp_test["art:audit-otp-test (Artifact: ALIVE)"]
+    obj_art_audit_hosts["art:audit-hosts (Artifact: ALIVE)"]
+    obj_art_audit_wrappers["art:audit-wrappers (Artifact: ALIVE)"]
+    obj_art_audit_tests["art:audit-tests (Artifact: ALIVE)"]
+    obj_art_audit_crates_tests["art:audit-crates-tests (Artifact: ALIVE)"]
+    obj_art_audit_scripts_test["art:audit-scripts-test (Artifact: ALIVE)"]
+    obj_art_audit_packs["art:audit-packs (Artifact: ALIVE)"]
+    obj_art_chicago_ratchet_selftest["art:chicago-ratchet-selftest (Artifact: ALIVE)"]
+    obj_art_chicago_ratchet_live["art:chicago-ratchet-live (Artifact: ALIVE)"]
+    obj_art_chicago_ratchet_unit_court["art:chicago-ratchet-unit-court (Artifact: ALIVE)"]
+    obj_art_emit_sweep_ledger["art:emit-sweep-ledger (Artifact: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_fired"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_fired"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_fired"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_completed"])
+    ev_e_00010(["transition_completed"])
+    ev_e_00011(["transition_completed"])
+    ev_e_00012(["transition_completed"])
+    ev_e_00013(["transition_completed"])
+    ev_e_00014(["transition_completed"])
+    ev_e_00015(["transition_fired"])
+    ev_e_00016(["transition_completed"])
+    ev_e_00017(["transition_fired"])
+    ev_e_00018(["transition_completed"])
+    ev_e_00019(["transition_fired"])
+    ev_e_00020(["transition_completed"])
+    ev_e_00021(["transition_fired"])
+    ev_e_00022(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00016 --> ev_e_00017
+  ev_e_00017 --> ev_e_00018
+  ev_e_00018 --> ev_e_00019
+  ev_e_00019 --> ev_e_00020
+  ev_e_00020 --> ev_e_00021
+  ev_e_00021 --> ev_e_00022
+  ev_e_00001 -. "produces" .-> obj_art_audit_otp_test
+  ev_e_00002 -. "produces" .-> obj_art_audit_hosts
+  ev_e_00003 -. "produces" .-> obj_art_audit_wrappers
+  ev_e_00004 -. "produces" .-> obj_art_audit_tests
+  ev_e_00005 -. "produces" .-> obj_art_audit_crates_tests
+  ev_e_00006 -. "produces" .-> obj_art_audit_scripts_test
+  ev_e_00007 -. "produces" .-> obj_art_audit_packs
+  ev_e_00008 -. "verifies" .-> obj_art_audit_packs
+  ev_e_00009 -. "verifies" .-> obj_art_audit_crates_tests
+  ev_e_00010 -. "verifies" .-> obj_art_audit_wrappers
+  ev_e_00011 -. "verifies" .-> obj_art_audit_tests
+  ev_e_00012 -. "verifies" .-> obj_art_audit_scripts_test
+  ev_e_00013 -. "verifies" .-> obj_art_audit_hosts
+  ev_e_00014 -. "verifies" .-> obj_art_audit_otp_test
+  ev_e_00015 -. "produces" .-> obj_art_chicago_ratchet_selftest
+  ev_e_00016 -. "verifies" .-> obj_art_chicago_ratchet_selftest
+  ev_e_00017 -. "produces" .-> obj_art_chicago_ratchet_live
+  ev_e_00018 -. "verifies" .-> obj_art_chicago_ratchet_live
+  ev_e_00019 -. "produces" .-> obj_art_chicago_ratchet_unit_court
+  ev_e_00020 -. "verifies" .-> obj_art_chicago_ratchet_unit_court
+  ev_e_00021 -. "produces" .-> obj_art_emit_sweep_ledger
+  ev_e_00022 -. "verifies" .-> obj_art_emit_sweep_ledger
+  obj_art_audit_otp_test ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_hosts ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_wrappers ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_tests ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_crates_tests ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_scripts_test ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_audit_packs ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_chicago_ratchet_selftest ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_chicago_ratchet_live ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_chicago_ratchet_unit_court ==>|"part_of"| obj_wf_chicago_purity_sweep
+  obj_art_emit_sweep_ledger ==>|"part_of"| obj_wf_chicago_purity_sweep

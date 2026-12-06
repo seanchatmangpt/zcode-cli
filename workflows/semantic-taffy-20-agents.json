@@ -1,0 +1,170 @@
+{
+  "id": "semantic-taffy-20-agents",
+  "orchestrator": {
+    "initialWip": 6,
+    "maxWip": 10,
+    "maxRetriesPerSignature": 3,
+    "backpressureCooldownMs": 1500
+  },
+  "powl": {
+    "kind": "partial_order",
+    "id": "semantic-taffy-20-agents",
+    "children": [
+      {
+        "kind": "partial_order",
+        "id": "wave-1-static-and-rust",
+        "children": [
+          { "kind": "activity", "id": "serde-json-ratchet", "label": "Rust serde_json ratchet (<=238 sites)", "objectType": "Artifact" },
+          { "kind": "activity", "id": "verify-shui-dtcg", "label": "Valim shui: + DTCG + self-test falsifiers", "objectType": "Artifact" },
+          { "kind": "activity", "id": "rust-bank03-unit", "label": "Rust Core bank_03_plan unit court", "objectType": "Artifact" },
+          { "kind": "activity", "id": "rust-inv22-taffy", "label": "Rust Core inv_22 Taffy layout court saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "rust-inv23-determinism", "label": "Rust Core inv_23 WASM determinism saboteur", "objectType": "Artifact" }
+        ],
+        "order": []
+      },
+      {
+        "kind": "partial_order",
+        "id": "wave-2-otp-shui-ash-armstrong",
+        "children": [
+          { "kind": "activity", "id": "otp-webmcp-a2a", "label": "Zach Ash domain A2A + WebMCP regression", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv22-shui", "label": "Valim inv_22 shui surface saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv23-dtcg", "label": "Valim inv_23 DTCG rhythm saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv24-ash-surface", "label": "Zach inv_24 AshSurfaceProjection auth saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv25-webmcp-shui", "label": "Zach inv_25 WebMCP shui contract saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv26-mailbox", "label": "Armstrong inv_26 LayoutCourtServer mailbox saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "otp-inv27-remediation", "label": "Armstrong inv_27 Remediation FSM 3-attempt cap saboteur", "objectType": "Artifact" }
+        ],
+        "order": []
+      },
+      {
+        "kind": "partial_order",
+        "id": "wave-3-mccord-browser-and-chrome158",
+        "children": [
+          { "kind": "activity", "id": "browser-inv20-inv21-inv22", "label": "McCord Node wafer + semantic + 0x0304 saboteurs", "objectType": "Artifact" },
+          { "kind": "activity", "id": "chrome158-spatial-court", "label": "McCord Chrome 158 Playwright getBoundingClientRect -> 0x0304 court", "objectType": "Artifact" },
+          { "kind": "activity", "id": "chicago-purity-ratchet", "label": "Enforce scripts/verify_chicago_test_purity.py --json", "objectType": "Artifact" }
+        ],
+        "order": []
+      }
+    ],
+    "order": [
+      ["wave-1-static-and-rust", "wave-2-otp-shui-ash-armstrong"],
+      ["wave-2-otp-shui-ash-armstrong", "wave-3-mccord-browser-and-chrome158"]
+    ]
+  },
+  "executors": {
+    "serde-json-ratchet": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/serde_json_ratchet.py"],
+      "timeoutMs": 60000
+    },
+    "verify-shui-dtcg": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_layout_court_shui.py", "--json"],
+      "timeoutMs": 60000
+    },
+    "rust-bank03-unit": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-core", "--lib", "bank_03_plan"],
+      "timeoutMs": 300000
+    },
+    "rust-inv22-taffy": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-core", "--test", "inv_22_taffy_layout_court_saboteur"],
+      "timeoutMs": 300000
+    },
+    "rust-inv23-determinism": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-core", "--test", "inv_23_layout_wasm_determinism_saboteur"],
+      "timeoutMs": 300000
+    },
+    "otp-webmcp-a2a": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/ash_domain_a2a_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv22-shui": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_22_shui_surface_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv23-dtcg": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_23_dtcg_rhythm_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv24-ash-surface": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_24_ash_surface_auth_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv25-webmcp-shui": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_25_webmcp_shui_contract_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv26-mailbox": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_26_layout_court_mailbox_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "otp-inv27-remediation": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_27_layout_remediation_cap_saboteur_test.exs"],
+      "timeoutMs": 300000
+    },
+    "browser-inv20-inv21-inv22": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "node",
+        "--test",
+        "hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs",
+        "hosts/browser/inv_21_semantic_html_no_webgpu_saboteur.test.mjs",
+        "hosts/browser/inv_22_layout_court_0304_saboteur.test.mjs",
+        "hosts/browser/aleph_v27_shell.test.mjs",
+        "hosts/browser/browser_purity.test.mjs"
+      ],
+      "timeoutMs": 180000
+    },
+    "chrome158-spatial-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/tests/playwright",
+      "readOnly": true,
+      "command": ["npx", "playwright", "test", "tier1_spatial_layout_court.spec.ts", "--project=tier1-hermetic-headless"],
+      "timeoutMs": 180000
+    },
+    "chicago-purity-ratchet": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_chicago_test_purity.py", "--json"],
+      "timeoutMs": 60000
+    }
+  }
+}

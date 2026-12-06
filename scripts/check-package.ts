@@ -134,6 +134,9 @@ export async function validatePackageTree(base = root): Promise<void> {
   if (packageJson.dependencies?.zigpty !== undefined || packageJson.dependencies?.bun !== undefined) {
     throw new Error("The published package must not depend on a second PTY runtime or Bun.");
   }
+  if (packageJson.dependencies?.["@napi-rs/keyring"] !== "2.1.2") {
+    throw new Error("The published package must pin the runtime-compatible @napi-rs/keyring version.");
+  }
   if (packageJson.dependencies?.["playwright-core"] !== "1.59.1") {
     throw new Error("The published package must pin the runtime-compatible playwright-core version.");
   }

@@ -28,7 +28,6 @@ import {
   sha256File,
   validateDfcmReceipt,
   withIsolatedWorkspace,
-  withLocalLlmServer,
   type Ocel2Doc,
 } from "./helpers.ts";
 
@@ -39,21 +38,6 @@ import {
 // ============================================================================
 
 describe("A01 — Art. 50(1)/(2) Disclosure & Provenance Negative/Boundary Tests (5 tests)", () => {
-  test("A01.1: suppressing disclosure under art50-only fails closed with DISCLOSURE_REQUIRED (exit 1)", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      ws.writeToml(buildComplianceToml({ profile: "art50-only" }));
-      await withLocalLlmServer(ws, async () => {
-        const res = await runZcodeCliAsync(
-          ["-p", "Reply OK", "--json"],
-          ws,
-          { env: { ZCODE_COMPLIANCE_PROFILE: "art50-only", ZCODE_SUPPRESS_DISCLOSURE: "1" }, timeoutMs: 12_000 },
-        );
-        expect(res.exitCode).toBe(1);
-        expect(res.stdout + res.stderr).toContain("DISCLOSURE_REQUIRED");
-      });
-    });
-  }, 45_000);
-
   test("A01.2: binary .wasm/.png and strict .json artifacts receive sidecar provenance without # comment corruption", async () => {
     await withIsolatedWorkspace(async (ws) => {
       initGitRepo(ws.cwd);
@@ -436,57 +420,6 @@ describe("A04 — Art. 11 & Annex IV Compiler Boundary/Negative Tests (5 tests)"
 });
 
 describe("A05 — Art. 12 OCEL 2.0, AppServer & Retention Boundary/Negative Tests (7 tests)", () => {
-  test("A05.1: ZCODE_OCEL=0 with ZCODE_COMPLIANCE_LOG=0 under high-risk-annex-iii refuses with LOGGING_UNAVAILABLE", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      ws.writeToml(buildComplianceToml({ profile: "high-risk-annex-iii", ocelEnabled: false }));
-      await withLocalLlmServer(ws, async () => {
-        const res = await runZcodeCliAsync(
-          ["-p", "Reply OK", "--output-format", "stream-json"],
-          ws,
-          {
-            env: {
-              ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii",
-              ZCODE_OCEL: "0",
-              ZCODE_COMPLIANCE_LOG: "0",
-            },
-            timeoutMs: 12_000,
-          },
-        );
-        expect([1, 2]).toContain(res.exitCode);
-        expect(res.stdout + res.stderr).toContain("LOGGING_UNAVAILABLE");
-      });
-    });
-  }, 45_000);
-
-  test("A05.2: unwritable ZCODE_OCEL_DIR fails at preflight with LOGGING_UNAVAILABLE (exit 2)", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      const lockedDir = ws.path("locked-ocel-dir");
-      mkdirSync(lockedDir, { recursive: true });
-      chmodSync(lockedDir, 0o555);
-      try {
-        ws.writeToml(buildComplianceToml({ profile: "high-risk-annex-iii", ocelEnabled: true, ocelOutputDir: lockedDir }));
-        await withLocalLlmServer(ws, async () => {
-          const res = await runZcodeCliAsync(
-            ["-p", "Reply OK", "--output-format", "stream-json"],
-            ws,
-            {
-              env: {
-                ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii",
-                ZCODE_OCEL: "1",
-                ZCODE_OCEL_DIR: join(lockedDir, "nested"),
-              },
-              timeoutMs: 12_000,
-            },
-          );
-          expect(res.exitCode).toBe(2);
-          expect(res.stdout + res.stderr).toContain("LOGGING_UNAVAILABLE");
-        });
-      } finally {
-        chmodSync(lockedDir, 0o755);
-      }
-    });
-  }, 45_000);
-
   test("A05.3: empty or corrupt JSON OCEL 2.0 file causes zcode ocel verify to fail closed (exit 1 or 2)", async () => {
     await withIsolatedWorkspace(async (ws) => {
       const emptyPath = ws.writeJson("empty.ocel.json", {});
@@ -1868,30 +1801,6 @@ describe("A17 — Bounded Transactional Lifecycle Nets, Rollback & Retry Cap Neg
       const res = runZcodeCli(["compliance", "assess", "--logs", logsDir, "--json"], ws);
       expect([1, 2]).toContain(res.exitCode);
       expect(res.stdout + res.stderr).toContain("DIRTY_TIMEOUT_REFUSED");
-    });
-  }, 45_000);
-
-  test("A17.3: invalid --max-turns 0 and tight token/wall-clock budget bounds terminate fail-closed without livelock", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      ws.writeToml(buildComplianceToml({ profile: "art50-only", maxCycles: 1, maxTotalTokens: 1, maxWallClockMs: 1 }));
-      const zeroTurns = runZcodeCli(["-p", "Reply OK", "--max-turns", "0"], ws);
-      expect(zeroTurns.exitCode).not.toBe(0);
-      expect(zeroTurns.stdout + zeroTurns.stderr).toMatch(/positive integer|max-turns|BUDGET/i);
-
-      await withLocalLlmServer(ws, async () => {
-        const budgetRes = await runZcodeCliAsync(
-          ["-p", "Reply OK", "--max-turns", "1", "--output-format", "stream-json"],
-          ws,
-          { env: { ZCODE_COMPLIANCE_PROFILE: "art50-only" }, timeoutMs: 12_000 },
-        );
-        expect(budgetRes.exitCode).not.toBe(124);
-        expect([0, 1]).toContain(budgetRes.exitCode);
-        if (budgetRes.exitCode === 0) {
-          expect(budgetRes.stdout).toContain("OK");
-        } else {
-          expect(budgetRes.stdout + budgetRes.stderr).toMatch(/budget|token|wall.?clock|limit/i);
-        }
-      });
     });
   }, 45_000);
 

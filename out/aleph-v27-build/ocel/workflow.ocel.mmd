@@ -1,0 +1,54 @@
+%% aleph-v27-implement
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v27_implement["wf:aleph-v27-implement (Workflow: REFUSED)"]
+    obj_art_W0_survey["art:W0-survey (Artifact: ALIVE)"]
+    obj_art_W1_court_author["art:W1-court-author (Artifact: ALIVE)"]
+    obj_art_PGM_A1_wit_abi["art:PGM-A1-wit-abi (Artifact: ALIVE)"]
+    obj_art_PGM_A2_elixir_ash["art:PGM-A2-elixir-ash (Artifact: ALIVE)"]
+    obj_art_PGM_A3_wcag_webnn_shell["art:PGM-A3-wcag-webnn-shell (Artifact: ALIVE)"]
+    obj_art_PGM_A4_aod_aoq1_bench["art:PGM-A4-aod-aoq1-bench (Artifact: REFUSED)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_completed"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_completed"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_completed"])
+    ev_e_00011(["transition_fired"])
+    ev_e_00012(["transition_refused"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00001 -. "produces" .-> obj_art_W0_survey
+  ev_e_00002 -. "verifies" .-> obj_art_W0_survey
+  ev_e_00003 -. "produces" .-> obj_art_W1_court_author
+  ev_e_00004 -. "verifies" .-> obj_art_W1_court_author
+  ev_e_00005 -. "produces" .-> obj_art_PGM_A1_wit_abi
+  ev_e_00006 -. "verifies" .-> obj_art_PGM_A1_wit_abi
+  ev_e_00007 -. "produces" .-> obj_art_PGM_A2_elixir_ash
+  ev_e_00008 -. "verifies" .-> obj_art_PGM_A2_elixir_ash
+  ev_e_00009 -. "produces" .-> obj_art_PGM_A3_wcag_webnn_shell
+  ev_e_00010 -. "verifies" .-> obj_art_PGM_A3_wcag_webnn_shell
+  ev_e_00011 -. "produces" .-> obj_art_PGM_A4_aod_aoq1_bench
+  ev_e_00012 -. "blocks" .-> obj_art_PGM_A4_aod_aoq1_bench
+  obj_art_W0_survey ==>|"part_of"| obj_wf_aleph_v27_implement
+  obj_art_W1_court_author ==>|"part_of"| obj_wf_aleph_v27_implement
+  obj_art_PGM_A1_wit_abi ==>|"part_of"| obj_wf_aleph_v27_implement
+  obj_art_PGM_A2_elixir_ash ==>|"part_of"| obj_wf_aleph_v27_implement
+  obj_art_PGM_A3_wcag_webnn_shell ==>|"part_of"| obj_wf_aleph_v27_implement
+  obj_art_PGM_A4_aod_aoq1_bench ==>|"part_of"| obj_wf_aleph_v27_implement

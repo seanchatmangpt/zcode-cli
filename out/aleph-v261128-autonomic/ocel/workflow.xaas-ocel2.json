@@ -1,0 +1,730 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:aleph-v261128-autonomic",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "REFUSED"
+      }
+    },
+    {
+      "id": "art:manifest-unit",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:rtmd-hygiene",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:docs-align",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:sovereign-ifr",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:pplan-parity",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:serde-ratchet",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "REFUSED"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:js-ts-containment",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:doctor-sgi",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.362Z",
+      "attributes": {
+        "transition": "__powl_t_act_manifest-unit_11",
+        "label": "Run test_emit_artifact_manifest.py Sovereign IFR pin court",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:manifest-unit",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.364Z",
+      "attributes": {
+        "transition": "__powl_t_act_rtmd-hygiene_14",
+        "label": "Run verify_rtmd_program_hygiene.py and test_rtmd_controls.py",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:rtmd-hygiene",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.365Z",
+      "attributes": {
+        "transition": "__powl_t_act_docs-align_17",
+        "label": "Run verify_docs_alignment.py including PRD_ARD_v26.11.28.md",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:docs-align",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.365Z",
+      "attributes": {
+        "transition": "__powl_t_act_sovereign-ifr_20",
+        "label": "Validate wit/sovereign-ifr.wit and sovereign_ifr_fibo_court.mjs",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:sovereign-ifr",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.366Z",
+      "attributes": {
+        "transition": "__powl_t_act_pplan-parity_23",
+        "label": "Verify check_pplan_parity.py and self-test (14/14)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:pplan-parity",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.367Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.368Z",
+      "attributes": {
+        "transition": "__powl_t_act_js-ts-containment_29",
+        "label": "Run Node fmam_host.test.mjs and Bun wrappers/ts/fmam.test.ts",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:js-ts-containment",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:23:24.369Z",
+      "attributes": {
+        "transition": "__powl_t_act_doctor-sgi_32",
+        "label": "Verify wrappers/cli/fmam.mjs doctor --sgi",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:doctor-sgi",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00009",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:24.451Z",
+      "attributes": {
+        "transition": "__powl_t_act_pplan-parity_23",
+        "service_ms": "85",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0000",
+        "rho": "8.5000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:pplan-parity",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:24.742Z",
+      "attributes": {
+        "transition": "__powl_t_act_doctor-sgi_32",
+        "service_ms": "373",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.7908",
+        "rho": "22.9000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:doctor-sgi",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00011",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:25.263Z",
+      "attributes": {
+        "transition": "__powl_t_act_docs-align_17",
+        "service_ms": "898",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.8317",
+        "rho": "45.2000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:docs-align",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00012",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:25.851Z",
+      "attributes": {
+        "transition": "__powl_t_act_sovereign-ifr_20",
+        "service_ms": "1485",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.7534",
+        "rho": "71.0250",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:sovereign-ifr",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00013",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:29.219Z",
+      "attributes": {
+        "transition": "__powl_t_act_manifest-unit_11",
+        "service_ms": "4857",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "1.5711",
+        "rho": "0.1826",
+        "lambda_alive": "1.1862"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:manifest-unit",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00014",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:31.899Z",
+      "attributes": {
+        "transition": "__powl_t_act_rtmd-hygiene_14",
+        "service_ms": "7535",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "1.3916",
+        "rho": "0.3762",
+        "lambda_alive": "1.4802"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:rtmd-hygiene",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00015",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:23:37.348Z",
+      "attributes": {
+        "transition": "__powl_t_act_js-ts-containment_29",
+        "service_ms": "12980",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "1.4189",
+        "rho": "0.7165",
+        "lambda_alive": "1.6912"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:js-ts-containment",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00016",
+      "type": "wip_backoff",
+      "time": "2026-11-28T21:25:24.370Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "old_wip": "10",
+        "new_wip": "5",
+        "reason": "transport_timeout_md",
+        "signature": "__powl_t_act_serde-ratchet_26:cmd timeout after 120000ms: python3"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00017",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:25:26.372Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "5"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00018",
+      "type": "wip_backoff",
+      "time": "2026-11-28T21:27:26.377Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "old_wip": "5",
+        "new_wip": "2",
+        "reason": "transport_timeout_md",
+        "signature": "__powl_t_act_serde-ratchet_26:cmd timeout after 120000ms: python3"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00019",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:27:30.379Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "2"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00020",
+      "type": "wip_backoff",
+      "time": "2026-11-28T21:29:30.384Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "old_wip": "2",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "__powl_t_act_serde-ratchet_26:cmd timeout after 120000ms: python3"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00021",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:29:38.384Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00022",
+      "type": "wip_backoff",
+      "time": "2026-11-28T21:31:38.388Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "__powl_t_act_serde-ratchet_26:cmd timeout after 120000ms: python3"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00023",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:31:54.389Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00024",
+      "type": "wip_backoff",
+      "time": "2026-11-28T21:33:54.394Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "__powl_t_act_serde-ratchet_26:cmd timeout after 120000ms: python3"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00025",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:34:24.399Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00026",
+      "type": "transition_refused",
+      "time": "2026-11-28T21:35:50.101Z",
+      "attributes": {
+        "transition": "__powl_t_act_serde-ratchet_26",
+        "signature": "serde_json ratchet FAIL: crates/fmam-core/src sites 239 exceed baseline 238",
+        "detail": "serde_json ratchet FAIL: crates/fmam-core/src sites 239 exceed baseline 238"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v261128-autonomic",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:serde-ratchet",
+          "qualifier": "blocks"
+        }
+      ]
+    }
+  ]
+}

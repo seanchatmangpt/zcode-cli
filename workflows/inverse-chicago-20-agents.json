@@ -1,0 +1,203 @@
+{
+  "id": "inverse-chicago-20-agents",
+  "orchestrator": {
+    "initialWip": 10,
+    "maxWip": 12,
+    "maxRetriesPerSignature": 4,
+    "backpressureCooldownMs": 1500
+  },
+  "powl": {
+    "kind": "partial_order",
+    "id": "inverse-chicago-20-agents",
+    "children": [
+      {
+        "kind": "partial_order",
+        "id": "wave-1-lanes-01-10",
+        "children": [
+          { "kind": "activity", "id": "inv-01-wire-crypto", "label": "inv_01 Rust Core Wire & Crypto Bitflip Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-02-sql-rdf", "label": "inv_02 Rust Core SQL/RDF Smuggling Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-03-dflss-nan", "label": "inv_03 Rust Core DFLSS Numerical Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-04-cli-mcp", "label": "inv_04 Rust Core CLI & MCP Binary Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-05-beam-atoms", "label": "inv_05 Jose Valim BEAM Atom Exhaustion Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-06-codec-quarantine", "label": "inv_06 Jose Valim Codec & Quarantine AST Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-07-powl-graph", "label": "inv_07 Jose Valim POWL 2.0 State Graph Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-08-schema-ratchet", "label": "inv_08 Jose Valim Schema & Purity Ratchet Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-09-ash-policy", "label": "inv_09 Zach Daniel Ash Auth & Ceiling Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-10-a2a-tenancy", "label": "inv_10 Zach Daniel A2A Tenancy & WebMCP Saboteur", "objectType": "Artifact" }
+        ],
+        "order": []
+      },
+      {
+        "kind": "partial_order",
+        "id": "wave-2-lanes-11-20",
+        "children": [
+          { "kind": "activity", "id": "inv-11-pplan-saga", "label": "inv_11 Zach Daniel PPlan Compensation Saga Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-12-seat-dowall", "label": "inv_12 Zach Daniel Seat AS-01 & DO-Wall Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-13-mailbox-flood", "label": "inv_13 Joe Armstrong Bounded Mailbox Flood Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-14-sup-isolation", "label": "inv_14 Joe Armstrong Supervisor Crash Isolation Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-15-wasm-chaos", "label": "inv_15 Joe Armstrong Wasm 50-Cycle Memory & Trap Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-16-orthogonal-fault", "label": "inv_16 Joe Armstrong Orthogonal Fault Separation Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-17-webmcp-boundary", "label": "inv_17 Chris McCord WebMCP document.modelContext Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-18-egress-opfs", "label": "inv_18 Chris McCord Zero Egress, WebGPU & OPFS Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-19-kanban-race", "label": "inv_19 Chris McCord Optimistic UI Race & Rollback Saboteur", "objectType": "Artifact" },
+          { "kind": "activity", "id": "inv-20-wcag-prf", "label": "inv_20 Chris McCord WCAG 2.2 AA & PRF Modal Saboteur", "objectType": "Artifact" }
+        ],
+        "order": []
+      },
+      { "kind": "activity", "id": "chicago-purity-ratchet", "label": "Enforce scripts/verify_chicago_test_purity.py --json (26/26 self-test + 0 violations)", "objectType": "Artifact" }
+    ],
+    "order": [
+      ["wave-1-lanes-01-10", "wave-2-lanes-11-20"],
+      ["wave-2-lanes-11-20", "chicago-purity-ratchet"]
+    ]
+  },
+  "executors": {
+    "inv-01-wire-crypto": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-core", "--test", "inv_01_wire_bitflip_saboteur"],
+      "timeoutMs": 300000
+    },
+    "inv-02-sql-rdf": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-core", "--test", "inv_02_sql_rdf_smuggle_saboteur"],
+      "timeoutMs": 300000
+    },
+    "inv-03-dflss-nan": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "test", "-p", "fmam-dflss", "--test", "inv_03_dflss_nan_inf_saboteur"],
+      "timeoutMs": 300000
+    },
+    "inv-04-cli-mcp": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/cargo_serial.sh", "+1.98.0", "test", "--manifest-path", "crates/fmam-cli/Cargo.toml", "--test", "inv_04_cli_boundary_saboteur"],
+      "timeoutMs": 300000
+    },
+    "inv-05-beam-atoms": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_05_atom_exhaustion_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-06-codec-quarantine": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_06_protocol_codec_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-07-powl-graph": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_07_powl_state_graph_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-08-schema-ratchet": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/test_inv_08_schema_drift_saboteur.py"],
+      "timeoutMs": 120000
+    },
+    "inv-09-ash-policy": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_09_ash_auth_policy_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-10-a2a-tenancy": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_10_a2a_tenancy_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-11-pplan-saga": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_11_pplan_compensation_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-12-seat-dowall": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_12_seat_as01_do_wall_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-13-mailbox-flood": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_13_mailbox_flood_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-14-sup-isolation": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam/otp",
+      "readOnly": true,
+      "command": ["bash", "-c", "PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_14_supervisor_isolation_saboteur_test.exs --warnings-as-errors"],
+      "timeoutMs": 300000
+    },
+    "inv-15-wasm-chaos": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "inv-16-orthogonal-fault": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/js/inv_16_orthogonal_fault_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "inv-17-webmcp-boundary": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "inv-18-egress-opfs": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/browser/inv_18_egress_csp_webgpu_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "inv-19-kanban-race": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "inv-20-wcag-prf": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "--test", "hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs"],
+      "timeoutMs": 120000
+    },
+    "chicago-purity-ratchet": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_chicago_test_purity.py", "--json"],
+      "timeoutMs": 60000
+    }
+  }
+}

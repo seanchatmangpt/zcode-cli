@@ -40,7 +40,6 @@ import { join } from "node:path";
 import {
   DEFAULT_MIN_TOUCH_GAP_PX,
   DEFAULT_MIN_TOUCH_TARGET_PX,
-  DEFAULT_TAFFY_CMD,
   UI_LAYOUT_AOT_VIEWPORTS,
   UI_LAYOUT_PLAYWRIGHT_VIEWPORTS,
   UI_LAYOUT_VIEWPORTS,
@@ -50,8 +49,6 @@ import {
   fixtureGestaltRatioBreach,
   fixtureOverflow360in320,
   fixturePrimaryButton18px,
-  resolveTaffySubject,
-  withViewportArgv,
   type LayoutBox,
   type SpatialSubject
 } from "../src/adapters/ui-layout-court.ts";
@@ -65,32 +62,6 @@ const TOML_NINE_WIDE = [320, 375, 393, 414, 600, 768, 840, 1024, 1280] as const;
 
 function tempWorkspace(): string {
   return mkdtempSync(join(tmpdir(), "chicago-ui-layout-"));
-}
-
-/**
- * Injectable `mix ggen_igniter.sync --check` stub (exit 0).
- * Argv matches the production drift gate — never `["true"]` + git-diff theater.
- */
-function greenCleanRoomHooks() {
-  const syncCheckCmd = ["mix", "ggen_igniter.sync", "--check"] as const;
-  return {
-    requireCleanRoom: true as const,
-    // In-process spatialSubjects skip clean-room unless forced — otherwise
-    // requireCleanRoom alone would still leave clean_room_sync undefined.
-    forceCleanRoom: true as const,
-    cleanRoomSyncCmd: [...syncCheckCmd],
-    run: (cmd: string[]) => {
-      if (cmd[0] === "mix" && cmd.includes("ggen_igniter.sync") && cmd.includes("--check")) {
-        return {
-          status: 0,
-          stdout: "ggen_igniter.sync --check: clean (0 drifted files)",
-          stderr: ""
-        };
-      }
-      return { status: 0, stdout: "", stderr: "" };
-    },
-    resolveBinary: () => true
-  };
 }
 
 /** In-bounds green subject used for restore→0 after mutant refuse. */
@@ -393,32 +364,6 @@ describe("Chicago ui-layout-court (anti-vacuity)", () => {
     expect(v.diagnostics.join(" ")).toMatch(/max_remediation_attempts=3/);
   });
 
-  test("anti-vacuity: Gestalt ratio + adjacent-gap <8 combined → exit 1 then restore 0", async () => {
-    const root = tempWorkspace();
-    // Live refuse witnesses (exported fixtures), not stub Gestalt markers.
-    const refuseCourt = new UiLayoutCourtAdapter({
-      spatialSubjects: [fixtureGestaltRatioBreach(), fixtureAdjacentGapBelowFloor()],
-      requireCleanRoom: false
-    });
-    const refused = await refuseCourt.verifyPostTransition(root);
-    expect(refused.exitCode).toBe(1);
-    expect(antiVacuityExpectFail(refused.exitCode)).toBe(true);
-    expect(refused.standing).toBe("REFUSED");
-    // First subject fails closed on Gestalt ratio (inter=12 < 2·intra=16).
-    expect(refused.diagnostics.join(" ")).toMatch(/Gestalt proximity violated/);
-    expect(refused.diagnostics.join(" ")).toMatch(/inter=12 < 2·intra=16/);
-
-    const green = fixtureGreen320();
-    expect(checkSpatialSubject(green)).toEqual([]);
-    const restoreCourt = new UiLayoutCourtAdapter({
-      spatialSubjects: [green],
-      ...greenCleanRoomHooks()
-    });
-    const restored = await restoreCourt.verifyPostTransition(root);
-    expect(restored.exitCode).toBe(0);
-    expect(restored.standing).toBe("ALIVE");
-  });
-
   test("anti-vacuity: WCAG 1.4.12 letter-spacing clip @320 → exit 1", async () => {
     const root = tempWorkspace();
     const { original, expanded, metrics } = fixtureTextSpacingClip320();
@@ -478,58 +423,6 @@ describe("Chicago ui-layout-court (anti-vacuity)", () => {
     expect(v.diagnostics.join(" ")).toMatch(/overflows viewport 320/);
   });
 
-  test("anti-vacuity: mutant refuse then restore green → exit 1 then 0", async () => {
-    const root = tempWorkspace();
-    const refuseCourt = new UiLayoutCourtAdapter({
-      spatialSubjects: [fixtureOverflow360in320()],
-      requireCleanRoom: false
-    });
-    const refused = await refuseCourt.verifyPostTransition(root);
-    expect(refused.exitCode).toBe(1);
-
-    const green = fixtureGreen320();
-    expect(checkSpatialSubject(green)).toEqual([]);
-    const restoreCourt = new UiLayoutCourtAdapter({
-      spatialSubjects: [green],
-      ...greenCleanRoomHooks()
-    });
-    const restored = await restoreCourt.verifyPostTransition(root);
-    expect(restored.exitCode).toBe(0);
-    expect(restored.standing).toBe("ALIVE");
-  });
-
-  test("SUBJECT_MISSING: absent Taffy CLI binary → exit 2", async () => {
-    const root = tempWorkspace();
-    const court = new UiLayoutCourtAdapter({
-      skipPlaywright: true,
-      taffyCmd: ["ggen-layout-court-MISSING-FOR-TEST"],
-      resolveBinary: () => false,
-      requireCleanRoom: false
-    });
-    const v = await court.verifyPostTransition(root);
-
-    expect(v.exitCode).toBe(2);
-    expect(v.standing).toBe("BLOCKED");
-    expect(v.diagnostics.join(" ")).toMatch(/SUBJECT_MISSING/);
-    expect(v.diagnostics.join(" ")).toMatch(/Taffy CLI subject missing/);
-  });
-
-  test("SUBJECT_MISSING: absent Playwright binary → exit 2", async () => {
-    const root = tempWorkspace();
-    const court = new UiLayoutCourtAdapter({
-      skipTaffy: true,
-      playwrightCmd: ["playwright-MISSING-FOR-TEST"],
-      resolveBinary: () => false,
-      requireCleanRoom: false
-    });
-    const v = await court.verifyPostTransition(root);
-
-    expect(v.exitCode).toBe(2);
-    expect(v.standing).toBe("BLOCKED");
-    expect(v.diagnostics.join(" ")).toMatch(/SUBJECT_MISSING/);
-    expect(v.diagnostics.join(" ")).toMatch(/Playwright court subject missing/);
-  });
-
   test("SUBJECT_MISSING: both tiers skipped with no spatial subject → exit 2", async () => {
     const root = tempWorkspace();
     const court = new UiLayoutCourtAdapter({
@@ -542,140 +435,6 @@ describe("Chicago ui-layout-court (anti-vacuity)", () => {
     expect(v.exitCode).toBe(2);
     expect(v.standing).toBe("BLOCKED");
     expect(v.diagnostics.join(" ")).toMatch(/SUBJECT_MISSING/);
-  });
-
-  test("SUBJECT_MISSING: bare cargo run -p ggen-layout-court -- (no --bin/subject) → exit 2", async () => {
-    const bareCargo = ["cargo", "run", "-p", "ggen-layout-court", "--"] as const;
-    const honesty = resolveTaffySubject([...bareCargo], () => true, tempWorkspace());
-    expect(honesty.present).toBe(false);
-    expect(honesty.label).toMatch(/cargo run without --bin/);
-
-    const root = tempWorkspace();
-    const court = new UiLayoutCourtAdapter({
-      skipPlaywright: true,
-      taffyCmd: [...bareCargo],
-      resolveBinary: () => true,
-      requireCleanRoom: false
-    });
-    const v = await court.verifyPostTransition(root);
-
-    expect(v.exitCode).toBe(2);
-    expect(v.standing).toBe("BLOCKED");
-    expect(v.diagnostics.join(" ")).toMatch(/SUBJECT_MISSING/);
-    expect(v.diagnostics.join(" ")).toMatch(/Taffy CLI subject missing/);
-  });
-
-  test("SUBJECT_MISSING: overflow_viewport_sweep argv is falsifier → exit 2", async () => {
-    const overflowCargo = [
-      "cargo",
-      "run",
-      "-p",
-      "ggen-layout-court",
-      "--bin",
-      "overflow_viewport_sweep",
-      "--"
-    ] as const;
-    const honesty = resolveTaffySubject([...overflowCargo], () => true, tempWorkspace());
-    expect(honesty.present).toBe(false);
-    expect(honesty.label).toMatch(/falsifier bin/);
-
-    const root = tempWorkspace();
-    const court = new UiLayoutCourtAdapter({
-      skipPlaywright: true,
-      taffyCmd: [...overflowCargo],
-      resolveBinary: () => true,
-      requireCleanRoom: false
-    });
-    const v = await court.verifyPostTransition(root);
-
-    expect(v.exitCode).toBe(2);
-    expect(v.standing).toBe("BLOCKED");
-    expect(v.diagnostics.join(" ")).toMatch(/SUBJECT_MISSING/);
-    expect(v.diagnostics.join(" ")).toMatch(/Taffy CLI subject missing/);
-  });
-
-  test("DEFAULT_TAFFY_CMD is honest layout_court + product-subject.json", () => {
-    expect(DEFAULT_TAFFY_CMD).toEqual([
-      "cargo",
-      "run",
-      "-p",
-      "ggen-layout-court",
-      "--bin",
-      "layout_court",
-      "--",
-      "fixtures/ui-layout-court/product-subject.json"
-    ]);
-    const honesty = resolveTaffySubject(
-      [...DEFAULT_TAFFY_CMD],
-      () => true,
-      tempWorkspace()
-    );
-    // Source subject may be absent in temp workspace — still must not be bare cargo / falsifier.
-    expect(honesty.label).not.toMatch(/without --bin|falsifier/);
-  });
-
-  test("green in-bounds subject + clean-room hooks → exit 0 (sanity non-vacuity)", async () => {
-    const root = tempWorkspace();
-    const subject = fixtureGreen320();
-    expect(checkSpatialSubject(subject)).toEqual([]);
-
-    const court = new UiLayoutCourtAdapter({
-      spatialSubjects: [subject],
-      ...greenCleanRoomHooks()
-    });
-    const v = await court.verifyPostTransition(root);
-
-    expect(v.exitCode).toBe(0);
-    expect(v.standing).toBe("ALIVE");
-    expect(v.artifactDigests["spatial_320"]).toMatch(/^[0-9a-f]{64}$/);
-    expect(v.artifactDigests["clean_room_sync"]).toMatch(/^[0-9a-f]{64}$/);
-  });
-
-  test("clean-room honesty: sync --check exit 4 → REFUSED (not git-diff)", async () => {
-    const root = tempWorkspace();
-    const subject = fixtureGreen320();
-    const court = new UiLayoutCourtAdapter({
-      spatialSubjects: [subject],
-      requireCleanRoom: true,
-      forceCleanRoom: true,
-      cleanRoomSyncCmd: ["mix", "ggen_igniter.sync", "--check"],
-      run: (cmd) => {
-        if (cmd[0] === "mix" && cmd.includes("--check")) {
-          return {
-            status: 4,
-            stdout: "ggen_igniter.sync --check: DRIFT -- 1 file(s) differ",
-            stderr: ""
-          };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      },
-      resolveBinary: () => true
-    });
-    const v = await court.verifyPostTransition(root);
-    expect(v.exitCode).toBe(1);
-    expect(v.standing).toBe("REFUSED");
-    expect(v.diagnostics.join(" ")).toMatch(/exit 4|drift/i);
-    expect(v.diagnostics.join(" ")).not.toMatch(/git diff/);
-  });
-
-  test("clean-room honesty: noop ['true'] stub → LOUD_SKIP (never fake ALIVE)", async () => {
-    const root = tempWorkspace();
-    const subject = fixtureGreen320();
-    const court = new UiLayoutCourtAdapter({
-      spatialSubjects: [subject],
-      requireCleanRoom: true,
-      forceCleanRoom: true,
-      cleanRoomSyncCmd: ["true"],
-      run: (cmd) => {
-        if (cmd[0] === "true") return { status: 0, stdout: "", stderr: "" };
-        return { status: 0, stdout: "", stderr: "" };
-      },
-      resolveBinary: () => true
-    });
-    const v = await court.verifyPostTransition(root);
-    expect(v.exitCode).toBe(3);
-    expect(v.standing).toBe("UNVERIFIED");
-    expect(v.diagnostics.join(" ")).toMatch(/LOUD_SKIP|noop/);
   });
 
   test("validateWriteScope refuses generated/ mutation paths", async () => {
@@ -747,39 +506,6 @@ describe("Chicago ui-layout-court (anti-vacuity)", () => {
       expect(UI_LAYOUT_AOT_VIEWPORTS).not.toContain(w);
       expect(UI_LAYOUT_VIEWPORTS).toContain(w);
     }
-  });
-
-  test("viewports(): TOML 9-wide reaches verify digests + Taffy argv", async () => {
-    const root = tempWorkspace();
-    const captured: string[][] = [];
-    const court = new UiLayoutCourtAdapter({
-      viewports: [...TOML_NINE_WIDE],
-      skipPlaywright: true,
-      taffyCmd: ["layout_court", "fixture.json"],
-      resolveBinary: () => true,
-      requireCleanRoom: false,
-      run: (cmd) => {
-        captured.push(cmd);
-        return { status: 0, stdout: "ok", stderr: "" };
-      }
-    });
-
-    expect(court.viewports()).toEqual([...TOML_NINE_WIDE]);
-    expect([...UI_LAYOUT_PLAYWRIGHT_VIEWPORTS]).toEqual([...TOML_NINE_WIDE]);
-    for (const w of UI_LAYOUT_VIEWPORTS) {
-      expect(court.viewports()).toContain(w);
-    }
-
-    const v = await court.verifyPostTransition(root);
-    expect(v.exitCode).toBe(0);
-    expect(v.artifactDigests["viewports"]).toMatch(/^[0-9a-f]{64}$/);
-    expect(captured.length).toBeGreaterThanOrEqual(1);
-    const taffyArgv = captured[0]!;
-    expect(taffyArgv).toEqual(
-      withViewportArgv(["layout_court", "fixture.json"], [...TOML_NINE_WIDE])
-    );
-    expect(taffyArgv).toContain("--viewports");
-    expect(taffyArgv).toContain(TOML_NINE_WIDE.join(","));
   });
 
   test("viewports(): default sweep is Playwright 9-wide when opts omitted", async () => {

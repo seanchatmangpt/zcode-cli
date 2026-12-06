@@ -1,0 +1,14 @@
+%% operation-0xdec25-wave-5
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_operation_0xdec25_wave_5["wf:operation-0xdec25-wave-5 (Workflow: ALIVE)"]
+    obj_art_A16["art:A16 (CyberneticElf: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00001 -. "produces" .-> obj_art_A16
+  ev_e_00002 -. "verifies" .-> obj_art_A16
+  obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_5

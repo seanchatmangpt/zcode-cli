@@ -1,0 +1,165 @@
+{
+  "id": "aleph-v27-dflss-black-belt",
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v27-dflss-black-belt",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "preflight-fmam-mcp",
+        "label": "Preflight live Aleph/fmam MCP wafer manifest (0x0001)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day01-define",
+        "label": "Day 1 Define: Charter, MGPP, Risk, Comm Plan (0x0410..0x0413)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day02-measure-qfd",
+        "label": "Day 2 Measure: VOC, QFD HoQ, Target Costing, Scorecard (0x0414..0x0417)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day03-measure-spc-msa",
+        "label": "Day 3 Measure: Stats, Charts, Run Rules, MSA, Capability Cpu (0x0418..0x041F)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day04-explore-triz-mc",
+        "label": "Day 4 Explore: TRIZ, Pugh, AHP, Tolerance Stack, Monte Carlo (0x0420..0x0425)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day05-explore-infer-fmea",
+        "label": "Day 5 Explore: Inference, OLS, Multi-Vari, DFMEA, Poka-Yoke, 0x042F Canary (0x0426..0x042F)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day06-develop-doe",
+        "label": "Day 6 Develop: 2-Way ANOVA, Full & Fractional DOE, Effects (0x0430..0x0433)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day07-develop-catapult",
+        "label": "Day 7 Develop: Seeded Catapult Simulation (0x043B)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day08-develop-lean-mix",
+        "label": "Day 8 Develop: Lean/DFMA, Weibull, Conjoint, Mixture Design (0x0436..0x0439)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day09-develop-rsm-heli",
+        "label": "Day 9 Develop: RSM Curvature & Fit, Taguchi, Helicopter Sim (0x0434,0x0435,0x043A,0x043C)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "day10-implement-capstone",
+        "label": "Day 10 Implement: Pilot Court, Control Plan & 0x043F DMEDI Capstone (0x043D..0x043F)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "verify-mcp-parity",
+        "label": "Verify MCP parity on 0x041F upper_only capability via fmam_mcp",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["preflight-fmam-mcp", "day01-define"],
+      ["day01-define", "day02-measure-qfd"],
+      ["day02-measure-qfd", "day03-measure-spc-msa"],
+      ["day03-measure-spc-msa", "day04-explore-triz-mc"],
+      ["day04-explore-triz-mc", "day05-explore-infer-fmea"],
+      ["day05-explore-infer-fmea", "day06-develop-doe"],
+      ["day06-develop-doe", "day07-develop-catapult"],
+      ["day07-develop-catapult", "day08-develop-lean-mix"],
+      ["day08-develop-lean-mix", "day09-develop-rsm-heli"],
+      ["day09-develop-rsm-heli", "day10-implement-capstone"],
+      ["day10-implement-capstone", "verify-mcp-parity"]
+    ]
+  },
+  "executors": {
+    "preflight-fmam-mcp": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_ping",
+      "arguments": {}
+    },
+    "day01-define": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "1", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day02-measure-qfd": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "2", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day03-measure-spc-msa": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "3", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day04-explore-triz-mc": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "4", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day05-explore-infer-fmea": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "5", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day06-develop-doe": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "6", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day07-develop-catapult": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "7", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day08-develop-lean-mix": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "8", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day09-develop-rsm-heli": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "9", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "day10-implement-capstone": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs", "--day", "10", "--out", "/tmp/aleph-v27-dflss-workbook-out"]
+    },
+    "verify-mcp-parity": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_dflss_call",
+      "arguments": {
+        "op": 1055,
+        "input": {
+          "data": [5.4, 7.8, 9.5, 10.0, 10.2, 11.1, 12.5],
+          "usl": 1000.0,
+          "spec_mode": "upper_only"
+        }
+      }
+    }
+  }
+}

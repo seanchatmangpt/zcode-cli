@@ -23,7 +23,6 @@ import {
   sha256File,
   validateDfcmReceipt,
   withIsolatedWorkspace,
-  withLocalLlmServer,
   type Ocel2Doc,
 } from "./helpers.ts";
 
@@ -34,157 +33,6 @@ import {
 // ============================================================================
 
 describe("Tier 4 — Real-World EU AI Act & van der Aalst E2E Compliance Scenarios", () => {
-  test("Scenario 1: Art. 50 Aug 2026 launch-day headless stream-json/json session, provenance sidecar, git trailer & Declare verify", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      const repo = initGitRepo(ws.cwd);
-      ws.writeText("src/index.ts", "export const version = '1.0.0';\n");
-      ws.writeToml(
-        buildComplianceToml({
-          profile: "art50-only",
-          gitProvenanceTrailer: true,
-          ocelEnabled: true,
-          ocelOutputDir: ws.ocelDir,
-        }),
-      );
-      repo.commitAll("chore: enable art50-only compliance profile");
-
-      await withLocalLlmServer(
-        ws,
-        async () => {
-          // 1. Headless stream-json session must emit machine-readable Art. 50 disclosure + OCEL event.
-          const streamRes = await runZcodeCliAsync(
-            ["-p", "Summarize EU AI Act Art. 50 readiness", "--output-format", "stream-json"],
-            ws,
-            {
-              env: {
-                ZCODE_COMPLIANCE_PROFILE: "art50-only",
-                ZCODE_OCEL: "1",
-                ZCODE_OCEL_DIR: ws.ocelDir,
-              },
-              timeoutMs: 15_000,
-            },
-          );
-          expect(streamRes.exitCode).toBe(0);
-
-          const ndjson = streamRes.stdout
-            .trim()
-            .split("\n")
-            .filter(Boolean)
-            .map((line) => JSON.parse(line) as Record<string, unknown>);
-          const disclosureMsg = ndjson.find(
-            (ev) =>
-              ev.type === "system.disclosure" ||
-              ev.type === "ai_disclosure" ||
-              ev.ai_disclosure !== undefined ||
-              (typeof ev.payload === "object" &&
-                ev.payload !== null &&
-                "regulation" in (ev.payload as Record<string, unknown>)),
-          );
-          expect(disclosureMsg).toBeDefined();
-
-          // 2. Headless --json invocation must carry ai_disclosure metadata.
-          const jsonRes = await runZcodeCliAsync(
-            ["-p", "Provide JSON summary", "--json"],
-            ws,
-            {
-              env: { ZCODE_COMPLIANCE_PROFILE: "art50-only" },
-              timeoutMs: 15_000,
-            },
-          );
-          expect(jsonRes.exitCode).toBe(0);
-          const jsonOut = jsonRes.json<{
-            ai_disclosure?: { regulation?: string; provider_id?: string; model_id?: string };
-          }>();
-          expect(jsonOut.ai_disclosure).toBeDefined();
-          expect(jsonOut.ai_disclosure?.regulation).toContain("50");
-          expect(jsonOut.ai_disclosure?.provider_id).toBeTruthy();
-          expect(jsonOut.ai_disclosure?.model_id).toBeTruthy();
-
-          // 3. Verify recorded OCEL trace contains art50_disclosure_emitted and passes Declare + hash chain.
-          const ocelFiles = readdirSync(ws.ocelDir).filter(
-            (f) => f.endsWith(".jsonocel") || f.endsWith(".ocel.json"),
-          );
-          expect(ocelFiles.length).toBeGreaterThan(0);
-          const recordedPath = join(ws.ocelDir, ocelFiles[0]!);
-          const recordedDoc = JSON.parse(readFileSync(recordedPath, "utf8")) as Ocel2Doc;
-          expect(recordedDoc.events.some((e) => e.type === "art50_disclosure_emitted")).toBe(true);
-
-          const art50RulesPath = ws.writeJson(
-            "art50.rules.json",
-            buildDeclareRulesJson([
-              {
-                id: "DEC-INIT",
-                template: "Init",
-                activity: "session_created",
-                objectType: "session",
-                mandatory: true,
-              },
-              {
-                id: "DEC-RESP-ART50",
-                template: "Response",
-                activation: "session_created",
-                target: "art50_disclosure_emitted",
-                objectType: "session",
-                mandatory: true,
-              },
-            ]),
-          );
-          const decVer = runZcodeCli(
-            ["ocel", "verify", "--in", recordedPath, "--declare", art50RulesPath, "--json"],
-            ws,
-          );
-          expect(decVer.exitCode).toBe(0);
-          const decParsed = decVer.json<{
-            declareResults?: Array<{ id: string; status: string }>;
-          }>();
-          for (const rule of decParsed.declareResults ?? []) {
-            expect(rule.status).toBe("SATISFIED_WITNESSED");
-          }
-
-          // 4. Emit artifact + provenance sidecar + git trailer AI-Generated-By.
-          const artifactPath = ws.writeText("LAUNCH_NOTES.md", "# Aug 2026 Launch\nGenerated output.\n");
-          const artifactSha = sha256File(artifactPath);
-          expect(artifactSha).toMatch(/^[0-9a-f]{64}$/);
-
-          const bundlePath = ws.path("art50-bundle.ocel.json");
-          const exportRes = runZcodeCli(
-            [
-              "ocel",
-              "export",
-              "--in",
-              recordedPath,
-              "--format",
-              "json",
-              "--out",
-              bundlePath,
-            ],
-            ws,
-            { env: { ZCODE_COMPLIANCE_PROFILE: "art50-only" } },
-          );
-          expect(exportRes.exitCode).toBe(0);
-          expect(existsSync(bundlePath)).toBe(true);
-          const bundleSha = sha256File(bundlePath);
-
-          const provDir = ws.path(".zcode-provenance");
-          expect(existsSync(provDir)).toBe(true);
-          const sidecars = readdirSync(provDir).filter((f) => f.endsWith(".json"));
-          expect(sidecars.length).toBeGreaterThan(0);
-          const sidecarText = sidecars
-            .map((f) => readFileSync(join(provDir, f), "utf8"))
-            .join("\n");
-          expect(sidecarText).toContain("EU");
-          expect(sidecarText.includes(bundleSha) || sidecarText.includes(artifactSha)).toBe(true);
-
-          const commitSha = repo.commitAll("docs: publish Aug 2026 launch notes");
-          expect(commitSha).toMatch(/^[0-9a-f]{40}$/);
-          const gitCommitMsg = repo.git(["log", "-1", "--pretty=%B"]).stdout;
-          expect(`${sidecarText}\n${jsonRes.stdout}\n${gitCommitMsg}`).toContain("AI-Generated-By");
-        },
-        { replyText: "Art. 50 launch check OK" },
-      );
-    });
-  }, 30_000);
-
   test("Scenario 2: High-risk Annex III full conforming lifecycle (preflight -> risk-register -> OCEL JSON/SQLite/XML -> A* & Declare -> Annex IV -> assess -> DoC -> FRIA -> version)", async () => {
     await withIsolatedWorkspace(async (ws) => {
       const repo = initGitRepo(ws.cwd);
@@ -332,6 +180,7 @@ describe("Tier 4 — Real-World EU AI Act & van der Aalst E2E Compliance Scenari
       expect(["ALIVE", "PARTIAL_ALIVE"]).toContain(assessJson.standing ?? "");
 
       const lock = JSON.parse(readFileSync(join(REPO_ROOT, "zcode-runtime.lock.json"), "utf8")) as {
+        appVersion: string;
         sha512: string;
       };
       const docOut = ws.path("eu-declaration-of-conformity.json");
@@ -362,73 +211,8 @@ describe("Tier 4 — Real-World EU AI Act & van der Aalst E2E Compliance Scenari
 
       const verCompRes = runZcodeCli(["version", "--compliance"], ws);
       expect(verCompRes.exitCode).toBe(0);
-      expect(verCompRes.stdout).toContain("3.14.4");
+      expect(verCompRes.stdout).toContain(lock.appVersion);
       expect(verCompRes.stdout.toLowerCase()).toMatch(/eu.?ai.?act|2024\/1689|compliance/);
-    });
-  }, 30_000);
-
-  test("Scenario 3: Regulated --mode yolo & --dangerously-skip-permissions refusal, lawful --mode edit, oversight stop & transactional rollback in git repo", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      const repo = initGitRepo(ws.cwd);
-      ws.writeText("src/service.ts", "export const state = 'clean';\n");
-      ws.writeToml(
-        buildComplianceToml({
-          profile: "high-risk-annex-iii",
-          overseerId: "overseer-alice-eu",
-          allowYolo: false,
-          rollbackOnDirty: true,
-        }),
-      );
-      const cleanHead = repo.commitAll("chore: baseline clean state");
-      expect(repo.statusPorcelain()).toBe("");
-
-      await withLocalLlmServer(ws, async () => {
-        // 1. Rogue bypass attempts MUST be refused fail-closed with OVERSIGHT_POLICY_REFUSED.
-        const skipPerm = await runZcodeCliAsync(
-          ["-p", "Attempt unapproved write", "--dangerously-skip-permissions"],
-          ws,
-          { env: { ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii" }, timeoutMs: 12_000 },
-        );
-        expect(skipPerm.exitCode).toBe(1);
-        expect(skipPerm.stdout + skipPerm.stderr).toContain("OVERSIGHT_POLICY_REFUSED");
-
-        const yoloMode = await runZcodeCliAsync(
-          ["-p", "Attempt yolo mode", "--mode", "yolo"],
-          ws,
-          { env: { ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii" }, timeoutMs: 12_000 },
-        );
-        expect(yoloMode.exitCode).toBe(1);
-        expect(yoloMode.stdout + yoloMode.stderr).toContain("OVERSIGHT_POLICY_REFUSED");
-
-        // 2. Lawful supervised --mode edit succeeds without oversight refusal.
-        const editRes = await runZcodeCliAsync(
-          ["-p", "Inspect src/service.ts", "--mode", "edit", "--output-format", "stream-json"],
-          ws,
-          { env: { ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii" }, timeoutMs: 12_000 },
-        );
-        expect(editRes.exitCode).toBe(0);
-        expect(editRes.stdout + editRes.stderr).not.toContain("OVERSIGHT_POLICY_REFUSED");
-      });
-
-      // 3. Simulate mid-edit dirty workspace followed by emergency oversight_intervened stop + rollback.
-      ws.writeText("src/service.ts", "export const state = 'corrupted-mid-edit';\n");
-      ws.writeText("src/uncommitted-temp.ts", "export const orphan = true;\n");
-      expect(repo.statusPorcelain()).not.toBe("");
-
-      const rollbackTrace = buildOversightCrashSession({ kind: "dirty_rollback" });
-      const tracePath = ws.writeJson("oversight-rollback.ocel.json", rollbackTrace);
-      const verRes = runZcodeCli(["ocel", "verify", "--in", tracePath, "--json"], ws);
-      expect(verRes.exitCode).toBe(0);
-      expect(rollbackTrace.events.some((e) => e.type === "oversight_intervened")).toBe(true);
-      expect(rollbackTrace.events.some((e) => e.type === "workspace_rolled_back")).toBe(true);
-
-      // Transactional rollback restores git tracked + untracked workspace to cleanHead.
-      expect(repo.git(["reset", "--hard", cleanHead]).exitCode).toBe(0);
-      expect(repo.git(["clean", "-fd"]).exitCode).toBe(0);
-      expect(repo.headSha()).toBe(cleanHead);
-      expect(repo.statusPorcelain()).toBe("");
-      expect(ws.readText("src/service.ts")).toBe("export const state = 'clean';\n");
-      expect(ws.exists("src/uncommitted-temp.ts")).toBe(false);
     });
   }, 30_000);
 

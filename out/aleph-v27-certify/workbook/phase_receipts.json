@@ -1,0 +1,196 @@
+{
+  "define": [
+    {
+      "op": "0x0410",
+      "receipt_blake3": "b7794c19dcfd0de6d9d2ae0c8728463cd4c5b2eaea8c973904ea5e10e5afda1c"
+    },
+    {
+      "op": "0x0411",
+      "receipt_blake3": "79bd27a2cfe3c59a506f708bf16dcec7bed9644532ff85d1413845fd13f25a93"
+    },
+    {
+      "op": "0x0412",
+      "receipt_blake3": "a06f9a2809888b0c628b9c64717b1ad20392760a01d43bcf59bdb2371b293651"
+    },
+    {
+      "op": "0x0413",
+      "receipt_blake3": "732e2d3616cabb048c6b23e1037fef4a44014c521cb29d82c73b6b332eb7a5ea"
+    }
+  ],
+  "measure": [
+    {
+      "op": "0x0414",
+      "receipt_blake3": "14ef0f87efd41f7e18adddb69b6ca9986735c472e39aa810da49d7d76065a61d"
+    },
+    {
+      "op": "0x0415",
+      "receipt_blake3": "8f45874d518c21a87622508e679643fb85f360ecb6b59f5a0bbf83be81dfb868"
+    },
+    {
+      "op": "0x0416",
+      "receipt_blake3": "109ad0cf4dc41b830377e1506770415a86432f8759092dd9a67a3ee014fb0c07"
+    },
+    {
+      "op": "0x0417",
+      "receipt_blake3": "47a2119d7993e53183f055439db0464980109eafcea65fc29cb035cb0c6191f5"
+    },
+    {
+      "op": "0x0418",
+      "receipt_blake3": "4ffae89845f1d27281ccb869dd8787c84f8ea2c5cba7ab069ff57d34971723ae"
+    },
+    {
+      "op": "0x0419",
+      "receipt_blake3": "4aad02ce3f67a424164ade11dd1282aeff377bf5f049c83654d4d1fd74101641"
+    },
+    {
+      "op": "0x041A",
+      "receipt_blake3": "2d5b98a654b3a909e63ef14d6ab483190448f0b55afd95827ac02016cb3389c9"
+    },
+    {
+      "op": "0x041B",
+      "receipt_blake3": "43b6decfa923437a700f2f6d57bc8c9e7640a8517d08d45a39c63bd25ee04f45"
+    },
+    {
+      "op": "0x041C",
+      "receipt_blake3": "5f0ae7f452c8d164767b90e8d32be7a46956f79ebad16589b6aceaa2be25096f"
+    },
+    {
+      "op": "0x041D",
+      "receipt_blake3": "c1154b66a5a1da55fe3c003a3296a3a6bda0148eb2e59876bdee48a67ac621e0"
+    },
+    {
+      "op": "0x041E",
+      "receipt_blake3": "20e42a77f6aade71f49a886ca97d37f58a7aae5339b23a45908e1f58f85f2bb6"
+    },
+    {
+      "op": "0x041F",
+      "receipt_blake3": "8f80baf0f186ddc7b3615a61c80e1424a25f9d203ad0d9f9725b6418678ca7a4"
+    }
+  ],
+  "explore": [
+    {
+      "op": "0x0420",
+      "receipt_blake3": "4e00527c96690308c6ca81efc00b5704ae4d3c61b4fa1760a9c7dc8224fa869a"
+    },
+    {
+      "op": "0x0421",
+      "receipt_blake3": "f49b8e99aa7d42aa46c73b081920efd228ac095fadd0ec36df710d5c36e04c9e"
+    },
+    {
+      "op": "0x0422",
+      "receipt_blake3": "749aed81e69e7c9234642638f2046cedca05a7243705fce93453a7ac8110b3da"
+    },
+    {
+      "op": "0x0423",
+      "receipt_blake3": "f8cd813f54855b53c661550fddf6994b3bf7b558d93d96383d97bc56ad0282f2"
+    },
+    {
+      "op": "0x0424",
+      "receipt_blake3": "0c17580a4b6e71b086b2ba338476f280dd126a178361fb8d529ec542c99d1453"
+    },
+    {
+      "op": "0x0425",
+      "receipt_blake3": "a5eb706de4ff9256608d6802294d9252416481fda87cc39ec373ebff0e8fe23f"
+    },
+    {
+      "op": "0x0426",
+      "receipt_blake3": "b99967f7c98882f5309b8c0663d1f9ef86cdd655f96e700b861b41a63ec5926a"
+    },
+    {
+      "op": "0x0427",
+      "receipt_blake3": "4258c2c5fbfe76dc1952b80735ae32806da7e927347f6181fa809c37b27b8004"
+    },
+    {
+      "op": "0x0428",
+      "receipt_blake3": "eea3e98b51ef1fd6b3c761e1184644bbeca9c2ccca290f3653bd0d9834379587"
+    },
+    {
+      "op": "0x0429",
+      "receipt_blake3": "b807fcd8f3a75113799f39411651c7b8e72dbaf842dfe0c4b2fcef6ac73353f0"
+    },
+    {
+      "op": "0x042A",
+      "receipt_blake3": "2ba229caffff4236a45cfbe3d93b67a6c0d58b3206aaa24a9f89414278cd94a9"
+    },
+    {
+      "op": "0x042B",
+      "receipt_blake3": "4c719010b3e4a63f28640811aa84be90fb38934f3fcb8c584fe8a8d1f504d3b2"
+    },
+    {
+      "op": "0x042C",
+      "receipt_blake3": "a103e36780f7ecc1eda02c97fd719d20507e3619d101c004823993f851b8501d"
+    },
+    {
+      "op": "0x042D",
+      "receipt_blake3": "fddbd12fc8f74c6053abad66b6a77a6ba692bc04d877f2c527917afa146535b1"
+    },
+    {
+      "op": "0x042E",
+      "receipt_blake3": "47149fce662a36eea10d1e4bfca885c601c14b9b7315f625b39c87f439c6bab3"
+    }
+  ],
+  "develop": [
+    {
+      "op": "0x0430",
+      "receipt_blake3": "ec637c502c8962fae8c2ee6f784c126023b3c25c70b2b10bab95343c25501807"
+    },
+    {
+      "op": "0x0431",
+      "receipt_blake3": "c40c35f0904fa730e6f3be3b44d7267380b78ddd9b01aca0385ea2b37eba4175"
+    },
+    {
+      "op": "0x0432",
+      "receipt_blake3": "d40828dd7998e650a0541f5d628770ff9f39bb5b599cb3176d94e7d5cf6ddf7a"
+    },
+    {
+      "op": "0x0433",
+      "receipt_blake3": "12812d2088ff670163f7eecd4105d29cda15350daf0e4a49613edb1a49a9e40f"
+    },
+    {
+      "op": "0x043B",
+      "receipt_blake3": "020a63af2690210c94da868c4ff48c297d17c67ff3ac7c0ace8c71c8a528c58d"
+    },
+    {
+      "op": "0x0436",
+      "receipt_blake3": "cee28b62d008c4cdec7a1805bde5fecc32e8b906cd07d7dd48eb5b4e9d7c4eab"
+    },
+    {
+      "op": "0x0437",
+      "receipt_blake3": "d83471214ace16462fd214289591fc8fb9a01e7a9f332bde82c51279b6424789"
+    },
+    {
+      "op": "0x0438",
+      "receipt_blake3": "61047ccef291467b76cd9e0c5c0fe989c6385f132efeaa4576164d5c3010c901"
+    },
+    {
+      "op": "0x0439",
+      "receipt_blake3": "a463d63a89ab7676f1d9c46a7a2b3bd3947c7ca955927b005bb46fdad0a24e0d"
+    },
+    {
+      "op": "0x0434",
+      "receipt_blake3": "1446d606259ce2603bece8011499c210b545cfc4be63131148a4a748cfb35c99"
+    },
+    {
+      "op": "0x0435",
+      "receipt_blake3": "d20ec27f48e2197dc1f4ca7902540f1281d5d82611ff3de4803e03ea478821c7"
+    },
+    {
+      "op": "0x043A",
+      "receipt_blake3": "2dbeee911bd0ad6d75a3690e1305af181f21c69b8ae7368e2cd18240dc214417"
+    },
+    {
+      "op": "0x043C",
+      "receipt_blake3": "b1022f6472ad6b619ba2cf7dd045d795036b00736664c141e36ae84bf98ef81b"
+    }
+  ],
+  "implement": [
+    {
+      "op": "0x043D",
+      "receipt_blake3": "e3d00358d04e205fa15fdfdde5df5f37a81e0dc7fe2e7c6dc25f450fd555bb57"
+    },
+    {
+      "op": "0x043E",
+      "receipt_blake3": "3a72a4dcd7fa248e15736eab2d91a98355823deec90c33e3b68c42bb5c23dede"
+    }
+  ]
+}

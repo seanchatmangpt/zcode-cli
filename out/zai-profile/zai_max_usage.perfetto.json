@@ -1,0 +1,9029 @@
+{
+  "traceEvents": [
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 1,
+      "args": {
+        "name": "Z.AI Transport & Worker Lanes"
+      }
+    },
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 2,
+      "args": {
+        "name": "AIMD / WaveLoop Counters"
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 1,
+      "tid": 1,
+      "args": {
+        "name": "xaas-dispatch-3eef05ce-8963"
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742340861000,
+      "dur": 11208000,
+      "args": {
+        "prompt_tokens": 45348,
+        "completion_tokens": 101,
+        "tok_per_sec": 97.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742340861000,
+      "dur": 7000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742340868000,
+      "dur": 10162000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742351030000,
+      "dur": 1039000,
+      "args": {
+        "tok_per_sec": 97.2,
+        "total_tokens": 45449
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742340861000,
+      "args": {
+        "ttft_p50": 10169,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742340861000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "SOFT_TTFT_KNEE",
+      "cat": "aimd",
+      "ph": "I",
+      "s": "g",
+      "pid": 2,
+      "ts": 1795742340861000,
+      "args": {
+        "in_flight": 1,
+        "ttft_ms_p95": 10169
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742352194000,
+      "dur": 7999000,
+      "args": {
+        "prompt_tokens": 46029,
+        "completion_tokens": 439,
+        "tok_per_sec": 77.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742352194000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742352196000,
+      "dur": 2357000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742354553000,
+      "dur": 5640000,
+      "args": {
+        "tok_per_sec": 77.8,
+        "total_tokens": 46468
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742352194000,
+      "args": {
+        "ttft_p50": 10169,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742352194000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742360348000,
+      "dur": 3772000,
+      "args": {
+        "prompt_tokens": 46525,
+        "completion_tokens": 122,
+        "tok_per_sec": 83.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742360348000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742360350000,
+      "dur": 2307000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742362657000,
+      "dur": 1463000,
+      "args": {
+        "tok_per_sec": 83.4,
+        "total_tokens": 46647
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742360348000,
+      "args": {
+        "ttft_p50": 2359,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742360348000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742364969000,
+      "dur": 7171000,
+      "args": {
+        "prompt_tokens": 46716,
+        "completion_tokens": 338,
+        "tok_per_sec": 71.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742364969000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742364970000,
+      "dur": 2460000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742367430000,
+      "dur": 4710000,
+      "args": {
+        "tok_per_sec": 71.8,
+        "total_tokens": 47054
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742364969000,
+      "args": {
+        "ttft_p50": 2461,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742364969000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742372284000,
+      "dur": 5140000,
+      "args": {
+        "prompt_tokens": 47111,
+        "completion_tokens": 167,
+        "tok_per_sec": 59.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742372284000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742372287000,
+      "dur": 2309000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742374596000,
+      "dur": 2828000,
+      "args": {
+        "tok_per_sec": 59.1,
+        "total_tokens": 47278
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742372284000,
+      "args": {
+        "ttft_p50": 2359,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742372284000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742377498000,
+      "dur": 5055000,
+      "args": {
+        "prompt_tokens": 47297,
+        "completion_tokens": 79,
+        "tok_per_sec": 68.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742377498000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742377499000,
+      "dur": 3907000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742381406000,
+      "dur": 1147000,
+      "args": {
+        "tok_per_sec": 68.9,
+        "total_tokens": 47376
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742377498000,
+      "args": {
+        "ttft_p50": 2461,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742377498000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742382622000,
+      "dur": 12727000,
+      "args": {
+        "prompt_tokens": 48733,
+        "completion_tokens": 513,
+        "tok_per_sec": 55.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742382622000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742382624000,
+      "dur": 3507000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742386131000,
+      "dur": 9218000,
+      "args": {
+        "tok_per_sec": 55.7,
+        "total_tokens": 49246
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742382622000,
+      "args": {
+        "ttft_p50": 2461,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742382622000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742395420000,
+      "dur": 22989000,
+      "args": {
+        "prompt_tokens": 62401,
+        "completion_tokens": 1188,
+        "tok_per_sec": 59.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742395420000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742395422000,
+      "dur": 3011000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742398433000,
+      "dur": 19976000,
+      "args": {
+        "tok_per_sec": 59.5,
+        "total_tokens": 63589
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742395420000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742395420000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742418651000,
+      "dur": 7850000,
+      "args": {
+        "prompt_tokens": 63655,
+        "completion_tokens": 311,
+        "tok_per_sec": 61.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742418651000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742418654000,
+      "dur": 2801000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742421455000,
+      "dur": 5046000,
+      "args": {
+        "tok_per_sec": 61.6,
+        "total_tokens": 63966
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742418651000,
+      "args": {
+        "ttft_p50": 2804,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742418651000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742426620000,
+      "dur": 7223000,
+      "args": {
+        "prompt_tokens": 68111,
+        "completion_tokens": 284,
+        "tok_per_sec": 68.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742426620000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742426622000,
+      "dur": 3097000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742429719000,
+      "dur": 4124000,
+      "args": {
+        "tok_per_sec": 68.9,
+        "total_tokens": 68395
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742426620000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742426620000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742434166000,
+      "dur": 18548000,
+      "args": {
+        "prompt_tokens": 68748,
+        "completion_tokens": 994,
+        "tok_per_sec": 63.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742434166000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742434167000,
+      "dur": 2897000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742437064000,
+      "dur": 15650000,
+      "args": {
+        "tok_per_sec": 63.5,
+        "total_tokens": 69742
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742434166000,
+      "args": {
+        "ttft_p50": 2898,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742434166000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742452905000,
+      "dur": 6471000,
+      "args": {
+        "prompt_tokens": 71439,
+        "completion_tokens": 249,
+        "tok_per_sec": 128.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742452905000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742452907000,
+      "dur": 4527000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742457434000,
+      "dur": 1942000,
+      "args": {
+        "tok_per_sec": 128.2,
+        "total_tokens": 71688
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742452905000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742452905000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742459387000,
+      "dur": 16578000,
+      "args": {
+        "prompt_tokens": 74488,
+        "completion_tokens": 827,
+        "tok_per_sec": 58
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742459387000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742459390000,
+      "dur": 2323000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742461713000,
+      "dur": 14252000,
+      "args": {
+        "tok_per_sec": 58,
+        "total_tokens": 75315
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742459387000,
+      "args": {
+        "ttft_p50": 2898,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742459387000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742476274000,
+      "dur": 5075000,
+      "args": {
+        "prompt_tokens": 75504,
+        "completion_tokens": 128,
+        "tok_per_sec": 76
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742476274000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742476276000,
+      "dur": 3389000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742479665000,
+      "dur": 1684000,
+      "args": {
+        "tok_per_sec": 76,
+        "total_tokens": 75632
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742476274000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742476274000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742481448000,
+      "dur": 45318000,
+      "args": {
+        "prompt_tokens": 77558,
+        "completion_tokens": 2371,
+        "tok_per_sec": 56.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742481448000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742481450000,
+      "dur": 3246000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742484696000,
+      "dur": 42070000,
+      "args": {
+        "tok_per_sec": 56.4,
+        "total_tokens": 79929
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742481448000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742481448000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742527701000,
+      "dur": 4551000,
+      "args": {
+        "prompt_tokens": 79965,
+        "completion_tokens": 52,
+        "tok_per_sec": 49.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742527701000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742527704000,
+      "dur": 3491000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742531195000,
+      "dur": 1057000,
+      "args": {
+        "tok_per_sec": 49.2,
+        "total_tokens": 80017
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742527701000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742527701000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742532361000,
+      "dur": 56143000,
+      "args": {
+        "prompt_tokens": 80036,
+        "completion_tokens": 2889,
+        "tok_per_sec": 55.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742532361000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742532364000,
+      "dur": 3908000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742536272000,
+      "dur": 52232000,
+      "args": {
+        "tok_per_sec": 55.3,
+        "total_tokens": 82925
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742532361000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742532361000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742588912000,
+      "dur": 17479000,
+      "args": {
+        "prompt_tokens": 90288,
+        "completion_tokens": 825,
+        "tok_per_sec": 58.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742588912000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742588914000,
+      "dur": 3315000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742592229000,
+      "dur": 14162000,
+      "args": {
+        "tok_per_sec": 58.3,
+        "total_tokens": 91113
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742588912000,
+      "args": {
+        "ttft_p50": 3248,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742588912000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742606645000,
+      "dur": 44923000,
+      "args": {
+        "prompt_tokens": 91637,
+        "completion_tokens": 2466,
+        "tok_per_sec": 58.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742606645000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742606647000,
+      "dur": 2555000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742609202000,
+      "dur": 42366000,
+      "args": {
+        "tok_per_sec": 58.2,
+        "total_tokens": 94103
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742606645000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742606645000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 1,
+      "tid": 2,
+      "args": {
+        "name": "xaas-dispatch-f55627cd-13059"
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742661938000,
+      "dur": 6253000,
+      "args": {
+        "prompt_tokens": 43499,
+        "completion_tokens": 108,
+        "tok_per_sec": 111.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742661938000,
+      "dur": 9000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742661947000,
+      "dur": 5278000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742667225000,
+      "dur": 966000,
+      "args": {
+        "tok_per_sec": 111.8,
+        "total_tokens": 43607
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742661938000,
+      "args": {
+        "ttft_p50": 3248,
+        "ttft_p95": 10169
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742661938000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742668215000,
+      "dur": 4312000,
+      "args": {
+        "prompt_tokens": 44180,
+        "completion_tokens": 298,
+        "tok_per_sec": 146.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742668215000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742668218000,
+      "dur": 2280000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742670498000,
+      "dur": 2029000,
+      "args": {
+        "tok_per_sec": 146.9,
+        "total_tokens": 44478
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742668215000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742668215000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742672706000,
+      "dur": 15149000,
+      "args": {
+        "prompt_tokens": 48320,
+        "completion_tokens": 1443,
+        "tok_per_sec": 109.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742672706000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742672707000,
+      "dur": 2001000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742674708000,
+      "dur": 13147000,
+      "args": {
+        "tok_per_sec": 109.8,
+        "total_tokens": 49763
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742672706000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742672706000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742688225000,
+      "dur": 4220000,
+      "args": {
+        "prompt_tokens": 49841,
+        "completion_tokens": 243,
+        "tok_per_sec": 108.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742688225000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742688227000,
+      "dur": 1979000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742690206000,
+      "dur": 2239000,
+      "args": {
+        "tok_per_sec": 108.5,
+        "total_tokens": 50084
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742688225000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742688225000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742692526000,
+      "dur": 5140000,
+      "args": {
+        "prompt_tokens": 50103,
+        "completion_tokens": 306,
+        "tok_per_sec": 93.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742692526000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742692527000,
+      "dur": 1876000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742694403000,
+      "dur": 3263000,
+      "args": {
+        "tok_per_sec": 93.8,
+        "total_tokens": 50409
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742692526000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742692526000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742698565000,
+      "dur": 2311000,
+      "args": {
+        "prompt_tokens": 51336,
+        "completion_tokens": 84,
+        "tok_per_sec": 179.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742698565000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742698567000,
+      "dur": 1841000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742700408000,
+      "dur": 468000,
+      "args": {
+        "tok_per_sec": 179.5,
+        "total_tokens": 51420
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742698565000,
+      "args": {
+        "ttft_p50": 3099,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742698565000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742700943000,
+      "dur": 27940000,
+      "args": {
+        "prompt_tokens": 54053,
+        "completion_tokens": 2725,
+        "tok_per_sec": 106.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742700943000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742700944000,
+      "dur": 2375000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742703319000,
+      "dur": 25564000,
+      "args": {
+        "tok_per_sec": 106.6,
+        "total_tokens": 56778
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742700943000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742700943000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742729260000,
+      "dur": 3218000,
+      "args": {
+        "prompt_tokens": 57102,
+        "completion_tokens": 80,
+        "tok_per_sec": 138.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742729260000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742729262000,
+      "dur": 2637000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742731899000,
+      "dur": 579000,
+      "args": {
+        "tok_per_sec": 138.2,
+        "total_tokens": 57182
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742729260000,
+      "args": {
+        "ttft_p50": 2898,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742729260000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742732576000,
+      "dur": 4368000,
+      "args": {
+        "prompt_tokens": 57232,
+        "completion_tokens": 23,
+        "tok_per_sec": 2875
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742732576000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742732579000,
+      "dur": 4357000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742736936000,
+      "dur": 8000,
+      "args": {
+        "tok_per_sec": 2875,
+        "total_tokens": 57255
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742732576000,
+      "args": {
+        "ttft_p50": 2898,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742732576000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742737046000,
+      "dur": 2441000,
+      "args": {
+        "prompt_tokens": 57324,
+        "completion_tokens": 54,
+        "tok_per_sec": 348.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742737046000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742737049000,
+      "dur": 2283000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742739332000,
+      "dur": 155000,
+      "args": {
+        "tok_per_sec": 348.4,
+        "total_tokens": 57378
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742737046000,
+      "args": {
+        "ttft_p50": 2898,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742737046000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742739503000,
+      "dur": 4372000,
+      "args": {
+        "prompt_tokens": 59111,
+        "completion_tokens": 309,
+        "tok_per_sec": 112.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742739503000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742739505000,
+      "dur": 1634000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742741139000,
+      "dur": 2736000,
+      "args": {
+        "tok_per_sec": 112.9,
+        "total_tokens": 59420
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742739503000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742739503000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742744079000,
+      "dur": 5615000,
+      "args": {
+        "prompt_tokens": 59559,
+        "completion_tokens": 47,
+        "tok_per_sec": 40.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742744079000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742744082000,
+      "dur": 4451000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742748533000,
+      "dur": 1161000,
+      "args": {
+        "tok_per_sec": 40.5,
+        "total_tokens": 59606
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742744079000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742744079000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742749709000,
+      "dur": 12059000,
+      "args": {
+        "prompt_tokens": 62941,
+        "completion_tokens": 870,
+        "tok_per_sec": 119.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742749709000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742749712000,
+      "dur": 4797000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742754509000,
+      "dur": 7259000,
+      "args": {
+        "tok_per_sec": 119.9,
+        "total_tokens": 63811
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742749709000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742749709000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742761995000,
+      "dur": 5098000,
+      "args": {
+        "prompt_tokens": 63885,
+        "completion_tokens": 350,
+        "tok_per_sec": 464.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742761995000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742761997000,
+      "dur": 4343000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742766340000,
+      "dur": 753000,
+      "args": {
+        "tok_per_sec": 464.8,
+        "total_tokens": 64235
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742761995000,
+      "args": {
+        "ttft_p50": 3248,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742761995000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742767246000,
+      "dur": 4389000,
+      "args": {
+        "prompt_tokens": 64309,
+        "completion_tokens": 247,
+        "tok_per_sec": 13000
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742767246000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742767248000,
+      "dur": 4368000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742771616000,
+      "dur": 19000,
+      "args": {
+        "tok_per_sec": 13000,
+        "total_tokens": 64556
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742767246000,
+      "args": {
+        "ttft_p50": 3248,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742767246000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742771765000,
+      "dur": 4949000,
+      "args": {
+        "prompt_tokens": 64630,
+        "completion_tokens": 260,
+        "tok_per_sec": 153.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742771765000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742771767000,
+      "dur": 3251000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742775018000,
+      "dur": 1696000,
+      "args": {
+        "tok_per_sec": 153.3,
+        "total_tokens": 64890
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742771765000,
+      "args": {
+        "ttft_p50": 3253,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742771765000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742776840000,
+      "dur": 3359000,
+      "args": {
+        "prompt_tokens": 64964,
+        "completion_tokens": 204,
+        "tok_per_sec": 68000
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742776840000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742776842000,
+      "dur": 3354000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742780196000,
+      "dur": 3000,
+      "args": {
+        "tok_per_sec": 68000,
+        "total_tokens": 65168
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742776840000,
+      "args": {
+        "ttft_p50": 3253,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742776840000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742780327000,
+      "dur": 19979000,
+      "args": {
+        "prompt_tokens": 65242,
+        "completion_tokens": 1981,
+        "tok_per_sec": 111.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742780327000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742780328000,
+      "dur": 2151000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742782479000,
+      "dur": 17827000,
+      "args": {
+        "tok_per_sec": 111.1,
+        "total_tokens": 67223
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742780327000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5287
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742780327000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742800682000,
+      "dur": 5813000,
+      "args": {
+        "prompt_tokens": 67299,
+        "completion_tokens": 419,
+        "tok_per_sec": 26187.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742800682000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742800684000,
+      "dur": 5795000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742806479000,
+      "dur": 16000,
+      "args": {
+        "tok_per_sec": 26187.5,
+        "total_tokens": 67718
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742800682000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742800682000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742806643000,
+      "dur": 8234000,
+      "args": {
+        "prompt_tokens": 67794,
+        "completion_tokens": 518,
+        "tok_per_sec": 83.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742806643000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742806644000,
+      "dur": 2048000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742808692000,
+      "dur": 6185000,
+      "args": {
+        "tok_per_sec": 83.8,
+        "total_tokens": 68312
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742806643000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742806643000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742814992000,
+      "dur": 6806000,
+      "args": {
+        "prompt_tokens": 68346,
+        "completion_tokens": 466,
+        "tok_per_sec": 95.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742814992000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742814995000,
+      "dur": 1933000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742816928000,
+      "dur": 4870000,
+      "args": {
+        "tok_per_sec": 95.7,
+        "total_tokens": 68812
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742814992000,
+      "args": {
+        "ttft_p50": 2376,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742814992000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742821815000,
+      "dur": 6873000,
+      "args": {
+        "prompt_tokens": 69854,
+        "completion_tokens": 450,
+        "tok_per_sec": 99.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742821815000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742821817000,
+      "dur": 2360000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742824177000,
+      "dur": 4511000,
+      "args": {
+        "tok_per_sec": 99.8,
+        "total_tokens": 70304
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742821815000,
+      "args": {
+        "ttft_p50": 2376,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742821815000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742828882000,
+      "dur": 12030000,
+      "args": {
+        "prompt_tokens": 70526,
+        "completion_tokens": 881,
+        "tok_per_sec": 87.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742828882000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742828884000,
+      "dur": 1987000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742830871000,
+      "dur": 10041000,
+      "args": {
+        "tok_per_sec": 87.7,
+        "total_tokens": 71407
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742828882000,
+      "args": {
+        "ttft_p50": 2376,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742828882000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742841762000,
+      "dur": 12670000,
+      "args": {
+        "prompt_tokens": 73633,
+        "completion_tokens": 949,
+        "tok_per_sec": 99.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742841762000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742841764000,
+      "dur": 3154000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742844918000,
+      "dur": 9514000,
+      "args": {
+        "tok_per_sec": 99.7,
+        "total_tokens": 74582
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742841762000,
+      "args": {
+        "ttft_p50": 2639,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742841762000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742854631000,
+      "dur": 4180000,
+      "args": {
+        "prompt_tokens": 74593,
+        "completion_tokens": 256,
+        "tok_per_sec": 4129
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742854631000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742854633000,
+      "dur": 4116000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742858749000,
+      "dur": 62000,
+      "args": {
+        "tok_per_sec": 4129,
+        "total_tokens": 74849
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742854631000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742854631000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742859577000,
+      "dur": 7100000,
+      "args": {
+        "prompt_tokens": 74961,
+        "completion_tokens": 416,
+        "tok_per_sec": 89.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742859577000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742859580000,
+      "dur": 2452000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742862032000,
+      "dur": 4645000,
+      "args": {
+        "tok_per_sec": 89.6,
+        "total_tokens": 75377
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742859577000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742859577000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742866940000,
+      "dur": 2719000,
+      "args": {
+        "prompt_tokens": 75453,
+        "completion_tokens": 123,
+        "tok_per_sec": 6473.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742866940000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742866942000,
+      "dur": 2698000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742869640000,
+      "dur": 19000,
+      "args": {
+        "tok_per_sec": 6473.7,
+        "total_tokens": 75576
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742866940000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742866940000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742869932000,
+      "dur": 13262000,
+      "args": {
+        "prompt_tokens": 75780,
+        "completion_tokens": 1099,
+        "tok_per_sec": 104.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742869932000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742869934000,
+      "dur": 2752000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742872686000,
+      "dur": 10508000,
+      "args": {
+        "tok_per_sec": 104.6,
+        "total_tokens": 76879
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742869932000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742869932000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 1,
+      "tid": 3,
+      "args": {
+        "name": "xaas-dispatch-633ea187-13827"
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742892613000,
+      "dur": 5847000,
+      "args": {
+        "prompt_tokens": 43496,
+        "completion_tokens": 115,
+        "tok_per_sec": 205
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742892613000,
+      "dur": 7000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742892620000,
+      "dur": 5279000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742897899000,
+      "dur": 561000,
+      "args": {
+        "tok_per_sec": 205,
+        "total_tokens": 43611
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742892613000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742892613000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742898544000,
+      "dur": 5672000,
+      "args": {
+        "prompt_tokens": 44183,
+        "completion_tokens": 314,
+        "tok_per_sec": 86.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742898544000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742898546000,
+      "dur": 2023000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742900569000,
+      "dur": 3647000,
+      "args": {
+        "tok_per_sec": 86.1,
+        "total_tokens": 44497
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742898544000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742898544000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742904312000,
+      "dur": 3600000,
+      "args": {
+        "prompt_tokens": 47870,
+        "completion_tokens": 96,
+        "tok_per_sec": 67.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742904312000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742904313000,
+      "dur": 2174000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742906487000,
+      "dur": 1425000,
+      "args": {
+        "tok_per_sec": 67.4,
+        "total_tokens": 47966
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742904312000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 5797
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742904312000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742909735000,
+      "dur": 17977000,
+      "args": {
+        "prompt_tokens": 48008,
+        "completion_tokens": 180,
+        "tok_per_sec": 17.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742909735000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742909736000,
+      "dur": 7758000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742917494000,
+      "dur": 10218000,
+      "args": {
+        "tok_per_sec": 17.6,
+        "total_tokens": 48188
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742909735000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742909735000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742927812000,
+      "dur": 6909000,
+      "args": {
+        "prompt_tokens": 48207,
+        "completion_tokens": 207,
+        "tok_per_sec": 55.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742927812000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742927814000,
+      "dur": 3187000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742931001000,
+      "dur": 3720000,
+      "args": {
+        "tok_per_sec": 55.6,
+        "total_tokens": 48414
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742927812000,
+      "args": {
+        "ttft_p50": 3156,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742927812000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742934879000,
+      "dur": 3448000,
+      "args": {
+        "prompt_tokens": 48433,
+        "completion_tokens": 95,
+        "tok_per_sec": 65.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742934879000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742934881000,
+      "dur": 1992000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742936873000,
+      "dur": 1454000,
+      "args": {
+        "tok_per_sec": 65.3,
+        "total_tokens": 48528
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742934879000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742934879000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742938578000,
+      "dur": 20656000,
+      "args": {
+        "prompt_tokens": 57304,
+        "completion_tokens": 1136,
+        "tok_per_sec": 66.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742938578000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742938581000,
+      "dur": 3636000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742942217000,
+      "dur": 17017000,
+      "args": {
+        "tok_per_sec": 66.8,
+        "total_tokens": 58440
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742938578000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742938578000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742959450000,
+      "dur": 6203000,
+      "args": {
+        "prompt_tokens": 59446,
+        "completion_tokens": 227,
+        "tok_per_sec": 65.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742959450000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742959452000,
+      "dur": 2716000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742962168000,
+      "dur": 3485000,
+      "args": {
+        "tok_per_sec": 65.1,
+        "total_tokens": 59673
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742959450000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742959450000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742965876000,
+      "dur": 4576000,
+      "args": {
+        "prompt_tokens": 60130,
+        "completion_tokens": 48,
+        "tok_per_sec": 3000
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742965876000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742965878000,
+      "dur": 4558000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742970436000,
+      "dur": 16000,
+      "args": {
+        "tok_per_sec": 3000,
+        "total_tokens": 60178
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742965876000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742965876000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742970526000,
+      "dur": 5098000,
+      "args": {
+        "prompt_tokens": 61089,
+        "completion_tokens": 214,
+        "tok_per_sec": 71.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742970526000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742970528000,
+      "dur": 2108000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742972636000,
+      "dur": 2988000,
+      "args": {
+        "tok_per_sec": 71.6,
+        "total_tokens": 61303
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742970526000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742970526000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742975738000,
+      "dur": 15098000,
+      "args": {
+        "prompt_tokens": 64595,
+        "completion_tokens": 946,
+        "tok_per_sec": 72.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742975738000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742975739000,
+      "dur": 1988000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742977727000,
+      "dur": 13109000,
+      "args": {
+        "tok_per_sec": 72.2,
+        "total_tokens": 65541
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742975738000,
+      "args": {
+        "ttft_p50": 2700,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742975738000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742991052000,
+      "dur": 32441000,
+      "args": {
+        "prompt_tokens": 65603,
+        "completion_tokens": 1415,
+        "tok_per_sec": 56
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742991052000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742991053000,
+      "dur": 7150000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742998203000,
+      "dur": 25290000,
+      "args": {
+        "tok_per_sec": 56,
+        "total_tokens": 67018
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742991052000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795742991052000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743023745000,
+      "dur": 6513000,
+      "args": {
+        "prompt_tokens": 67036,
+        "completion_tokens": 254,
+        "tok_per_sec": 56.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743023745000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743023747000,
+      "dur": 2050000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743025797000,
+      "dur": 4461000,
+      "args": {
+        "tok_per_sec": 56.9,
+        "total_tokens": 67290
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743023745000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743023745000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743030346000,
+      "dur": 12695000,
+      "args": {
+        "prompt_tokens": 67309,
+        "completion_tokens": 617,
+        "tok_per_sec": 60
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743030346000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743030348000,
+      "dur": 2406000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743032754000,
+      "dur": 10287000,
+      "args": {
+        "tok_per_sec": 60,
+        "total_tokens": 67926
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743030346000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743030346000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743043298000,
+      "dur": 3599000,
+      "args": {
+        "prompt_tokens": 68194,
+        "completion_tokens": 53,
+        "tok_per_sec": 98.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743043298000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743043299000,
+      "dur": 3062000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743046361000,
+      "dur": 536000,
+      "args": {
+        "tok_per_sec": 98.9,
+        "total_tokens": 68247
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743043298000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743043298000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743047047000,
+      "dur": 3762000,
+      "args": {
+        "prompt_tokens": 68258,
+        "completion_tokens": 47,
+        "tok_per_sec": 770.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743047047000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743047048000,
+      "dur": 3700000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743050748000,
+      "dur": 61000,
+      "args": {
+        "tok_per_sec": 770.5,
+        "total_tokens": 68305
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743047047000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743047047000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743051641000,
+      "dur": 3984000,
+      "args": {
+        "prompt_tokens": 68406,
+        "completion_tokens": 150,
+        "tok_per_sec": 71.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743051641000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743051643000,
+      "dur": 1879000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743053522000,
+      "dur": 2103000,
+      "args": {
+        "tok_per_sec": 71.3,
+        "total_tokens": 68556
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743051641000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743051641000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743056119000,
+      "dur": 11214000,
+      "args": {
+        "prompt_tokens": 68621,
+        "completion_tokens": 489,
+        "tok_per_sec": 65
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743056119000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743056122000,
+      "dur": 3691000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743059813000,
+      "dur": 7520000,
+      "args": {
+        "tok_per_sec": 65,
+        "total_tokens": 69110
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743056119000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743056119000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743067471000,
+      "dur": 12899000,
+      "args": {
+        "prompt_tokens": 69140,
+        "completion_tokens": 774,
+        "tok_per_sec": 70.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743067471000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743067473000,
+      "dur": 1935000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743069408000,
+      "dur": 10962000,
+      "args": {
+        "tok_per_sec": 70.6,
+        "total_tokens": 69914
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743067471000,
+      "args": {
+        "ttft_p50": 2754,
+        "ttft_p95": 7759
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743067471000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 1,
+      "tid": 4,
+      "args": {
+        "name": "xaas-dispatch-cdf34934-12036"
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743089628000,
+      "dur": 9520000,
+      "args": {
+        "prompt_tokens": 43474,
+        "completion_tokens": 111,
+        "tok_per_sec": 106.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743089628000,
+      "dur": 9000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743089637000,
+      "dur": 8466000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743098103000,
+      "dur": 1045000,
+      "args": {
+        "tok_per_sec": 106.2,
+        "total_tokens": 43585
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743089628000,
+      "args": {
+        "ttft_p50": 3063,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743089628000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743099273000,
+      "dur": 8862000,
+      "args": {
+        "prompt_tokens": 44163,
+        "completion_tokens": 482,
+        "tok_per_sec": 67.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743099273000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743099275000,
+      "dur": 1728000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743101003000,
+      "dur": 7132000,
+      "args": {
+        "tok_per_sec": 67.6,
+        "total_tokens": 44645
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743099273000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743099273000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743108253000,
+      "dur": 4003000,
+      "args": {
+        "prompt_tokens": 44685,
+        "completion_tokens": 113,
+        "tok_per_sec": 71.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743108253000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743108255000,
+      "dur": 2416000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743110671000,
+      "dur": 1585000,
+      "args": {
+        "tok_per_sec": 71.3,
+        "total_tokens": 44798
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743108253000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743108253000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743113491000,
+      "dur": 4551000,
+      "args": {
+        "prompt_tokens": 44840,
+        "completion_tokens": 130,
+        "tok_per_sec": 81.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743113491000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743113492000,
+      "dur": 2949000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743116441000,
+      "dur": 1601000,
+      "args": {
+        "tok_per_sec": 81.2,
+        "total_tokens": 44970
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743113491000,
+      "args": {
+        "ttft_p50": 2950,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743113491000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743118153000,
+      "dur": 72873000,
+      "args": {
+        "prompt_tokens": 57524,
+        "completion_tokens": 4005,
+        "tok_per_sec": 56.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743118153000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743118155000,
+      "dur": 2514000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743120669000,
+      "dur": 70357000,
+      "args": {
+        "tok_per_sec": 56.9,
+        "total_tokens": 61529
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743118153000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743118153000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743192036000,
+      "dur": 6488000,
+      "args": {
+        "prompt_tokens": 62245,
+        "completion_tokens": 304,
+        "tok_per_sec": 67.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743192036000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743192039000,
+      "dur": 1989000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743194028000,
+      "dur": 4496000,
+      "args": {
+        "tok_per_sec": 67.6,
+        "total_tokens": 62549
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743192036000,
+      "args": {
+        "ttft_p50": 2516,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743192036000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743198792000,
+      "dur": 8341000,
+      "args": {
+        "prompt_tokens": 62870,
+        "completion_tokens": 306,
+        "tok_per_sec": 58.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743198792000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743198794000,
+      "dur": 3114000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743201908000,
+      "dur": 5225000,
+      "args": {
+        "tok_per_sec": 58.6,
+        "total_tokens": 63176
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743198792000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743198792000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743207222000,
+      "dur": 6452000,
+      "args": {
+        "prompt_tokens": 63210,
+        "completion_tokens": 240,
+        "tok_per_sec": 64.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743207222000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743207225000,
+      "dur": 2731000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743209956000,
+      "dur": 3718000,
+      "args": {
+        "tok_per_sec": 64.6,
+        "total_tokens": 63450
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743207222000,
+      "args": {
+        "ttft_p50": 2718,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743207222000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743213815000,
+      "dur": 3616000,
+      "args": {
+        "prompt_tokens": 66081,
+        "completion_tokens": 120,
+        "tok_per_sec": 69.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743213815000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743213817000,
+      "dur": 1890000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743215707000,
+      "dur": 1724000,
+      "args": {
+        "tok_per_sec": 69.6,
+        "total_tokens": 66201
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743213815000,
+      "args": {
+        "ttft_p50": 2516,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743213815000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743217445000,
+      "dur": 84758000,
+      "args": {
+        "prompt_tokens": 81626,
+        "completion_tokens": 4370,
+        "tok_per_sec": 53.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743217445000,
+      "dur": 4000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743217449000,
+      "dur": 2885000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743220334000,
+      "dur": 81869000,
+      "args": {
+        "tok_per_sec": 53.4,
+        "total_tokens": 85996
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743217445000,
+      "args": {
+        "ttft_p50": 2516,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743217445000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743303153000,
+      "dur": 7132000,
+      "args": {
+        "prompt_tokens": 86908,
+        "completion_tokens": 239,
+        "tok_per_sec": 79.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743303153000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743303156000,
+      "dur": 4116000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743307272000,
+      "dur": 3013000,
+      "args": {
+        "tok_per_sec": 79.3,
+        "total_tokens": 87147
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743303153000,
+      "args": {
+        "ttft_p50": 2734,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743303153000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743310619000,
+      "dur": 4786000,
+      "args": {
+        "prompt_tokens": 87345,
+        "completion_tokens": 59,
+        "tok_per_sec": 572.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743310619000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743310621000,
+      "dur": 4681000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743315302000,
+      "dur": 103000,
+      "args": {
+        "tok_per_sec": 572.8,
+        "total_tokens": 87404
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743310619000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743310619000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743315667000,
+      "dur": 219299000,
+      "args": {
+        "prompt_tokens": 94674,
+        "completion_tokens": 10730,
+        "tok_per_sec": 49.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743315667000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743315669000,
+      "dur": 3663000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743319332000,
+      "dur": 215634000,
+      "args": {
+        "tok_per_sec": 49.8,
+        "total_tokens": 105404
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743315667000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743315667000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743538057000,
+      "dur": 11519000,
+      "args": {
+        "prompt_tokens": 108986,
+        "completion_tokens": 489,
+        "tok_per_sec": 54.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743538057000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743538060000,
+      "dur": 2507000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743540567000,
+      "dur": 9009000,
+      "args": {
+        "tok_per_sec": 54.3,
+        "total_tokens": 109475
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743538057000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743538057000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743549727000,
+      "dur": 7662000,
+      "args": {
+        "prompt_tokens": 110063,
+        "completion_tokens": 275,
+        "tok_per_sec": 60.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743549727000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743549730000,
+      "dur": 3129000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743552859000,
+      "dur": 4530000,
+      "args": {
+        "tok_per_sec": 60.7,
+        "total_tokens": 110338
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743549727000,
+      "args": {
+        "ttft_p50": 2950,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743549727000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743557508000,
+      "dur": 4928000,
+      "args": {
+        "prompt_tokens": 112585,
+        "completion_tokens": 113,
+        "tok_per_sec": 63.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743557508000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743557511000,
+      "dur": 3133000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743560644000,
+      "dur": 1792000,
+      "args": {
+        "tok_per_sec": 63.1,
+        "total_tokens": 112698
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743557508000,
+      "args": {
+        "ttft_p50": 2950,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743557508000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743562539000,
+      "dur": 3277000,
+      "args": {
+        "prompt_tokens": 115952,
+        "completion_tokens": 84,
+        "tok_per_sec": 83.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743562539000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743562540000,
+      "dur": 2271000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743564811000,
+      "dur": 1005000,
+      "args": {
+        "tok_per_sec": 83.6,
+        "total_tokens": 116036
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743562539000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743562539000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743565880000,
+      "dur": 3017000,
+      "args": {
+        "prompt_tokens": 119276,
+        "completion_tokens": 78,
+        "tok_per_sec": 107.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743565880000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743565882000,
+      "dur": 2289000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743568171000,
+      "dur": 726000,
+      "args": {
+        "tok_per_sec": 107.4,
+        "total_tokens": 119354
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743565880000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743565880000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743568963000,
+      "dur": 107742000,
+      "args": {
+        "prompt_tokens": 120942,
+        "completion_tokens": 5345,
+        "tok_per_sec": 51
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743568963000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743568964000,
+      "dur": 2856000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743571820000,
+      "dur": 104885000,
+      "args": {
+        "tok_per_sec": 51,
+        "total_tokens": 126287
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743568963000,
+      "args": {
+        "ttft_p50": 2857,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743568963000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743677337000,
+      "dur": 73693000,
+      "args": {
+        "prompt_tokens": 126638,
+        "completion_tokens": 4279,
+        "tok_per_sec": 60.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743677337000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743677339000,
+      "dur": 2684000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743680023000,
+      "dur": 71007000,
+      "args": {
+        "tok_per_sec": 60.3,
+        "total_tokens": 130917
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743677337000,
+      "args": {
+        "ttft_p50": 2857,
+        "ttft_p95": 8475
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743677337000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743751604000,
+      "dur": 20955000,
+      "args": {
+        "prompt_tokens": 132344,
+        "completion_tokens": 1312,
+        "tok_per_sec": 75.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743751604000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743751607000,
+      "dur": 3519000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743755126000,
+      "dur": 17433000,
+      "args": {
+        "tok_per_sec": 75.3,
+        "total_tokens": 133656
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743751604000,
+      "args": {
+        "ttft_p50": 2857,
+        "ttft_p95": 4683
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743751604000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743772826000,
+      "dur": 6284000,
+      "args": {
+        "prompt_tokens": 133944,
+        "completion_tokens": 217,
+        "tok_per_sec": 217000
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743772826000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743772828000,
+      "dur": 6281000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743779109000,
+      "dur": 1000,
+      "args": {
+        "tok_per_sec": 217000,
+        "total_tokens": 134161
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743772826000,
+      "args": {
+        "ttft_p50": 2889,
+        "ttft_p95": 6283
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743772826000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743779228000,
+      "dur": 11674000,
+      "args": {
+        "prompt_tokens": 134527,
+        "completion_tokens": 855,
+        "tok_per_sec": 100.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743779228000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743779230000,
+      "dur": 3169000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743782399000,
+      "dur": 8503000,
+      "args": {
+        "tok_per_sec": 100.6,
+        "total_tokens": 135382
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743779228000,
+      "args": {
+        "ttft_p50": 2950,
+        "ttft_p95": 6283
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743779228000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743791274000,
+      "dur": 15780000,
+      "args": {
+        "prompt_tokens": 135618,
+        "completion_tokens": 1170,
+        "tok_per_sec": 132.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743791274000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743791276000,
+      "dur": 6963000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743798239000,
+      "dur": 8815000,
+      "args": {
+        "tok_per_sec": 132.7,
+        "total_tokens": 136788
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743791274000,
+      "args": {
+        "ttft_p50": 3116,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743791274000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743807547000,
+      "dur": 31407000,
+      "args": {
+        "prompt_tokens": 136855,
+        "completion_tokens": 2143,
+        "tok_per_sec": 76.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743807547000,
+      "dur": 4000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743807551000,
+      "dur": 3382000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743810933000,
+      "dur": 28021000,
+      "args": {
+        "tok_per_sec": 76.5,
+        "total_tokens": 138998
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743807547000,
+      "args": {
+        "ttft_p50": 3132,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743807547000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743839462000,
+      "dur": 6261000,
+      "args": {
+        "prompt_tokens": 139067,
+        "completion_tokens": 323,
+        "tok_per_sec": 102.4
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743839462000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743839464000,
+      "dur": 3104000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743842568000,
+      "dur": 3155000,
+      "args": {
+        "tok_per_sec": 102.4,
+        "total_tokens": 139390
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743839462000,
+      "args": {
+        "ttft_p50": 3132,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743839462000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743845864000,
+      "dur": 29098000,
+      "args": {
+        "prompt_tokens": 139459,
+        "completion_tokens": 1588,
+        "tok_per_sec": 61.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743845864000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743845866000,
+      "dur": 3091000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743848957000,
+      "dur": 26005000,
+      "args": {
+        "tok_per_sec": 61.1,
+        "total_tokens": 141047
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743845864000,
+      "args": {
+        "ttft_p50": 3132,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743845864000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 1,
+      "tid": 5,
+      "args": {
+        "name": "xaas-dispatch-8b2f5d00-20675"
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743928833000,
+      "dur": 5554000,
+      "args": {
+        "prompt_tokens": 44866,
+        "completion_tokens": 131,
+        "tok_per_sec": 157.1
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743928833000,
+      "dur": 9000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743928842000,
+      "dur": 4711000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743933553000,
+      "dur": 834000,
+      "args": {
+        "tok_per_sec": 157.1,
+        "total_tokens": 44997
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743928833000,
+      "args": {
+        "ttft_p50": 3136,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743928833000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743934432000,
+      "dur": 3435000,
+      "args": {
+        "prompt_tokens": 45566,
+        "completion_tokens": 254,
+        "tok_per_sec": 144.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743934432000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743934434000,
+      "dur": 1672000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743936106000,
+      "dur": 1761000,
+      "args": {
+        "tok_per_sec": 144.2,
+        "total_tokens": 45820
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743934432000,
+      "args": {
+        "ttft_p50": 3136,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743934432000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743937971000,
+      "dur": 3930000,
+      "args": {
+        "prompt_tokens": 47177,
+        "completion_tokens": 225,
+        "tok_per_sec": 124.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743937971000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743937972000,
+      "dur": 2124000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743940096000,
+      "dur": 1805000,
+      "args": {
+        "tok_per_sec": 124.7,
+        "total_tokens": 47402
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743937971000,
+      "args": {
+        "ttft_p50": 3136,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743937971000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743941984000,
+      "dur": 10376000,
+      "args": {
+        "prompt_tokens": 49024,
+        "completion_tokens": 808,
+        "tok_per_sec": 92.2
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743941984000,
+      "dur": 1000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743941985000,
+      "dur": 1611000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743943596000,
+      "dur": 8764000,
+      "args": {
+        "tok_per_sec": 92.2,
+        "total_tokens": 49832
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743941984000,
+      "args": {
+        "ttft_p50": 3132,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743941984000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743952508000,
+      "dur": 3288000,
+      "args": {
+        "prompt_tokens": 50890,
+        "completion_tokens": 60,
+        "tok_per_sec": 112.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743952508000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743952510000,
+      "dur": 2754000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743955264000,
+      "dur": 532000,
+      "args": {
+        "tok_per_sec": 112.8,
+        "total_tokens": 50950
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743952508000,
+      "args": {
+        "ttft_p50": 3106,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743952508000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743955868000,
+      "dur": 4506000,
+      "args": {
+        "prompt_tokens": 50969,
+        "completion_tokens": 218,
+        "tok_per_sec": 112.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743955868000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743955870000,
+      "dur": 2567000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743958437000,
+      "dur": 1937000,
+      "args": {
+        "tok_per_sec": 112.5,
+        "total_tokens": 51187
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743955868000,
+      "args": {
+        "ttft_p50": 3093,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743955868000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743960493000,
+      "dur": 16297000,
+      "args": {
+        "prompt_tokens": 59330,
+        "completion_tokens": 1375,
+        "tok_per_sec": 95.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743960493000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743960495000,
+      "dur": 1939000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743962434000,
+      "dur": 14356000,
+      "args": {
+        "tok_per_sec": 95.8,
+        "total_tokens": 60705
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743960493000,
+      "args": {
+        "ttft_p50": 3093,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743960493000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743977694000,
+      "dur": 4834000,
+      "args": {
+        "prompt_tokens": 60718,
+        "completion_tokens": 306,
+        "tok_per_sec": 98.9
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743977694000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743977696000,
+      "dur": 1737000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743979433000,
+      "dur": 3095000,
+      "args": {
+        "tok_per_sec": 98.9,
+        "total_tokens": 61024
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743977694000,
+      "args": {
+        "ttft_p50": 2857,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743977694000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743982652000,
+      "dur": 3842000,
+      "args": {
+        "prompt_tokens": 65998,
+        "completion_tokens": 109,
+        "tok_per_sec": 131.5
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743982652000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743982654000,
+      "dur": 3011000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743985665000,
+      "dur": 829000,
+      "args": {
+        "tok_per_sec": 131.5,
+        "total_tokens": 66107
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743982652000,
+      "args": {
+        "ttft_p50": 2857,
+        "ttft_p95": 6965
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743982652000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743986538000,
+      "dur": 14918000,
+      "args": {
+        "prompt_tokens": 72654,
+        "completion_tokens": 450,
+        "tok_per_sec": 105.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743986538000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743986540000,
+      "dur": 10664000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743997204000,
+      "dur": 4252000,
+      "args": {
+        "tok_per_sec": 105.8,
+        "total_tokens": 73104
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743986538000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795743986538000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744001525000,
+      "dur": 4593000,
+      "args": {
+        "prompt_tokens": 79520,
+        "completion_tokens": 167,
+        "tok_per_sec": 82.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744001525000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744001528000,
+      "dur": 2567000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744004095000,
+      "dur": 2023000,
+      "args": {
+        "tok_per_sec": 82.6,
+        "total_tokens": 79687
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744001525000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744001525000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744006217000,
+      "dur": 2591000,
+      "args": {
+        "prompt_tokens": 80950,
+        "completion_tokens": 71,
+        "tok_per_sec": 147
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744006217000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744006220000,
+      "dur": 2105000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744008325000,
+      "dur": 483000,
+      "args": {
+        "tok_per_sec": 147,
+        "total_tokens": 81021
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744006217000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744006217000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744008944000,
+      "dur": 4543000,
+      "args": {
+        "prompt_tokens": 81054,
+        "completion_tokens": 48,
+        "tok_per_sec": 1230.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744008944000,
+      "dur": 3000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744008947000,
+      "dur": 4501000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744013448000,
+      "dur": 39000,
+      "args": {
+        "tok_per_sec": 1230.8,
+        "total_tokens": 81102
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744008944000,
+      "args": {
+        "ttft_p50": 3093,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744008944000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744013637000,
+      "dur": 5575000,
+      "args": {
+        "prompt_tokens": 89071,
+        "completion_tokens": 354,
+        "tok_per_sec": 101.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744013637000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744013639000,
+      "dur": 2091000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744015730000,
+      "dur": 3482000,
+      "args": {
+        "tok_per_sec": 101.7,
+        "total_tokens": 89425
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744013637000,
+      "args": {
+        "ttft_p50": 3013,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744013637000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744019408000,
+      "dur": 25353000,
+      "args": {
+        "prompt_tokens": 90624,
+        "completion_tokens": 2185,
+        "tok_per_sec": 94.6
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744019408000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744019410000,
+      "dur": 2257000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744021667000,
+      "dur": 23094000,
+      "args": {
+        "tok_per_sec": 94.6,
+        "total_tokens": 92809
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744019408000,
+      "args": {
+        "ttft_p50": 2756,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744019408000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744045104000,
+      "dur": 7877000,
+      "args": {
+        "prompt_tokens": 92873,
+        "completion_tokens": 770,
+        "tok_per_sec": 33478.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744045104000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744045106000,
+      "dur": 7852000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744052958000,
+      "dur": 23000,
+      "args": {
+        "tok_per_sec": 33478.3,
+        "total_tokens": 93643
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744045104000,
+      "args": {
+        "ttft_p50": 2756,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744045104000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744053387000,
+      "dur": 3194000,
+      "args": {
+        "prompt_tokens": 93707,
+        "completion_tokens": 103,
+        "tok_per_sec": 115.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744053387000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744053389000,
+      "dur": 2299000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744055688000,
+      "dur": 893000,
+      "args": {
+        "tok_per_sec": 115.3,
+        "total_tokens": 93810
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744053387000,
+      "args": {
+        "ttft_p50": 2570,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744053387000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744056851000,
+      "dur": 17443000,
+      "args": {
+        "prompt_tokens": 94482,
+        "completion_tokens": 1402,
+        "tok_per_sec": 92.8
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744056851000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744056853000,
+      "dur": 2326000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744059179000,
+      "dur": 15115000,
+      "args": {
+        "tok_per_sec": 92.8,
+        "total_tokens": 95884
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744056851000,
+      "args": {
+        "ttft_p50": 2569,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744056851000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744074732000,
+      "dur": 3225000,
+      "args": {
+        "prompt_tokens": 95895,
+        "completion_tokens": 157,
+        "tok_per_sec": 11214.3
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744074732000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744074734000,
+      "dur": 3209000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744077943000,
+      "dur": 14000,
+      "args": {
+        "tok_per_sec": 11214.3,
+        "total_tokens": 96052
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744074732000,
+      "args": {
+        "ttft_p50": 2569,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744074732000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744078097000,
+      "dur": 7308000,
+      "args": {
+        "prompt_tokens": 96102,
+        "completion_tokens": 120,
+        "tok_per_sec": 98.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744078097000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744078099000,
+      "dur": 6090000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744084189000,
+      "dur": 1216000,
+      "args": {
+        "tok_per_sec": 98.7,
+        "total_tokens": 96222
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744078097000,
+      "args": {
+        "ttft_p50": 2569,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744078097000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "model_request",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744085704000,
+      "dur": 15532000,
+      "args": {
+        "prompt_tokens": 96369,
+        "completion_tokens": 1140,
+        "tok_per_sec": 91.7
+      }
+    },
+    {
+      "name": "tcp_tls_connect",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744085704000,
+      "dur": 2000
+    },
+    {
+      "name": "ttft_wait",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744085706000,
+      "dur": 3097000
+    },
+    {
+      "name": "token_stream",
+      "cat": "zai",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744088803000,
+      "dur": 12433000,
+      "args": {
+        "tok_per_sec": 91.7,
+        "total_tokens": 97509
+      }
+    },
+    {
+      "name": "TTFT_ms",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744085704000,
+      "args": {
+        "ttft_p50": 2569,
+        "ttft_p95": 10666
+      }
+    },
+    {
+      "name": "WIP",
+      "ph": "C",
+      "pid": 2,
+      "ts": 1795744085704000,
+      "args": {
+        "in_flight": 1
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742352063000,
+      "dur": 116000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742360202000,
+      "dur": 95000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742360299000,
+      "dur": 42000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742363865000,
+      "dur": 75000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742364129000,
+      "dur": 54000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742372151000,
+      "dur": 83000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742372235000,
+      "dur": 43000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742377430000,
+      "dur": 60000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Skill",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742382559000,
+      "dur": 48000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742395296000,
+      "dur": 115000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742418418000,
+      "dur": 173000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742418592000,
+      "dur": 42000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742426509000,
+      "dur": 74000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742433854000,
+      "dur": 72000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742434043000,
+      "dur": 41000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742452721000,
+      "dur": 147000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742459010000,
+      "dur": 74000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742475977000,
+      "dur": 138000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742476146000,
+      "dur": 41000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742476226000,
+      "dur": 40000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742481356000,
+      "dur": 53000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742526786000,
+      "dur": 503000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742527625000,
+      "dur": 59000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742532263000,
+      "dur": 73000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742588054000,
+      "dur": 80000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742588503000,
+      "dur": 400000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1795742606398000,
+      "dur": 131000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743099143000,
+      "dur": 117000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743108145000,
+      "dur": 100000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743112270000,
+      "dur": 55000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743113181000,
+      "dur": 42000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743118040000,
+      "dur": 101000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743191015000,
+      "dur": 924000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743191946000,
+      "dur": 79000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743198533000,
+      "dur": 74000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743198609000,
+      "dur": 40000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743207140000,
+      "dur": 76000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743213702000,
+      "dur": 72000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743217335000,
+      "dur": 75000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743302215000,
+      "dur": 871000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:TodoWrite",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743310295000,
+      "dur": 309000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743315306000,
+      "dur": 349000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743534946000,
+      "dur": 1231000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743536183000,
+      "dur": 42000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743549591000,
+      "dur": 94000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743557387000,
+      "dur": 113000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743562435000,
+      "dur": 95000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743565793000,
+      "dur": 77000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743568879000,
+      "dur": 75000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743676631000,
+      "dur": 696000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743751028000,
+      "dur": 567000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743772569000,
+      "dur": 230000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:TodoWrite",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743779119000,
+      "dur": 98000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743790918000,
+      "dur": 336000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743807091000,
+      "dur": 426000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743838962000,
+      "dur": 473000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743845732000,
+      "dur": 108000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 4,
+      "ts": 1795743874970000,
+      "dur": 222000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742667932000,
+      "dur": 84000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742672525000,
+      "dur": 118000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Skill",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742672647000,
+      "dur": 42000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742687865000,
+      "dur": 302000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742688169000,
+      "dur": 49000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742692452000,
+      "dur": 68000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742697673000,
+      "dur": 79000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742700860000,
+      "dur": 76000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742728869000,
+      "dur": 382000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742732476000,
+      "dur": 92000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742736972000,
+      "dur": 43000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742739334000,
+      "dur": 79000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:TodoWrite",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742743888000,
+      "dur": 112000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742744005000,
+      "dur": 43000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742748535000,
+      "dur": 76000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742761776000,
+      "dur": 171000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742767102000,
+      "dur": 124000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742771643000,
+      "dur": 100000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742776721000,
+      "dur": 100000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742780206000,
+      "dur": 97000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742800338000,
+      "dur": 300000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742806503000,
+      "dur": 120000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742814888000,
+      "dur": 98000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742821706000,
+      "dur": 74000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:TodoWrite",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742828700000,
+      "dur": 128000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742828831000,
+      "dur": 43000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742840924000,
+      "dur": 135000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742841678000,
+      "dur": 38000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742854439000,
+      "dur": 149000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742858821000,
+      "dur": 72000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742866694000,
+      "dur": 85000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742866809000,
+      "dur": 39000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:TodoWrite",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1795742869666000,
+      "dur": 258000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742898449000,
+      "dur": 82000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742903380000,
+      "dur": 73000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742904227000,
+      "dur": 77000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742907923000,
+      "dur": 66000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742909371000,
+      "dur": 56000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742927725000,
+      "dur": 81000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742934732000,
+      "dur": 141000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742938325000,
+      "dur": 238000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742959244000,
+      "dur": 174000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742965691000,
+      "dur": 65000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742965777000,
+      "dur": 39000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742970438000,
+      "dur": 76000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742975621000,
+      "dur": 105000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795742990844000,
+      "dur": 181000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743023503000,
+      "dur": 207000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743030269000,
+      "dur": 71000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743043050000,
+      "dur": 125000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743046905000,
+      "dur": 59000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743050816000,
+      "dur": 54000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743055656000,
+      "dur": 69000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743055774000,
+      "dur": 47000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1795743067340000,
+      "dur": 96000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743934331000,
+      "dur": 89000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Skill",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743937877000,
+      "dur": 70000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743941696000,
+      "dur": 80000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743941909000,
+      "dur": 67000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743952140000,
+      "dur": 86000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743952368000,
+      "dur": 133000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743955809000,
+      "dur": 53000,
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743960157000,
+      "dur": 76000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743960372000,
+      "dur": 111000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743976799000,
+      "dur": 193000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743982527000,
+      "dur": 114000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795743986449000,
+      "dur": 79000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744001399000,
+      "dur": 116000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744006127000,
+      "dur": 62000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744008839000,
+      "dur": 65000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Read",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744013451000,
+      "dur": 174000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744019227000,
+      "dur": 85000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744019340000,
+      "dur": 41000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744044768000,
+      "dur": 309000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Edit",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744052990000,
+      "dur": 318000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744056591000,
+      "dur": 72000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744074302000,
+      "dur": 256000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744077966000,
+      "dur": 77000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744085419000,
+      "dur": 71000,
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "name": "tool:Bash",
+      "cat": "tool",
+      "ph": "X",
+      "pid": 1,
+      "tid": 5,
+      "ts": 1795744085557000,
+      "dur": 57000,
+      "args": {
+        "blocked": false
+      }
+    }
+  ]
+}

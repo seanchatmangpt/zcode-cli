@@ -32,13 +32,29 @@ export interface ZcodeExecutorOptions {
   priorDiagnostics?: Map<string, string>;
   /** Extra environment variables passed to the spawned agent. */
   env?: Record<string, string | undefined>;
+  /** When true, invokes `zcode -p "<prompt>"` with ZERO extra CLI flags or arguments. */
+  minimalFlags?: boolean;
+  /** Optional stall timeout in ms; emits transportBackpressure=true when triggered. */
+  timeoutMs?: number;
 }
 
 const TRANSPORT_BACKPRESSURE_RE =
-  /UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|\b429\b|\b503\b|rate.?limit/i;
+  /ProviderBusinessError|rate_limit_error|\b1302\b|UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|\b429\b|\b503\b|rate.?limit/i;
 
 const MAX_TURNS_RE = /error_max_turns|Reached maximum number of turns/i;
 const SESSION_ID_RE = /"sessionId"\s*:\s*"([^"]+)"/;
+
+/**
+ * In-memory tail window for stdout/stderr classification. Full-fidelity output
+ * still lands in the per-transition log file; only the classification tail is
+ * retained in memory so long stream-json runs cannot grow the heap unbounded.
+ */
+const STREAM_TAIL_CHARS = 512 * 1024;
+
+const appendTail = (buf: string, text: string): string => {
+  const next = buf + text;
+  return next.length > STREAM_TAIL_CHARS ? next.slice(next.length - STREAM_TAIL_CHARS) : next;
+};
 
 export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: string } {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -111,6 +127,20 @@ export function createZcodeAgentExecutor(
       : null;
 
     return new Promise<SingleRunResult>((resolveRun) => {
+      let settled = false;
+      let timedOut = false;
+      let stallTimer: ReturnType<typeof setTimeout> | undefined;
+      let forceKillTimer: ReturnType<typeof setTimeout> | undefined;
+
+      const finish = (res: SingleRunResult) => {
+        if (settled) return;
+        settled = true;
+        if (stallTimer) clearTimeout(stallTimer);
+        if (forceKillTimer) clearTimeout(forceKillTimer);
+        logStream?.end();
+        resolveRun(res);
+      };
+
       const child = spawn(runtimeBin, args, {
         cwd: opts.workspaceDir,
         stdio: ["ignore", "pipe", "pipe"],
@@ -125,41 +155,79 @@ export function createZcodeAgentExecutor(
       let stdout = "";
       let sessionId: string | undefined;
 
+      if (opts.timeoutMs && opts.timeoutMs > 0) {
+        stallTimer = setTimeout(() => {
+          timedOut = true;
+          try {
+            child.kill("SIGTERM");
+          } catch {
+            // ignore
+          }
+          forceKillTimer = setTimeout(() => {
+            try {
+              child.kill("SIGKILL");
+            } catch {
+              // ignore
+            }
+          }, 2000);
+        }, opts.timeoutMs);
+      }
+
       child.stdout.on("data", (chunk) => {
         const text = String(chunk);
-        stdout += text;
+        stdout = appendTail(stdout, text);
         logStream?.write(text);
+        // Match against the accumulated buffer, not the raw chunk: stream-json
+        // may split `"sessionId": "…"` across a chunk boundary.
         if (!sessionId) {
-          const m = text.match(SESSION_ID_RE);
+          const m = stdout.match(SESSION_ID_RE);
           if (m?.[1]) sessionId = m[1];
         }
       });
       child.stderr.on("data", (chunk) => {
         const text = String(chunk);
-        stderr += text;
+        stderr = appendTail(stderr, text);
         logStream?.write(text);
       });
 
       child.on("close", (code) => {
-        logStream?.end();
+        if (timedOut) {
+          finish({
+            outcome: {
+              ok: false,
+              exitCode: 124,
+              transportBackpressure: true,
+              errorSignature: `${safeId}:transport_backpressure`,
+              detail: "zcode-agent-timeout"
+            },
+            sessionId,
+            hitMaxTurns: false
+          });
+          return;
+        }
         const exitCode = code ?? 1;
         const combined = `${stderr}\n${stdout}`;
-        const transportBackpressure = TRANSPORT_BACKPRESSURE_RE.test(stderr);
+        const transportBackpressure = exitCode !== 0 && TRANSPORT_BACKPRESSURE_RE.test(combined);
         const hitMaxTurns = exitCode !== 0 && MAX_TURNS_RE.test(combined);
         const detail =
           exitCode === 0
             ? "zcode-agent-ok"
             : (stderr.trim() || stdout.trim() || `zcode exited ${exitCode}`).slice(-800);
-        resolveRun({
-          outcome: { ok: exitCode === 0, exitCode, transportBackpressure, detail },
+        finish({
+          outcome: {
+            ok: exitCode === 0,
+            exitCode,
+            transportBackpressure,
+            ...(transportBackpressure ? { errorSignature: `${safeId}:transport_backpressure` } : {}),
+            detail
+          },
           sessionId,
           hitMaxTurns
         });
       });
 
       child.on("error", (err) => {
-        logStream?.end();
-        resolveRun({
+        finish({
           outcome: {
             ok: false,
             exitCode: 2,
@@ -175,24 +243,32 @@ export function createZcodeAgentExecutor(
   return async (t: Transition): Promise<ExecutionOutcome> => {
     const prompt = buildTransitionPrompt(t, opts);
     const safeId = (t.activityId ?? t.id).replace(/[^a-zA-Z0-9._-]+/g, "_");
-    const baseArgs = [
-      scriptPath,
-      "--cwd",
-      opts.workspaceDir,
-      "-p",
-      prompt,
-      "--mode",
-      "yolo",
-      "--output-format",
-      "stream-json",
-      "--max-turns",
-      String(maxTurns)
-    ];
+    const baseArgs = opts.minimalFlags
+      ? [scriptPath, "-p", prompt]
+      : [
+          scriptPath,
+          "--cwd",
+          opts.workspaceDir,
+          "-p",
+          prompt,
+          "--mode",
+          "yolo",
+          "--output-format",
+          "stream-json",
+          "--max-turns",
+          String(maxTurns)
+        ];
 
     let result = await runOnce(baseArgs, safeId);
     let continuations = 0;
 
-    while (!result.outcome.ok && result.hitMaxTurns && result.sessionId && continuations < maxContinuations) {
+    while (
+      !opts.minimalFlags &&
+      !result.outcome.ok &&
+      result.hitMaxTurns &&
+      result.sessionId &&
+      continuations < maxContinuations
+    ) {
       continuations += 1;
       const resumeArgs = [
         scriptPath,

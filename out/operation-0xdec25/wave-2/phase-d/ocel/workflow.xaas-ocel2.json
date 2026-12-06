@@ -1,0 +1,281 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:operation-0xdec25-wave-2",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:A18",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A19",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A20",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:44:26.809Z",
+      "attributes": {
+        "transition": "__powl_t_act_A18_7",
+        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A18",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:44:26.810Z",
+      "attributes": {
+        "transition": "__powl_t_act_A19_10",
+        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A19",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:44:26.811Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:45:40.441Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "old_wip": "4",
+        "new_wip": "2",
+        "reason": "transport_timeout_md",
+        "signature": "A20:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_completed",
+      "time": "2026-12-06T06:46:05.749Z",
+      "attributes": {
+        "transition": "__powl_t_act_A19_10",
+        "service_ms": "98939",
+        "wip": "2",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0000",
+        "rho": "49469.5000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A19",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:46:05.749Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
+        "wip": "2"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_completed",
+      "time": "2026-12-06T06:47:42.103Z",
+      "attributes": {
+        "transition": "__powl_t_act_A18_7",
+        "service_ms": "195294",
+        "wip": "2",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.2145",
+        "rho": "1.5268",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A18",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-12-06T06:50:15.579Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "service_ms": "249830",
+        "wip": "2",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.1775",
+        "rho": "1.3929",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-2",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,695 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:chicago-purity-sweep",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:audit-otp-test",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-hosts",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-wrappers",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-tests",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-crates-tests",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-scripts-test",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:audit-packs",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:chicago-ratchet-selftest",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:chicago-ratchet-live",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:chicago-ratchet-unit-court",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:emit-sweep-ledger",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.991Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-otp-test_5",
+        "label": "SWEEP-AUDIT otp/test/ (Elixir/OTP boundaries)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-otp-test",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.993Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-hosts_8",
+        "label": "SWEEP-AUDIT hosts/ (JS/Browser containment)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-hosts",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.994Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-wrappers_11",
+        "label": "SWEEP-AUDIT wrappers/ (TS/CLI wrappers)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-wrappers",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.995Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-tests_14",
+        "label": "SWEEP-AUDIT tests/ (Playwright & Kanban POWL 2.0)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-tests",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.996Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-crates-tests_17",
+        "label": "SWEEP-AUDIT crates/*/tests/ (Rust/Wasm integration & math)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-crates-tests",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.997Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-scripts-test_20",
+        "label": "SWEEP-AUDIT scripts/test_*.py (Python verifiers)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-scripts-test",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:54.998Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-packs_23",
+        "label": "SWEEP-AUDIT packs/ (POWL & P-PLAN compensatedBy)",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-packs",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.141Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-packs_23",
+        "service_ms": "142",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0000",
+        "rho": "14.2000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-packs",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00009",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.169Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-crates-tests_17",
+        "service_ms": "173",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0194",
+        "rho": "15.7500",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-crates-tests",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.171Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-wrappers_11",
+        "service_ms": "177",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0136",
+        "rho": "16.4000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-wrappers",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00011",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.175Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-tests_14",
+        "service_ms": "180",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0109",
+        "rho": "16.8000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-tests",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00012",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.176Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-scripts-test_20",
+        "service_ms": "179",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0088",
+        "rho": "17.0200",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-scripts-test",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00013",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.230Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-hosts_8",
+        "service_ms": "237",
+        "wip": "10",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0288",
+        "rho": "15.5429",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-hosts",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00014",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.373Z",
+      "attributes": {
+        "transition": "__powl_t_act_audit-otp-test_5",
+        "service_ms": "381",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "0.1473",
+        "rho": "0.9859",
+        "lambda_alive": "40.8255"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:audit-otp-test",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00015",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:55.373Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-selftest_26",
+        "label": "CHICAGO-RATCHET verify_chicago_test_purity.py --self-test",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-selftest",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00016",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.428Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-selftest_26",
+        "service_ms": "55",
+        "wip": "10",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.2358",
+        "rho": "0.2908",
+        "lambda_alive": "15.2669"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-selftest",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00017",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:55.428Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-live_29",
+        "label": "CHICAGO-RATCHET verify_chicago_test_purity.py live CI gate",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-live",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00018",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:55.852Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-live_29",
+        "service_ms": "424",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "0.2891",
+        "rho": "0.3364",
+        "lambda_alive": "15.5434"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-live",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00019",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:55.852Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-unit-court_32",
+        "label": "Run test_verify_chicago_test_purity.py external mutant court",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-unit-court",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00020",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:57.430Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-ratchet-unit-court_32",
+        "service_ms": "1578",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "1.5879",
+        "rho": "0.3515",
+        "lambda_alive": "9.9693"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-ratchet-unit-court",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00021",
+      "type": "transition_fired",
+      "time": "2026-11-28T21:40:57.430Z",
+      "attributes": {
+        "transition": "__powl_t_act_emit-sweep-ledger_35",
+        "label": "Emit SWEEP-AUDIT Markdown & JSON disjoint-lane ledger",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:emit-sweep-ledger",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00022",
+      "type": "transition_completed",
+      "time": "2026-11-28T21:40:58.594Z",
+      "attributes": {
+        "transition": "__powl_t_act_emit-sweep-ledger_35",
+        "service_ms": "1164",
+        "wip": "10",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "1.3067",
+        "rho": "0.1817",
+        "lambda_alive": "4.2619"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:chicago-purity-sweep",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:emit-sweep-ledger",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

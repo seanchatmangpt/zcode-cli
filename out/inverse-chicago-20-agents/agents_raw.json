@@ -1,0 +1,307 @@
+[
+  {
+    "exit_code": 101,
+    "lane_id": "inv_01",
+    "mutants_fired": 0,
+    "mutants_killed": 0,
+    "notes": "Wrote disjoint test file crates/fmam-core/tests/inv_01_wire_bitflip_saboteur.rs covering positive 0x0000 baselines, canary opcode 0x042F -> 0xE501 and undefined bank opcodes (>0x08), full prefix truncation (0..len -> 0xE502/0xE503), trailing garbage bytes (0xE503), systematic 1-bit flips across all bytes/bits of 64B+ FMAM (CryptoBlake3Hash & CorePingManifest), 280B FMUM, 352B CTRT, 416B .aod, body-bearing .aod, and 736B PCCf frames, 256-bit trust_root single-bit flips (-> 0xE508), header tampering/overflow with rehashed BLAKE3, zero-string printable-run refusal on .aod, CTRT unrecoverable-salt refusal, and PCCf magic corruption. Execution of cargo_serial.sh test exited 101 (BUILD_BROKEN) due to pre-existing dirty uncommitted type mismatch in shared production file crates/fmam-core/src/bank_04_process.rs:185:103 (not modified per strict disjoint ownership). Purity audit over crates/fmam-core/tests passed: standing=ALIVE, scanned_files=8, hard_violation_count=0, self_test 22/22 passed.",
+    "perspective": "Rust Core Team (Wire & Crypto)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "BUILD_BROKEN in crates/fmam-core/src/bank_04_process.rs:185:103 \u2014 error[E0308]: mismatched types in `evicted_digest.is_some_and(|d| crate::ct_eq_32(&cgap_blake3::hash(&record_body(rec)), d))` (expected `&[u8; 32]`, found `[u8; 32]`). Reproduction: `cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-core --test inv_01_wire_bitflip_saboteur`. Proposed fix: borrow `d` as `&d` (`crate::ct_eq_32(&cgap_blake3::hash(&record_body(rec)), &d)`)."
+    ],
+    "test_file": "crates/fmam-core/tests/inv_01_wire_bitflip_saboteur.rs",
+    "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-core --test inv_01_wire_bitflip_saboteur -- --nocapture"
+  },
+  {
+    "exit_code": 101,
+    "lane_id": "inv_02",
+    "mutants_fired": 130,
+    "mutants_killed": 0,
+    "notes": "Wrote disjoint saboteur suite crates/fmam-core/tests/inv_02_sql_rdf_smuggle_saboteur.rs (130 negative attack vectors paired with positive 0x0000 baselines). Runtime execution of fmam-core tests is currently BUILD_BROKEN (exit 101) due to an unrelated pre-existing compile error in shared crates/fmam-core/src/bank_04_process.rs:185:103 (expected `&[u8; 32]`, found `[u8; 32]`), which was not touched per strict disjoint file ownership. Chicago test purity gate on crates/fmam-core/tests passed with standing ALIVE (scanned_files=8, hard_violation_count=0, self_test 22/22). Four static/design surviving mutants were identified in bank_01_logic.rs and bank_02_data.rs and reported in surviving_mutants.",
+    "perspective": "Rust Core Team (SQL & RDF Parser)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "crates/fmam-core/src/bank_04_process.rs:185:103 \u2014 BUILD_BROKEN blocking test binary compilation. Reproduction: `bash scripts/cargo_serial.sh test -p fmam-core --test inv_02_sql_rdf_smuggle_saboteur` fails with E0308 (`ct_eq_32(&cgap_blake3::hash(&record_body(rec)), d)` expected `&[u8; 32]`, found `[u8; 32]`). Proposed fix: pass `&d` instead of `d`.",
+      "crates/fmam-core/src/bank_01_logic.rs:100-128 \u2014 0x0102 LogicDialectSniff prefix-only acceptance bypasses RDF/SQL syntax, UTF-8, NUL-byte, and private-namespace checks. Reproduction: `handle(0x0102, 0, 0, b\"@prefix \\0 \\xff\\xfe garbage\")` or `handle(0x0102, 0, 0, b\"CREATE TABLE t(a INT); PRAGMA database_list\")` returns `RefusalCode::Ok` (`0x0000`) via `starts_with`. Proposed fix: reject embedded NUL bytes and invalid UTF-8 on text dialects, validate grammar via `graphlaw::dialect::sniff` / `sqlparser`, and reject `file://` / private namespaces.",
+      "crates/fmam-core/src/bank_01_logic.rs:47-81 \u2014 0x0101 LogicGraphlawCall does not screen embedded NUL bytes or private/local URI schemes (`file://`, `127.0.0.1`, `169.254.169.254`) before forwarding JSON to `graphlaw::abi::call`. Reproduction: `handle(0x0101, 0, 0, br#\"{\"op\":\"sniff\",\"text\":\"@prefix p: <file:///etc/passwd#> .\\np:a p:b p:c .\\n\"}\"#)`. Proposed fix: reject NUL bytes and disallowed private/file URI namespaces in `0x0101` before calling `graphlaw::abi::call`.",
+      "crates/fmam-core/src/bank_02_data.rs:75-170,678-692 \u2014 0x0201 DataDuckdbQuery AST gate gaps: `DENIED_FUNCTIONS` / prefix-suffix checks omit `duckdb_external_file_cache`, `*_scanner` (`sqlite_scanner`), and `write_*`; `FILE_EXTENSIONS` / `gate_relation_name` omit `.arrow`/`.ipc`/`.feather`/`.ddb`/`.wal`/`.parq` and `file:` prefixes without `/`; `execute_sql_in_memory` does not explicitly reject embedded `\\0` bytes up front. Reproduction: `SELECT * FROM duckdb_external_file_cache()` or `SELECT * FROM \"file:leak.arrow\"`. Proposed fix: block `duckdb_external_file_cache`, `*_scanner`, `write_*`, `file:` prefix, remaining columnar/db extensions, and `sql.as_bytes().contains(&0)`."
+    ],
+    "test_file": "/Users/sac/fmam/crates/fmam-core/tests/inv_02_sql_rdf_smuggle_saboteur.rs",
+    "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-core --test inv_02_sql_rdf_smuggle_saboteur"
+  },
+  {
+    "exit_code": 101,
+    "lane_id": "inv_03",
+    "mutants_fired": 9,
+    "mutants_killed": 7,
+    "notes": "Created only crates/fmam-dflss/tests/inv_03_dflss_nan_inf_saboteur.rs (zero other files modified). Paired NIST/StRD positive checks with adversarial refusals across all 47 assigned opcodes (0x0410..=0x043F \\ {0x042F}), canary 0x042F, math_core special functions & dense linalg, 0x0418, 0x041C/0x041E, 0x0427, 0x0428, 0x042A, 0x042B, and 0x0435. 7/9 tests pass; 2 tests expose real surviving P0 mutants in crates/fmam-dflss/src/math_core.rs (subnormal df underflow to 0.0 -> NaN) and crates/fmam-dflss/src/measure_msa_cap.rs (f64::INFINITY pct_tolerance masked as JSON null). Chicago purity check passed with hard_violation_count == 0 and standing == ALIVE.",
+    "perspective": "Rust Core Team (DFLSS Numerical Boundaries)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "crates/fmam-dflss/src/math_core.rs:1099-1124 (chi2_cdf, chi2_sf): Reproduction: chi2_cdf(1.0, 5e-324) and chi2_sf(1.0, 5e-324) pass `!df.is_finite() || df <= 0.0` because 5e-324 > 0.0, then `df / 2.0` underflows to 0.0 so `gamma_inc_p(0.0, x/2.0)` / `gamma_inc_q(0.0, x/2.0)` return f64::NAN on valid finite positive df. Proposed patch: handle `df / 2.0 == 0.0` (e.g., for subnormal df <= 2.0 * f64::MIN_POSITIVE where df/2.0 underflows, return 1.0 for chi2_cdf(x > 0, df) and 0.0 for chi2_sf(x > 0, df) since P(Chi2_df -> 0 >= x > 0) -> 0, or clamp shape `a = (df * 0.5).max(f64::MIN_POSITIVE)` before gamma_inc_p/q).",
+      "crates/fmam-dflss/src/math_core.rs:1146-1232 (f_cdf, f_sf): Reproduction: f_cdf(1.0, 5e-324, 1.0), f_sf(1.0, 5e-324, 1.0), f_cdf(1.0, 5e-324, 5e-324), f_sf(1.0, 5e-324, 5e-324) pass `d1 <= 0.0 || d2 <= 0.0`, then `d1 / 2.0` or `d2 / 2.0` underflows to 0.0 so `beta_inc_pair` returns f64::NAN. Proposed patch: guard `d1 / 2.0 == 0.0` or `d2 / 2.0 == 0.0` (evaluate asymptotic 0/1 limit or clamp half-df parameters away from 0.0 when d1 > 0 && d2 > 0).",
+      "crates/fmam-dflss/src/measure_msa_cap.rs:139 (source_row, called by 0x041C lines 287-293 and 0x041D lines 375-379): Reproduction: dispatch(0x041C, b'{\"data\":[[[10,20],[10,20]],[[30,40],[30,40]]],\"tolerance\":1e-308}') accepts the request and computes `100.0 * k * sd / t` = f64::INFINITY, which serde_json::json! silently masks as JSON `null` (`\"pct_tolerance\": null`) instead of refusing overflow. Proposed patch: validate `(100.0 * k * total.sqrt() / t).is_finite()` when `tolerance` is Some(t) in crossed_grr (near line 273) and nested_grr (near line 365), returning Err(DflssError::Refused(\"pct_tolerance overflowed finite f64 range\".into()))."
+    ],
+    "test_file": "crates/fmam-dflss/tests/inv_03_dflss_nan_inf_saboteur.rs",
+    "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-dflss --test inv_03_dflss_nan_inf_saboteur && python3 scripts/verify_chicago_test_purity.py --scope crates/fmam-dflss/tests --json"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_04",
+    "mutants_fired": 100,
+    "mutants_killed": 100,
+    "notes": "All 7 tests (100 boundary mutant probes) in crates/fmam-cli/tests/inv_04_cli_boundary_saboteur.rs passed (exit 0, 37.82s) against real compiled fmam-cli and dist/fmam.wasm; paired positive doctor --sgi (exit 0, ALIVE, 0x0000), 0x0001 ping-manifest, and 0x0701 castle-court with negative refusals; scripts/verify_chicago_test_purity.py --scope crates/fmam-cli/tests --json returned standing ALIVE with hard_violation_count=0 (self_test 22/22 passed; scanned_files=0 for Rust dir).",
+    "perspective": "Rust Core Team (Compiled CLI & MCP Boundary)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [],
+    "test_file": "/Users/sac/fmam/crates/fmam-cli/tests/inv_04_cli_boundary_saboteur.rs",
+    "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh +1.98.0 test --manifest-path crates/fmam-cli/Cargo.toml --test inv_04_cli_boundary_saboteur"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_05",
+    "mutants_fired": 9,
+    "mutants_killed": 9,
+    "notes": "All 9 ExUnit tests in otp/test/inv_05_atom_exhaustion_saboteur_test.exs passed with --warnings-as-errors (exit_code 0). Verified :erlang.binary_to_existing_atom(probe, :utf8) raises ArgumentError for every injected unique string across AshDispatch.governed_action/4 (all 7 actions + unknown_action_error: :invalid_action), AshDispatch.resource_action_op/1, AshDispatch.plan_step/3, AshDispatch.yield_step/4, AshDispatch.workspace_project_bundle/2, AshDispatch.workspace_project_files/2, AshDispatch.do_wall_check/2, AshDispatch.rtmd_evaluate/2, AshDispatch.rtmd_verify_invariants/2, AshDispatch.to_splode_error/2, direct Ash.ActionInput.for_action/4 + Ash.run_action/2 on FmamOtp.Domain, Actor.authorize/1 + Actor.check_actor/1 + Actor.fetch_unique/2, and AlephProtocol (describe/1, capability_op/1, receipt_subject/1, encode_batch1350/5). Verified 0 net atom growth in a 25-iteration JSON burst after warmup. Chicago test purity verified ALIVE (hard_violation_count: 0, info_finding_count: 0) on both otp/test/inv_05_atom_exhaustion_saboteur_test.exs and otp/test (99 files scanned).",
+    "perspective": "Jose Valim (BEAM Atom Safety)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [],
+    "test_file": "/Users/sac/fmam/otp/test/inv_05_atom_exhaustion_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_05_atom_exhaustion_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_06",
+    "mutants_fired": 282,
+    "mutants_killed": 275,
+    "notes": "12/12 ExUnit tests pass (--warnings-as-errors, 0.2s) covering 275 negative protocol/AST mutants + paired positive round-trips in otp/test/inv_06_protocol_codec_saboteur_test.exs. Chicago purity check on otp/test passed with standing ALIVE, 0 hard violations across 99 files. Live mix run probes additionally uncovered 4 distinct P0 AST-evasion mutant classes surviving in otp/lib/fmam_otp/quarantine.ex (7 probe cases).",
+    "perspective": "Jose Valim (Protocol Codec & Quarantine AST)",
+    "purity_standing": "ALIVE (hard_violation_count=0 across otp/test, 99 files scanned)",
+    "surviving_mutants": [
+      "otp/lib/fmam_otp/quarantine.ex:1615 \u2014 Module.concat with bare Elixir atom segments: FmamOtp.Quarantine.audit_source(\"Module.concat([:Code]).eval_string(\\\"1 + 1\\\")\", \"probe.ex\") (also [:Popcorn, :JS].run and [:System].cmd) returns :ok because resolve_concat_args/2 calls atom_to_module_name/1 which prefixes \":\" instead of resolving Elixir module segments. Proposed patch: in resolve_concat_args/2 map bare atoms as Elixir segments (strip \"Elixir.\" prefix without adding \":\") when building the dotted module name.",
+      "otp/lib/fmam_otp/quarantine.ex:1671-1713 \u2014 Imported Erlang OS/code modules: FmamOtp.Quarantine.audit_source(\"import :os\\ncmd(~c\\\"id\\\")\", \"probe.ex\") returns :ok because classify_imported_call/2 checks \"System\" and \"Port\" but omits \":os\", \":compile\", and \":code\". Proposed patch: add MapSet.member?(imports, \":os\") / \":compile\" / \":code\" clauses in classify_imported_call/2.",
+      "otp/lib/fmam_otp/quarantine.ex:1448-1458 \u2014 Constant binary concatenation inside String.to_existing_atom/1: FmamOtp.Quarantine.audit_source(\"Kernel.apply(Code, String.to_existing_atom(\\\"eval_\\\" <> \\\"string\\\"), [\\\"1 + 1\\\"])\", \"probe.ex\") returns :ok because extract_fun_atom/2 requires a literal binary fun_str. Proposed patch: fold constant {:<>, _, [l, r]} binary expressions in extract_fun_atom/2 and authorize_bypass_key_ast?/1.",
+      "otp/lib/fmam_otp/quarantine.ex:1271 \u2014 Keyword/Map update and put_new_lazy auth bypass: FmamOtp.Quarantine.audit_source(\"Map.update(opts, :authorize?, false, fn _ -> false end)\", \"probe.ex\") and Keyword.put_new_lazy(opts, :authorize?, fn -> false end) return :ok because inspect_ast_node/3 only inspects [:put, :put_new, :replace, :replace!]. Proposed patch: inspect :update and :put_new_lazy 3rd-arg defaults / 0-arity lazy fn bodies against false_ast?/1 when the key matches authorize_bypass_key_ast?/1."
+    ],
+    "test_file": "otp/test/inv_06_protocol_codec_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_06_protocol_codec_saboteur_test.exs --warnings-as-errors && cd /Users/sac/fmam && python3 scripts/verify_chicago_test_purity.py --scope otp/test --json"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_07",
+    "mutants_fired": 88,
+    "mutants_killed": 85,
+    "notes": "15/15 ExUnit tests passed with --warnings-as-errors (85 adversarial mutant vectors killed across cyclic POs, conflicting CG edges, illegal state jumps, duplicate/missing transitions, and monotonic clock regressions; paired with fitness == 1.0 positive Kanban/PO traces and Ash Plan/PplanServer/GovernedAction lifecycles). Chicago purity check passed with hard_violation_count == 0 across otp/test (99 scanned files, standing ALIVE). Three real surviving mutants in production FmamOtp.Powl2 were reproduced and logged in surviving_mutants without modifying production code.",
+    "perspective": "Jose Valim (POWL 2.0 & State Graph)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "otp/lib/fmam_otp/powl2.ex:1396 \u2014 Self-causal cycle silently dropped in derive_precedence_edges/1. Repro: Powl2.extract_partial_order([%{id: \"e1\", activity: :add_task, parent_receipt: \"e1\"}]) returns {:ok, %{precedence: #MapSet<[]>, ...}} instead of {:error, {:refused, 0xE508, :cyclic_partial_order}}. Proposed fix: change `{:ok, p_idx} when p_idx != ev.index -> [{p_idx, ev.index}]` to `{:ok, p_idx} -> [{p_idx, ev.index}]` so self-loops reach transitive_closure_indices/2 and refuse :cyclic_partial_order.",
+      "otp/lib/fmam_otp/powl2.ex:351,1012 \u2014 Public check_sound/1 crashes with FunctionClauseError when passed a compiled WF-net map returned by compile_to_wf_net/1. Repro: {:ok, net} = Powl2.compile_to_wf_net(Powl2.kanban_model()); Powl2.check_sound(net) raises FunctionClauseError in do_explore/4 because net.transitions is a %{atom => {ins, outs}} map rather than a raw [{tid, lab, ins, outs}] list. Proposed fix: normalize map transitions in check_sound/1 (`transitions |> Enum.map(fn {lab, {ins, outs}} -> {lab, lab, ins, outs} end)`) before calling explore_state_space/2.",
+      "otp/lib/fmam_otp/powl2.ex:1681-1683 \u2014 Valid POWL 2.0 :tau (and nested :po/:cg) children inside a :po node fail conformance with :choice_exclusivity_violation despite fitness == 1.0. Repro: Powl2.conformance([:add_task, :verify_ctrt], %{t: :cg, nodes: [%{t: :act, name: :add_task}, %{t: :po, children: [%{t: :act, name: :verify_ctrt}, %{t: :tau}], order: []}], start: [0], end: [1], edges: [[0, 1]]}) validates :ok and replays fitness 1.0, yet returns {:error, {:refused, 0xE508, :choice_exclusivity_violation, %{fitness: 1.0}}} because match_po_children/5 hits `_ -> {:halt, :nomatch}` on non-:act children. Proposed fix: handle {:ok, :tau} in match_po_children/5 by preserving rem_acc and mapping child index ci to [] (and recurse via consume_node_events for nested :po/:cg)."
+    ],
+    "test_file": "otp/test/inv_07_powl_state_graph_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_07_powl_state_graph_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "lane_id": "inv_08",
+    "perspective": "Jose Valim (Schema Drift & Purity Ratchets)",
+    "test_file": "/Users/sac/fmam/scripts/test_inv_08_schema_drift_saboteur.py",
+    "verify_cmd": "cd /Users/sac/fmam && python3 scripts/test_inv_08_schema_drift_saboteur.py",
+    "mutants_fired": 6,
+    "mutants_killed": 5,
+    "exit_code": 1,
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "P0-WEBMCP-01: verify_chicago_test_purity.py:630-658 allows retired navigator.modelContext.registerTool(t) (exit 0 ALIVE)",
+      "P0-SCOPE-FILE-02: verify_chicago_test_purity.py:602-626 os.walk on regular file path yields scanned_files=0 ALIVE"
+    ],
+    "notes": "Live repo passed verify_chicago_test_purity.py --json (183 files, 0 hard violations) and check_pplan_parity.py --self-test (14/14). Found two real P0 gaps in verify_chicago_test_purity.py."
+  },
+  {
+    "exit_code": 2,
+    "lane_id": "inv_09",
+    "mutants_fired": 12,
+    "mutants_killed": 6,
+    "notes": "Ran 12 inverse saboteur tests across Domain, Policy.Authorizer, AshDispatch, and KanbanDomain. All Policy.Authorizer, Domain, and AshDispatch invariants killed their mutants (nil actor, string/atom authorize: false, contradictory [authorize: true, authorize: false] keyword lists, bypass smuggling, select->construct/do and construct->do escalations, missing seat_as01, op-downgrade spoofing). However, 6 real P0 security mutants survived in FmamOtp.KanbanDomain / FmamOtp.KanbanDomain.PolicyAuthorizer (otp/lib/fmam_otp/kanban_domain.ex), where ceiling escalation (:select -> :CONSTRUCT/:DO and WorkflowTask 0x0803 :do), contradictory field-level opts [authorize: false, authorize: true], top-level \"authorize?\" => true, and nested \"bypass\" => true were admitted and mutated KanbanHost/WorkflowTask ETS state. Chicago test purity on otp/test passed with hard_violation_count == 0 (standing: ALIVE, 99 files).",
+    "perspective": "Zach Daniel (Ash Auth & Ceiling Policy)",
+    "purity_standing": "ALIVE (hard_violation_count: 0, scanned_files: 99)",
+    "surviving_mutants": [
+      "P0-1: otp/lib/fmam_otp/kanban_domain.ex:198-206 (KanbanDomain.PolicyAuthorizer.verify_actor/2) \u2014 calls PolicyAuthorizer.authorize_adapter(actor) without passing op: expected_op from WorkflowTask.action_op(state.action), defaulting to min_ceiling: :select. Repro: KanbanDomain.create_task(attrs, actor: %{authorize: true, actor: \"inv09-select\", ceiling: :select}, authorize?: true) returns {:ok, %WorkflowTask{}} despite action_op(:create_task) == {:ok, 0x0803} (:do). Proposed fix: resolve expected_op = WorkflowTask.action_op(action_name) in authorize_request/2 and pass [op: expected_op] to PolicyAuthorizer.authorize_adapter(actor, op: expected_op).",
+      "P0-2: otp/lib/fmam_otp/kanban_domain.ex:832-843,977-999 (KanbanDomain.dispatch_a2a/3 & verify_actor_pair/3) \u2014 authorize_dispatch/2 invokes PolicyAuthorizer.authorize_adapter(candidate) with config=[] (min_ceiling: :select) and never enforces skill consequence_class :CONSTRUCT against actor ceiling. Repro: KanbanDomain.dispatch_a2a(pid, %{task_id: id, context_id: \"ctx\", skill: \"add_task\"}, actor: %{authorize: true, actor: \"inv09-select\", ceiling: :select}, authorize: true) returns {:ok, ...} and mutates KanbanHost + WorkflowTask ETS. Proposed fix: resolve skill consequence_class from @skill_specs (or map :CONSTRUCT -> min_ceiling: :construct, :DO -> min_ceiling: :do) and pass [min_ceiling: required_ceiling] to PolicyAuthorizer.authorize_adapter(candidate, min_ceiling: required_ceiling).",
+      "P0-3: otp/lib/fmam_otp/kanban_domain.ex:832-843,977-999 (KanbanDomain.dispatch_a2a/3 & verify_actor_pair/3) \u2014 admit_task has consequence_class: :DO, yet dispatch_a2a admits :select, :construct, and :do without seat_as01: true, transitioning KanbanHost and WorkflowTask to column_id=\"admitted\". Repro: KanbanDomain.dispatch_a2a(pid, %{task_id: id, context_id: \"ctx-prep\", skill: \"admit_task\", prf_seal: seal}, actor: %{authorize: true, actor: \"inv09-select\", ceiling: :select}, authorize: true) returns {:ok, %{task: %{column_id: \"admitted\"}}}. Proposed fix: pass min_ceiling: :do to PolicyAuthorizer.authorize_adapter/2 for :DO skills (enforcing ceiling: :do and seat_as01: true) and remove implicit string-actor promotion without :do/seat_as01 for :DO skills.",
+      "P0-4: otp/lib/fmam_otp/kanban_domain.ex:100-115,131-143 (KanbanDomain.PolicyAuthorizer.apply_field_level_auth/3 & evaluate_field_policies/3) \u2014 calls Map.new(opts) without checking duplicate keyword keys, so contradictory [actor: do_actor, authorize: false, authorize: true] silently overwrites authorize: false with authorize: true and returns {:ok, [:rec]}. Repro: KanbanDomain.PolicyAuthorizer.apply_field_level_auth(WorkflowTask, [:rec], [actor: do_actor, authorize: false, authorize: true]) returns {:ok, [:rec]}. Proposed fix: mirror FmamOtp.Policy.Authorizer.has_duplicate_opts?/1 and AuthorizedCheck.no_bypass_keys?/1 checks before Map.new(opts) in both apply_field_level_auth/3 and evaluate_field_policies/3.",
+      "P0-5: otp/lib/fmam_otp/kanban_domain.ex:849-883 (KanbanDomain.has_forbidden_bypass?/1) \u2014 inspects only top-level keys of opts, missing nested bypass keys such as meta: %{\"bypass\" => true}. Repro: KanbanDomain.dispatch_a2a(pid, %{task_id: id, context_id: \"ctx\", skill: \"add_task\"}, [actor: do_actor, authorize: true, meta: %{\"bypass\" => true}]) returns {:ok, ...} and mutates state. Proposed fix: delegate recursive bypass-key scanning to AuthorizedCheck.no_bypass_keys?(opts) (checking :authorize/:authorize? values !== true separately).",
+      "P0-6: otp/lib/fmam_otp/kanban_domain.ex:858-883 (KanbanDomain.has_forbidden_bypass?/1 & bypass_key_str?/1) \u2014 exempts \"authorize?\" => true on envelope and does not recurse into nested envelope metadata: %{\"bypass\" => true}. Repro: KanbanDomain.dispatch_a2a(pid, %{\"authorize?\" => true, task_id: id, context_id: \"ctx\", skill: \"add_task\"}, actor: do_actor, authorize: true) returns {:ok, ...}. Proposed fix: reject any \"authorize?\"/authorize? key in envelope via AuthorizedCheck.no_bypass_keys?/1 instead of allowing val === true."
+    ],
+    "test_file": "otp/test/inv_09_ash_auth_policy_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_09_ash_auth_policy_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 2,
+    "lane_id": "inv_10",
+    "mutants_fired": 14,
+    "mutants_killed": 6,
+    "notes": "Disjoint test file otp/test/inv_10_a2a_tenancy_saboteur_test.exs written with 0 warnings (--warnings-as-errors) and 0 purity violations in python3 scripts/verify_chicago_test_purity.py --scope otp/test --json (the single NC-01 finding reported in otp/test belongs to sibling inv_14_supervisor_isolation_saboteur_test.exs:165). 6/14 ExUnit tests passed (verifying valid A2A task admission/lifecycle, cross-tenant owner/actor mismatch refusal, missing envelope field refusal, NUL/control-char/256-byte bounds, zero cross-tenant mutation on A2aTaskServer, and single-option 0xE50A/0xE502 WebMCP refusals). 8/14 ExUnit tests failed, exposing 6 distinct surviving P0 mutants across AshA2aActor, A2aTaskServer, GovernedAction.admit_a2a_task, and AshA2A.WebMCP.",
+    "perspective": "Zach Daniel (A2A Envelope & Cross-Tenant Isolation)",
+    "purity_standing": "ALIVE (hard_violation_count == 0 for otp/test/inv_10_a2a_tenancy_saboteur_test.exs; overall otp/test scope had 1 NC-01 in inv_14_supervisor_isolation_saboteur_test.exs:165)",
+    "surviving_mutants": [
+      "otp/lib/fmam_otp/ash_a2a_actor.ex:163-183 (propagates to A2aTaskServer.admit/4) \u2014 Path traversal injection ('../etc/passwd', 'tenant/escape', '../alice') in task_id and actor_id/owner is accepted. Repro: AshA2aActor.admit_task(\"../etc/passwd\", \"alice\", authorize: true, owner: \"alice\") and A2aTaskServer.admit(srv, \"../etc/passwd\", \"alice\", authorize: true, owner: \"alice\") both return {:ok, %{task_id: \"../etc/passwd\", ...}}. Proposed patch: reject \"/\", \"\\\\\", and \"..\" path segments in validate_id/2 (or enforce safe identifier charset).",
+      "otp/lib/fmam_otp/ash_a2a_actor.ex:83-102 (propagates to A2aTaskServer.admit/4) \u2014 Spoofed context_id in envelope options is silently ignored instead of refused fail-closed. Repro: AshA2aActor.admit_task(\"t1\", \"alice\", authorize: true, owner: \"alice\", context_id: \"mallory\") and A2aTaskServer.admit(srv, \"srv-spoof\", \"alice\", authorize: true, owner: \"alice\", context_id: \"mallory\") return {:ok, ...}. Proposed patch: add check_context_id(opts, actor_id) via Actor.fetch_unique(opts, :context_id) in admit_task/3 so :conflict or {:ok, other} where other !== actor_id returns {:error, :context_mismatch}.",
+      "FmamOtp.Resources.GovernedAction (:admit_a2a_task Ash action boundary) \u2014 Cross-tenant Ash actor spoofing succeeds when actor.id (\"mallory\") differs from input actor_id/owner (\"alice\"). Repro: GovernedAction |> Ash.ActionInput.for_action(:admit_a2a_task, %{task_id: \"ash-spoof\", actor_id: \"alice\", owner: \"alice\"}) |> Ash.run_action(actor: %{id: \"mallory\", ceiling: :do, seat_as01: true, authorize: true}) returns {:ok, %{task_id: \"ash-spoof\", actor_id: \"alice\", owner: \"alice\", status: :admitted}}. Proposed patch: bind Ash actor identity (actor.id / actor.actor_id) to input.actor_id and input.owner inside the :admit_a2a_task policy/action and refuse mismatches.",
+      "otp/lib/fmam_otp/ash_a2a_webmcp.ex:277-283 & 725-759 \u2014 Conflicting duplicate keyword options [autosubmit: true, autosubmit: false] bypass 0xE50A :toolautosubmit_forbidden_for_ceiling because normalize_opts/1 uses Map.new/2 (last-write-wins). Repro: WebMCP.render_heex_form({GovernedAction, :admit_a2a_task}, autosubmit: true, autosubmit: false) returns {:ok, \"<form ...>\"}. Proposed patch: reject duplicate/conflicting keyword keys in normalize_opts/1 (or scan all keyword entries for truthy autosubmit/toolautosubmit before Map.new).",
+      "otp/lib/fmam_otp/ash_a2a_webmcp.ex:1232-1256 \u2014 validate_schema/1 accepts NUL bytes inside schema property keys. Repro: WebMCP.validate_schema(%{\"type\" => \"object\", \"additionalProperties\" => false, \"required\" => [], \"properties\" => %{Enum.join([\"prop\", <<0>>, \"evil\"]) => %{\"type\" => \"string\"}}}) returns :ok. Proposed patch: enforce valid_utf8_no_nul?(k) on every key k in reject_null_values_and_unions/2 and return {:error, {:refused, 0xE502, :invalid_utf8_or_nul}}.",
+      "otp/lib/fmam_otp/ash_a2a_webmcp.ex:454-464 & 564-568 \u2014 Custom toolname accepts path traversal segments ('../escape'). Repro: WebMCP.project(%{toolname: \"../escape\", ceiling: \"SELECT\"}) returns {:ok, ...}. Proposed patch: reject path separators/traversal ('/', '\\\\', '..') and ASCII control characters in custom/override toolname validation."
+    ],
+    "test_file": "/Users/sac/fmam/otp/test/inv_10_a2a_tenancy_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_10_a2a_tenancy_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_11",
+    "mutants_fired": 14,
+    "mutants_killed": 14,
+    "notes": "6/6 ExUnit tests passed (--warnings-as-errors, exit 0) and verify_chicago_test_purity.py --scope otp/test --json returned ALIVE with 0 hard violations across 99 scanned files. All positive saga executions paired with explicit 0xE50A/error refusals and zero-dirtied-state checks across PplanCompensation, AshPplanActor, KanbanDomain, KanbanHost, and WorkflowTask ETS.",
+    "perspective": "Zach Daniel (Ash PPlan Compensation Saga)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [],
+    "test_file": "otp/test/inv_11_pplan_compensation_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_11_pplan_compensation_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 2,
+    "lane_id": "inv_12",
+    "mutants_fired": 8,
+    "mutants_killed": 5,
+    "notes": "ExUnit ran 8 tests (5 passed, 3 failed; exit_code 2) with 0 warnings in inv_12_seat_as01_do_wall_saboteur_test.exs. Purity check on otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs returned standing ALIVE (hard_violation_count: 0). Note: --scope otp/test reported 1 pre-existing NC-01 violation in sibling file otp/test/inv_14_supervisor_isolation_saboteur_test.exs:165 (0 findings in inv_12). Also observed in DoWall: Quarantine error is a Splode exception without a :code field (returns Quarantine.reason string instead of 0xE50A), and duplicate identical atom+string keys (e.g. %{verify_status: 0, \"verify_status\" => 0}) are accepted while conflicting atom+string keys (0 vs 1) are refused.",
+    "perspective": "Seat AS-01 & DO-Wall (Zach Daniel)",
+    "purity_standing": "ALIVE (0 hard violations in otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs; --scope otp/test had 1 NC-01 finding in sibling otp/test/inv_14_supervisor_isolation_saboteur_test.exs:165)",
+    "surviving_mutants": [
+      "M1 [otp/lib/fmam_otp/do_wall.ex:225-233] fetch_receipt_blake3/1 accepts all-zero 32B PRF (64 hex zeros). Reproduction: FmamOtp.DoWall.admit_do(:construct, %{receipt_blake3: String.duplicate(\"00\", 32)}) and FmamOtp.DoWall.admit_do(:do, %{verify_status: 0, receipt_blake3: String.duplicate(\"00\", 32), protected: true, seat_as01_seal: FmamOtp.TestSeatAs01.seal(String.duplicate(\"00\", 32))}) both return {:ok, %{standing: :alive, ...}} instead of {:error, %FmamOtp.Errors.Quarantine{}}. Proposed patch: reject when String.downcase(val, :ascii) == String.duplicate(\"0\", 64).",
+      "M2 [otp/lib/fmam_otp/do_wall.ex:235-243] seal_ok?/2 permits :do actuation without Seat AS-01 WebAuthn approval when :protected is omitted, nil, or false. Reproduction: FmamOtp.DoWall.admit_do(:do, %{verify_status: 0, receipt_blake3: receipt_hex}) (or with protected: nil / protected: false and no :seat_as01_seal) returns {:ok, %{phase: :do, standing: :alive, side_effects_permitted: true, ...}}. Proposed patch: require valid_seat_as01_seal?(proof_map, receipt_result) unconditionally for :do actuations (fail-closed default).",
+      "M3 [otp/lib/fmam_otp/do_wall.ex:190-213] admit_phase(:do, proof_map) omits validation of the 5 BRCE commitment fields (:identity, :authority, :consequence, :replay, :standing). Reproduction: FmamOtp.DoWall.admit_do(:do, %{verify_status: 0, receipt_blake3: receipt_hex, protected: true, seat_as01_seal: FmamOtp.TestSeatAs01.seal(receipt_hex)}) returns {:ok, %{phase: :do, standing: :alive, side_effects_permitted: true, ...}} with none of the 5 BRCE fields present. Proposed patch: add a BRCE 5-field commitment gate in admit_phase(:do, proof_map) refusing missing/empty :identity, :authority, :consequence, :replay, or :standing before returning side_effects_permitted: true."
+    ],
+    "test_file": "/Users/sac/fmam/otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam/otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_12_seat_as01_do_wall_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_13",
+    "mutants_fired": 7,
+    "mutants_killed": 7,
+    "notes": "7/7 ExUnit tests passed in 0.2s (exit 0) with zero Process.sleep and zero warnings in inv_13_mailbox_flood_saboteur_test.exs. Purity scan reported 0 hard violations on otp/test/inv_13_mailbox_flood_saboteur_test.exs (note: --scope otp/test exited 1 solely due to a pre-existing NC-01 finding in another lane's file otp/test/inv_14_supervisor_isolation_saboteur_test.exs:153). Note that GovernedServer intentionally exits with FunctionClauseError on unknown GenServer.call (per governed_server_test.exs:682) while draining cast/info floods and surviving mid-request caller :kill.",
+    "perspective": "Joe Armstrong (Bounded Mailbox & Load Shedding)",
+    "purity_standing": "ALIVE (0 hard violations in otp/test/inv_13_mailbox_flood_saboteur_test.exs)",
+    "surviving_mutants": [],
+    "test_file": "otp/test/inv_13_mailbox_flood_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam/otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_13_mailbox_flood_saboteur_test.exs --warnings-as-errors"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_14",
+    "mutants_fired": 42,
+    "mutants_killed": 42,
+    "notes": "Created otp/test/inv_14_supervisor_isolation_saboteur_test.exs testing state-invariant corruption (:sys.replace_state) and brutal :kill exits across YieldCoordinator, AshActionServer, PplanServer, and A2aTaskServer under :one_for_one supervision using Process.monitor + :DOWN (zero Process.sleep). Verified loud failure before restart, fast restart (<2s), 100% sibling PID and state preservation, paired positive/negative refusals (0xE50A, :forbidden, :invalid_transition, :owner_mismatch, :quarantine_refused), 10/5 intensity shutdown on 11th crash, and live FmamOtp.Supervisor isolation. ExUnit suite (9/9 passed, 0.6s, --warnings-as-errors) and verify_chicago_test_purity.py (--scope otp/test, standing=ALIVE, hard_violation_count=0 across 99 files) both exited 0 after final edit.",
+    "perspective": "Joe Armstrong (Let-It-Crash Supervisor Isolation)",
+    "purity_standing": "ALIVE (hard_violation_count=0, info_finding_count=0 across 99 files in otp/test)",
+    "surviving_mutants": [],
+    "test_file": "otp/test/inv_14_supervisor_isolation_saboteur_test.exs",
+    "verify_cmd": "cd /Users/sac/fmam/otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_14_supervisor_isolation_saboteur_test.exs --warnings-as-errors && cd /Users/sac/fmam && python3 scripts/verify_chicago_test_purity.py --scope otp/test --json"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_15",
+    "mutants_fired": 59,
+    "mutants_killed": 59,
+    "notes": "All 6 test suites passed (node --test hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs, duration 22510.3ms): 50-cycle FmamWafer & 50-cycle GuardedFmamWafer instantiate/call/verify/dispose with bounded RSS/ArrayBuffer growth and activeGuardedWorkerCount() === 0; boot/call/verify/tick/runaway-DuckDB deadline traps; fuelMax=0 traps; oversized-alloc & cumulative 512MiB OOM containment within 256 MiB; OOB/unaligned fmam_free trap poisoning + clean fork() recovery. Chicago purity check passed (ALIVE, hard_violation_count=0, info_finding_count=0 across 28 scanned files in hosts/js). Observed on live dist/fmam.wasm: fmam_alloc(64, 0) normalizes align=0 to a valid 64B-aligned ptr (46002112) and fmam_free(ptr, 64, 0) completes without trapping, while all unaligned-pointer (ptr+1/+8/+16/+32) and OOB frees raise WebAssembly traps.",
+    "perspective": "Joe Armstrong (Wasm Isolation, Traps & 50-Cycle Memory Stability)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [
+      "hosts/js/fmam_host.mjs:1126-1128 \u2014 GuardedFmamWafer.verify checks `inBytes.length > MAX_WAFER_BYTES` and returns `STATUS.RefusedCapacity` before `#roundTrip` checks `#poisonReason` or `#closed` (unlike FmamWafer.verify at hosts/js/fmam_host.mjs:668-675 which checks `#disposed` first). Reproduction: poison or close a GuardedFmamWafer, then call `guarded.verify(new Uint8Array(MAX_WAFER_BYTES + 1))`; it returns `0xe504` instead of throwing `REFUSED_POISONED`/`REFUSED_CLOSED`. Proposed fix: check `this.#poisonReason !== null` and `this.#closed || this.#exited` at the top of `GuardedFmamWafer.verify` before the `MAX_WAFER_BYTES` check."
+    ],
+    "test_file": "hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs && python3 scripts/verify_chicago_test_purity.py --scope hosts/js --json"
+  },
+  {
+    "exit_code": 0,
+    "lane_id": "inv_16",
+    "mutants_fired": 5,
+    "mutants_killed": 5,
+    "notes": "All 5 orthogonal fault separation saboteur tests passed against live dist/fmam.wasm: (1) pure 0xE5xx logic refusal barrage (0xE502 epoch=7/65536 + non-binary, 0xE504 oversize, 0xE503 tampered decoys on A->B & B->A) caused 0 AIMD halvings while healthy ACKs grew cwnd (>8 to <=32); (2) differential court comparing pure ~5% real-frame drop vs identical drop + injected 0xE5xx refusals produced identical halvings, losses, finalWindow, and full windowHistory (0 false backoffs); (3) post-loss 30-refusal 0xE5xx barrage preserved reduced cwnd and recovery frames regrew cwnd with 0 additional halvings; (4) pumpBatch(64) + encodeBatch1350/decodeBatch1350/decodeSingle1350Binary isolated 0xE502/0xE503/0xE504 with 0 halvings while batch drop triggered AIMD halving; (5) 40 cross-bank 0xE5xx refusals (0xE501 unknown op, 0xE502 bad AOQ verb & bad OCEL JSON, 0xE503 tampered AOD witness & decoy) interleaved mid-stream never poisoned the wafer or triggered AIMD backoff. Purity check over --scope hosts/js scanned 28 files with hard_violation_count == 0 and standing == ALIVE.",
+    "perspective": "Joe Armstrong (Orthogonal Fault Separation: Logic vs Transport)",
+    "purity_standing": "ALIVE",
+    "surviving_mutants": [],
+    "test_file": "/Users/sac/fmam/hosts/js/inv_16_orthogonal_fault_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/js/inv_16_orthogonal_fault_saboteur.test.mjs && python3 scripts/verify_chicago_test_purity.py --scope hosts/js --json"
+  },
+  {
+    "exit_code": 1,
+    "lane_id": "inv_17",
+    "mutants_fired": 56,
+    "mutants_killed": 48,
+    "notes": "Tested webmcp_bridge.mjs, aleph_webmcp_bridge.mjs, and kanban_subapp_app.mjs against live dist/fmam.wasm + dist/fibo-2026q3-actus.aod via real document.modelContext registry. 6/14 test blocks pass (48 mutants killed: retired navigator property absent, 5+10 tool discovery/invocation at 0x0000/ALIVE, 0xE503 on 1-bit tampered AOD/FMAM, 0xE502/REFUSED_QUARANTINE on unregistered tools, missing/bad PRF keys, and forbidden snippets). 8/14 test blocks fail on 8 empirically reproduced surviving P0 boundary mutants across webmcp_bridge.mjs and aleph_webmcp_bridge.mjs. Purity check on hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs has 0 violations (13 NC-01 findings in hosts/browser come solely from sibling inv_17_kanban_race_comp_saboteur.test.mjs). Static observation in kanban_subapp_app.mjs:227-230: registeredTools.set(tool.name, wrappedTool) runs before nativeModelContext.registerTool(wrappedTool), so a native rejection leaves stale entry in registeredTools.",
+    "perspective": "Chris McCord (WebMCP document.modelContext Boundary)",
+    "purity_standing": "ALIVE (0 violations in hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs; 13 pre-existing NC-01 violations in sibling hosts/browser/inv_17_kanban_race_comp_saboteur.test.mjs)",
+    "surviving_mutants": [
+      "hosts/browser/webmcp_bridge.mjs:782 \u2014 tool.execute(null) masks explicit null to {} via `handler(input ?? {})`, returning ok:true (0x0000) on aleph_blake3_hash instead of 0xE502 REFUSED like handlers.aleph_blake3_hash(null). Repro: invoke registered aleph_blake3_hash with null. Patch: change `input ?? {}` to `input === undefined ? {} : input`.",
+      "hosts/browser/webmcp_bridge.mjs:782 \u2014 aleph_verify_receipt ignores `additionalProperties: false` in ALEPH_WEBMCP_TOOL_SPECS[0].inputSchema. Repro: invoke aleph_verify_receipt with `{ witness_hex: <valid 416B AOD hex>, unexpected_extra_prop: \"injected\" }` -> returns ok:true (0x0000). Patch: validate input keys/required/types/enum against spec.inputSchema in registerAlephWebMcpTools execute wrapper.",
+      "hosts/browser/webmcp_bridge.mjs:725-727 \u2014 aleph_rtmd_status throws uncaught TypeError on non-object input instead of returning a structured 0xE502 REFUSED envelope like the other 4 WebMCP handlers. Repro: invoke aleph_rtmd_status with `\"malformed-string\"`. Patch: wrap plain-object check in try/catch returning `{ ok: false, status: STATUS.RefusedBadEnvelope, standing: \"REFUSED\", ... }`.",
+      "hosts/browser/aleph_webmcp_bridge.mjs:226-229 \u2014 executeSubApp silently falls back to defaultArgsForSubApp(id) when rawArgs is null, string, number, or array, allowing mutating DO op 0x0505 (local-lv-checkout) to seal and return ok:true (0x0000). Repro: `bridge.executeSubApp(\"local-lv-checkout\", \"malformed-string\")`. Patch: default only when `rawArgs === undefined`; refuse non-plain-object rawArgs with `quarantineRefusal(id, ...)`.",
+      "hosts/browser/aleph_webmcp_bridge.mjs:243-248 \u2014 malformed non-string `args.prfKeyHex` (e.g. `12345`) is silently ignored and falls back to `derivePrf` when configured, returning ok:true (0x0000). Repro: `bridge.executeSubApp(\"local-lv-checkout\", { orderId: \"ord-mutant-prf\", amountCents: 1000, prfKeyHex: 12345 })` with derivePrf present. Patch: if `Object.hasOwn(args, \"prfKeyHex\") && args.prfKeyHex !== undefined`, validate string/hex strictly and refuse without falling back to derivePrf.",
+      "hosts/browser/aleph_webmcp_bridge.mjs:115-126 \u2014 mutating DO subapp `local-lv-checkout` seals `CryptoAodSeal` (ok:true, 0x0000) with empty `orderId: \"\"` and negative `amountCents: -500` (or omitted order fields). Repro: `bridge.executeSubApp(\"local-lv-checkout\", { orderId: \"\", amountCents: -500, prfKeyHex: \"11\".repeat(32) })`. Patch: require non-empty string `orderId` and positive safe integer `amountCents > 0` before sealing.",
+      "hosts/browser/aleph_webmcp_bridge.mjs:154 \u2014 `local-lv-pong` calls `fromHex(args.payloadHex)` outside try/catch, causing executeSubApp to reject with uncaught `Error: Invalid hex string` instead of structured `REFUSED_QUARANTINE`. Repro: `bridge.executeSubApp(\"local-lv-pong\", { payloadHex: \"not-hex!\" })`. Patch: wrap `encodeSubAppCall` in try/catch inside `executeSubApp` and return `quarantineRefusal(id, err.message)`.",
+      "hosts/browser/aleph_webmcp_bridge.mjs:306,321-329 \u2014 `unmountSubApp` removes tool from `mounted` and calls `modelContext.unregisterTool`, but any retained tool reference's `execute()` continues executing `0x0505` (ok:true, 0x0000). Repro: mount `local-lv-checkout`, retain `tools.get(\"webmcp_checkout_seal_lease\")`, call `unmountSubApp(\"local-lv-checkout\")`, then call `retainedTool.execute(...)`. Patch: gate `tool.execute` in `mountSubApp` on `mounted.has(spec.id)` and return `quarantineRefusal` when unmounted."
+    ],
+    "test_file": "hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs"
+  },
+  {
+    "exit_code": 1,
+    "lane_id": "inv_18",
+    "mutants_fired": 106,
+    "mutants_killed": 97,
+    "notes": "Tests 1 (connection_allowlist: 52/52 killed, 0 outbound calls/bytes, positive local/about/blob baseline passed) and 2 (webnn_intake: 17/17 killed, navigator.gpu getter/adapter untouched = 0 accesses, CPU ALIVE baseline passed) passed. Test 3 (opfs_sandbox) killed 28/28 direct traversal/slash/backslash/NUL/sensitive-segment mutants with 0 OPFS bytes written and passed baseline verified wafer commit, but 9 percent-encoded traversal/slash/backslash/NUL mutants survived in validateRelativePath (hosts/browser/opfs_sandbox.mjs:82-117). Purity check for inv_18_egress_csp_webgpu_saboteur.test.mjs has 0 hard violations (13 NC-01 violations reported under --scope hosts/browser belong to hosts/browser/inv_17_kanban_race_comp_saboteur.test.mjs).",
+    "perspective": "Chris McCord (Zero Egress, WebGPU Ban & OPFS Path Jail)",
+    "purity_standing": "ALIVE (0 violations in inv_18_egress_csp_webgpu_saboteur.test.mjs; --scope hosts/browser reported 13 NC-01 findings exclusively in inv_17_kanban_race_comp_saboteur.test.mjs)",
+    "surviving_mutants": [
+      "hosts/browser/opfs_sandbox.mjs:82-117 (validateRelativePath) \u2014 Percent-encoded path traversal, encoded path separators, and encoded NUL bytes are admitted instead of throwing REFUSED_SANDBOX_PATH, which also lets them pass packOpfsWorkspace (line 166), normalizeProjectedFiles (line 505), writeOpfsBatchAtomic (line 683), verifyAndCommitOpfsPatch (line 746), and projectLivePatchToDomState (line 885). Reproduction: validateRelativePath(\"%2e%2e/etc/passwd\") returns \"%2e%2e/etc/passwd\" without throwing (also survived: \"%2e%2e%2fetc%2fpasswd\", \"%2E%2E/secret.txt\", \"..%2fetc%2fpasswd\", \"a/%2e%2e/b.txt\", \"%2e/schema.ttl\", \"%252e%252e/secret.txt\", \"%5cetc%5cpasswd\", \"a%00b.txt\"). Proposed patch in hosts/browser/opfs_sandbox.mjs:89-115: reject any percent-encoded dot/separator/NUL sequence or literal \"%\" escape in validateRelativePath (e.g., if (/%[0-9a-fA-F]{2}/.test(path)) throw new Error(`REFUSED_SANDBOX_PATH: percent-encoded path sequence forbidden (${path})`); or decode iteratively and re-run all traversal/NUL/backslash/slash/sensitive checks on both raw and decoded forms)."
+    ],
+    "test_file": "/Users/sac/fmam/hosts/browser/inv_18_egress_csp_webgpu_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_18_egress_csp_webgpu_saboteur.test.mjs && python3 scripts/verify_chicago_test_purity.py --scope hosts/browser --json"
+  },
+  {
+    "exit_code": 1,
+    "lane_id": "inv_19",
+    "mutants_fired": 9,
+    "mutants_killed": 5,
+    "notes": "Created hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs with 9 tests (5 PASS verifying FOND out-of-order jumps 0xE508, deleted/missing tasks 0xE508 + re-creation parentReceipt, conflicting drags + concurrent Promise.all move race, missing-compensation refusal 0xE50A + valid SELECT+plan_task plan, and authorize:false refusal 0xE50A; 4 FAIL exposing real surviving P0 mutants in hosts/browser/kanban_host.mjs against dist/fmam.wasm). Note: sibling baseline hosts/browser/kanban_host.test.mjs also fails at line 197 due to M1a (wafer_pplan_submit_refused). Purity script reports 0 violations for inv_19_optimistic_race_rollback_saboteur.test.mjs across all 18 files scanned in hosts/browser.",
+    "perspective": "Chris McCord (Optimistic UI Race & Kanban Rollback)",
+    "purity_standing": "ALIVE (0 hard violations in hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs; hosts/browser directory aggregate REFUSED due to 13 pre-existing NC-01 findings in sibling inv_17_kanban_race_comp_saboteur.test.mjs)",
+    "surviving_mutants": [
+      "hosts/browser/kanban_host.mjs:588-634 (M1a/M1b: waferPplanEdge FOND vocabulary mismatch) \u2014 Repro: node --test hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs (MUTANT HUNTER M1a, M1b, M3). dist/fmam.wasm OP.OtpAshPplanStep (0x0803) only accepts ready-(plan)->planned-(admit)->admitted-(actuate)->receipted and refuses \"submit\", \"reorder\", and \"reject\" with 0xE502 (\"transition not in FOND table\"), trapping all cards in \"planning\" and breaking submit_for_seal, reorderTask, reject_to_backlog, admit_task reachability, and all compensate_* rollbacks. Proposed patch: align waferPplanEdge event sequences with dist/fmam.wasm 0x0803 FOND transitions or extend the Rust/WASM ash_pplan FOND table to admit submit/reorder/reject.",
+      "hosts/browser/kanban_host.mjs:1605-1665 (M2: runSingleCompensationStep non-atomic board mutation before waferPplanEdge/seal) \u2014 Repro: node --test hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs (MUTANT HUNTER M2). When executeCompensatedPlan fails step 2 after plan_task, runSingleCompensationStep mutates task.columnId back to \"backlog\" and task.trace to [\"add_task\"] at lines 1611-1617 before calling waferPplanEdge(resolvedTaskId, \"compensate_plan\") at line 1646, which returns 0xE502 wafer_pplan_reject_refused early at line 1647. Result: compensated is undefined, zero compensation OCEL event is emitted, and the card is left in corrupt half-rolled-back state (columnId=\"backlog\", trace=[\"add_task\"], stale plan_task receiptBlake3). Proposed patch: run waferPplanEdge and sealWitnessPayload before mutating tasksById/task/version in runSingleCompensationStep.",
+      "hosts/browser/kanban_host.mjs:1018-1093 (M3: proposeMove async derivePrf TOCTOU race) \u2014 Repro: hosts/browser/kanban_host.mjs:947-1095 and MUTANT HUNTER M3 (currently blocked at runtime by M1a at line 607). proposeMove validates task existence, task.columnId (FOND_TRANSITIONS), sourceColumnId, and isDragValid(drag) before awaiting derivePrf(...) at lines 1018-1034, then mutates task state at lines 1055-1093 without re-checking tasksById.get(taskId), task.columnId, or isDragValid(drag) after resumption, nor serializing concurrent moves per taskId. Proposed patch: serialize proposeMove per taskId or re-validate task existence, columnId, sourceColumnId, and drag validity immediately after await derivePrf(...), refusing 0xE508 on mismatch."
+    ],
+    "test_file": "hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs"
+  },
+  {
+    "exit_code": 1,
+    "lane_id": "inv_20",
+    "mutants_fired": 56,
+    "mutants_killed": 44,
+    "notes": "Ran 11 tests (5 passed, 6 failed on real surviving P0 mutants) against real HTML/CSS payloads, real dist/fmam.wasm FmamBrowserWafer + OpfsAodStore, strict no-innerHTML ARIA DOM tree, and real WebCrypto HMAC-SHA256 Passkey PRF authenticators. Chicago test purity on hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs is ALIVE with hard_violation_count=0 (scope hosts/browser reports 13 pre-existing NC-01 findings solely in inv_17_kanban_race_comp_saboteur.test.mjs).",
+    "perspective": "Chris McCord (WCAG 2.2 AA & Error/PRF Modal Integrity)",
+    "purity_standing": "ALIVE (hard_violation_count=0 on hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs; 13 pre-existing NC-01 findings in hosts/browser/inv_17_kanban_race_comp_saboteur.test.mjs)",
+    "surviving_mutants": [
+      "hosts/browser/wcag_aa_gate.mjs:737-738 | Repro: auditWcag2AA with body{background-color:#ffffff} and .ghost-error{color:#ffffff;background-color:transparent} / .wash-error{color:#ffffff;background-color:rgba(0,0,0,0.1)} returns conformant=true (21:1) | Fix: composite bgInfo.color over canvasBg.color when bgInfo.color.a < 1 before compositing fg and computing contrastRatio",
+      "hosts/browser/wcag_aa_gate.mjs:507-514,681 | Repro: auditWcag2AA with <button aria-describedby=\"missing-error-desc\"> and unnamed <div role=\"alertdialog\" aria-modal=\"true\"> returns conformant=true | Fix: parameterize ariaLabelledbyName(el, idMap, attr = \"aria-labelledby\") to read el.attrs[attr] and require aria-label/aria-labelledby on role=\"dialog\"/\"alertdialog\"",
+      "hosts/browser/wcag_aa_gate.mjs:796 | Repro: auditWcag2AA with <button style=\"width: 16px; height: 16px;\"> and <a class=\"tiny-link\"> (width:18px;height:18px) returns conformant=true because SC 2.5.8 is excluded | Fix: evaluate static px width/height/min-width/min-height < 24px on interactive elements under SC 2.5.8 Level AA",
+      "hosts/browser/wcag_aa_gate.mjs:669,695-705 | Repro: auditWcag2AA with <div role=\"button\" tabindex=\"-1\" onclick=\"retry()\"> and <div role=\"alertdialog\" aria-hidden=\"true\"><button>Trapped</button></div> returns conformant=true | Fix: require non-negative integer tabindex (>= 0) for interactive click-static elements and check ancestor aria-hidden=\"true\" for focusable descendants",
+      "hosts/browser/rtmd_panel.mjs:721-730 | Repro: projectSightGlassCtqSummary({ zeroEgress: { importsCount, maxImports: 29, allowSockets: false, externalEgressCalls: 0 } }) with omitted cspSelfOnly returns zeroEgress.standing === \"ALIVE\" instead of \"UNKNOWN\" | Fix: require cspSelfOnly === true for zeroEgress ALIVE (return \"UNKNOWN\" when cspSelfOnly === null/undefined)",
+      "hosts/browser/passkey_prf.mjs:98-108,305-308 | Repro: deriveSeatAs01PrfKey accepts rpId=\"https://localhost:8443/evil\", rpId=\"bad host\", and empty 0-byte assertion.rawId instead of throwing PasskeyPrfRefusalError (0xE50A) | Fix: validate rpId as a valid DNS hostname label sequence (rejecting whitespace, schemes, ports, slashes) and refuse empty 0-byte assertion.rawId when credentialId is supplied"
+    ],
+    "test_file": "hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs",
+    "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs && python3 scripts/verify_chicago_test_purity.py --scope hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs --json"
+  }
+]

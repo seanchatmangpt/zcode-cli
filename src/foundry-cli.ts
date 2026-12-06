@@ -42,6 +42,12 @@ function splitVerifyCmd(raw: string): string[] {
   return raw.trim().split(/\s+/).filter(Boolean);
 }
 
+/** Parse a positive-integer CLI flag value; returns null on non-finite / <1 (fail-closed). */
+function parsePositiveInt(raw: string): number | null {
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 1 && Number.isInteger(n) ? n : null;
+}
+
 function detectDefaultTargetFile(repoDir: string): string {
   for (const preferred of ["package.json", "README.md", "Cargo.toml", "mix.exs", "pyproject.toml"]) {
     if (existsSync(join(repoDir, preferred))) {
@@ -70,7 +76,7 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
       [
         "Usage: zcode foundry [--repo <path>]... [--all] [--candidates <jsonl>]",
         "                     [--verify-cmd <cmd>] [--max-cycles <N>] [--max-turns <N>]",
-        "                     [--dry-run | --live] [--auto-commit | --no-auto-commit]",
+        "                     [--timeout-ms <N>] [--dry-run | --live] [--auto-commit | --no-auto-commit]",
         "                     [--out-dir <path>]"
       ].join("\n")
     );
@@ -83,6 +89,7 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
   let verifyCmdRaw: string | undefined;
   let maxCycles = 10;
   let maxTurns = 12;
+  let timeoutMsRaw: number | undefined;
   let live = false;
   let autoCommitFlag: boolean | undefined;
   let outDirOverride: string | undefined;
@@ -104,10 +111,30 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
       verifyCmdRaw = rest[i + 1]!;
       i += 1;
     } else if (a === "--max-cycles" && rest[i + 1]) {
-      maxCycles = Math.max(1, Number(rest[i + 1]!));
+      const parsed = parsePositiveInt(rest[i + 1]!);
+      if (parsed === null) {
+        console.error(`Error: --max-cycles expects a positive integer, got: ${rest[i + 1]!}`);
+        return 2;
+      }
+      maxCycles = parsed;
       i += 1;
     } else if (a === "--max-turns" && rest[i + 1]) {
-      maxTurns = Math.max(1, Number(rest[i + 1]!));
+      const parsed = parsePositiveInt(rest[i + 1]!);
+      if (parsed === null) {
+        console.error(`Error: --max-turns expects a positive integer, got: ${rest[i + 1]!}`);
+        return 2;
+      }
+      maxTurns = parsed;
+      i += 1;
+    } else if (a === "--timeout-ms" && rest[i + 1]) {
+      // 0 disables the stall timeout; otherwise a positive integer (ms).
+      const raw = rest[i + 1]!;
+      const parsed = raw === "0" ? 0 : parsePositiveInt(raw);
+      if (parsed === null) {
+        console.error(`Error: --timeout-ms expects a non-negative integer, got: ${raw}`);
+        return 2;
+      }
+      timeoutMsRaw = parsed;
       i += 1;
     } else if (a === "--out-dir" && rest[i + 1]) {
       outDirOverride = resolve(rest[i + 1]!);
@@ -203,11 +230,16 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
     });
 
     const priorDiagnostics = new Map<string, string>();
+    // Fail-closed default: a live agent that produces no output for 30 minutes is
+    // killed as transport backpressure (exit 124) instead of stalling the loop.
+    // `--timeout-ms 0` explicitly disables the stall timeout.
+    const executorTimeoutMs = timeoutMsRaw ?? 1_800_000;
     const executor = dryRun
       ? undefined
       : createZcodeAgentExecutor({
           workspaceDir: repoDir,
           maxTurns,
+          ...(executorTimeoutMs > 0 ? { timeoutMs: executorTimeoutMs } : {}),
           logDir: join(outDir, "logs"),
           repoInstructions: verifyCommands.map((c) => c.join(" ")).join(" && "),
           priorDiagnostics

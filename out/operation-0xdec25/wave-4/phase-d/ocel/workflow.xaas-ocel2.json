@@ -1,0 +1,239 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:operation-0xdec25-wave-4",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:A18",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A19",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A20",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-12-06T07:13:43.690Z",
+      "attributes": {
+        "transition": "__powl_t_act_A18_7",
+        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A18",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-12-06T07:13:43.691Z",
+      "attributes": {
+        "transition": "__powl_t_act_A19_10",
+        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A19",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-12-06T07:13:43.691Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_completed",
+      "time": "2026-12-06T07:16:05.714Z",
+      "attributes": {
+        "transition": "__powl_t_act_A18_7",
+        "service_ms": "142024",
+        "wip": "5",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0000",
+        "rho": "0.8333",
+        "lambda_alive": "0.0246"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A18",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_completed",
+      "time": "2026-12-06T07:16:09.165Z",
+      "attributes": {
+        "transition": "__powl_t_act_A19_10",
+        "service_ms": "145474",
+        "wip": "5",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0003",
+        "rho": "28749.8000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A19",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_completed",
+      "time": "2026-12-06T07:16:50.053Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "service_ms": "186362",
+        "wip": "5",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0244",
+        "rho": "31590.6667",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

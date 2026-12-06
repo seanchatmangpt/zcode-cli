@@ -2,10 +2,9 @@
  * Composite POWL transition router: dispatches each activity to its declared
  * live executor (`mcp` | `a2a` | `http` | `cmd` | `zcode`) in one sound Workflow Net.
  *
- * Enforces a per-workspaceDir async mutex for local `zcode` and `cmd` transitions
- * (one writer per canonical checkout; prevents Cargo/Mix lock contention) while
- * preserving full Kingman/AIMD parallelism across different repos and remote
- * `mcp`/`a2a`/`http` transitions.
+ * Enforces path-scope + cross-process write leases (`withWriteScopeLeases`) per
+ * workspaceDir so disjoint writers and `readOnly` verifiers execute concurrently on
+ * one canonical checkout while overlapping writers (`*` or prefix conflict) serialize.
  */
 
 import { resolve } from "node:path";
@@ -15,8 +14,23 @@ import { createZcodeAgentExecutor } from "../zcode-executor.ts";
 import { executeA2aTransition } from "./a2a-executor.ts";
 import { executeCommandTransition } from "./command-executor.ts";
 import { executeHttpTransition } from "./http-executor.ts";
+import {
+  anyScopeOverlaps,
+  normalizeWriteScope,
+  resolveLeaseDir,
+  scopesOverlap,
+  withWriteScopeLeases
+} from "./lease-lock.ts";
 import { executeMcpTransition } from "./mcp-executor.ts";
 import type { TransitionExecutorFn, TransitionSpec } from "./types.ts";
+
+export {
+  anyScopeOverlaps,
+  normalizeWriteScope,
+  resolveLeaseDir,
+  scopesOverlap,
+  withWriteScopeLeases
+};
 
 export interface CompositeExecutorOptions {
   executors: Record<string, TransitionSpec>;
@@ -66,19 +80,32 @@ export function createCompositeExecutor(opts: CompositeExecutorOptions): Transit
       case "http":
         return await executeHttpTransition(spec);
       case "cmd":
-        return spec.cwd
-          ? await withWorkspaceLock(spec.cwd, () => executeCommandTransition(spec))
-          : await executeCommandTransition(spec);
-      case "zcode":
-        return await withWorkspaceLock(spec.workspaceDir, async () => {
+        if (spec.readOnly || !spec.cwd) {
+          return await executeCommandTransition(spec);
+        }
+        return await withWriteScopeLeases(spec.cwd, spec.writeScope, key, () =>
+          executeCommandTransition(spec)
+        );
+      case "zcode": {
+        const runZcode = async () => {
           const exec = createZcodeAgentExecutor({
             workspaceDir: spec.workspaceDir,
-            maxTurns: spec.maxTurns,
-            repoInstructions: spec.repoInstructions,
-            logDir: opts.logDir
+            ...(spec.maxTurns !== undefined ? { maxTurns: spec.maxTurns } : {}),
+            ...(spec.repoInstructions !== undefined
+              ? { repoInstructions: spec.repoInstructions }
+              : {}),
+            ...(spec.minimalFlags !== undefined ? { minimalFlags: spec.minimalFlags } : {}),
+            ...(spec.timeoutMs !== undefined ? { timeoutMs: spec.timeoutMs } : {}),
+            ...(opts.logDir !== undefined ? { logDir: opts.logDir } : {})
           });
           return await exec(t);
-        });
+        };
+        if (spec.readOnly) {
+          return await runZcode();
+        }
+        const scopes = spec.writeScope ?? (t.targetFile ? [t.targetFile] : undefined);
+        return await withWriteScopeLeases(spec.workspaceDir, scopes, key, runZcode);
+      }
     }
   };
 }

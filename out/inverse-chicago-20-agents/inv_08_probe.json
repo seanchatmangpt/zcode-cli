@@ -1,0 +1,15 @@
+{
+  "lane_id": "inv_08",
+  "perspective": "Jose Valim (Schema Drift & Purity Ratchets)",
+  "test_file": "/Users/sac/fmam/scripts/test_inv_08_schema_drift_saboteur.py",
+  "verify_cmd": "cd /Users/sac/fmam && python3 scripts/test_inv_08_schema_drift_saboteur.py",
+  "mutants_fired": 6,
+  "mutants_killed": 5,
+  "exit_code": 1,
+  "purity_standing": "ALIVE",
+  "surviving_mutants": [
+    "P0-WEBMCP-01: verify_chicago_test_purity.py:630-658 allows retired navigator.modelContext.registerTool(t) (exit 0 ALIVE)",
+    "P0-SCOPE-FILE-02: verify_chicago_test_purity.py:602-626 os.walk on regular file path yields scanned_files=0 ALIVE"
+  ],
+  "notes": "Live repo passed verify_chicago_test_purity.py --json (183 files, 0 hard violations) and check_pplan_parity.py --self-test (14/14). Found two real P0 gaps in verify_chicago_test_purity.py."
+}

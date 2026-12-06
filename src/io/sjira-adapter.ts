@@ -21,6 +21,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 import type { PowlNode } from "../powl-ocel-orchestrator.ts";
+import { sealSjiraOcel, type SjiraOcelTransition } from "../ocel-tap.ts";
 import {
   DEFAULT_CLEAN_ROOM_CHECK_CMD,
   evaluateCleanRoomDrift,
@@ -652,6 +653,74 @@ export function emitSjiraLedgerEntry(args: EmitTransitionArgs): SjiraLedgerEntry
   };
   appendSjiraLedger(args.paths.ledgerPath, entry);
   return entry;
+}
+
+export interface SjiraCycleTransition {
+  candidate: SjiraCandidate;
+  outcome: SjiraTransitionOutcome;
+  detail?: string;
+  unverified?: boolean;
+  sandboxPartial?: boolean;
+  igniterCleanRoom?: IgniterGateResult["status"];
+  ggenBin?: string;
+}
+
+/**
+ * Collect every transition, seal ONE cycle OCEL, then write one ledger line per
+ * transition carrying the sealed file's sha256. The OCEL event `sha256Receipt` is the
+ * pre-seal receipt digest (the ledger's own receipt digest covers ocelSha256, so it
+ * cannot be embedded in the file it hashes).
+ */
+export function emitSjiraCycleWithOcel(args: {
+  paths: SjiraIoPaths;
+  cycleId: string;
+  ocelDir: string;
+  transitions: readonly SjiraCycleTransition[];
+}): { entries: SjiraLedgerEntry[]; ocelPath: string; ocelSha256: string } {
+  const collected = args.transitions.map((t) => {
+    const standing = resolveHonestStanding({
+      outcome: t.outcome,
+      priorStanding: t.candidate.standing,
+      unverified: t.unverified,
+      sandboxPartial: t.sandboxPartial
+    });
+    assertNoStandingPromotion(t.candidate.standing ?? "UNKNOWN", standing);
+    const outcome: SjiraTransitionOutcome =
+      standing === "PARTIAL_ALIVE" || standing === "UNVERIFIED" ? standing : t.outcome;
+    return {
+      t,
+      event: {
+        workOrderId: t.candidate.id,
+        outcome,
+        standing,
+        sha256Receipt: sha256Json({
+          workOrderId: t.candidate.id,
+          outcome: t.outcome,
+          standing,
+          cycleId: args.cycleId,
+          detail: t.detail ?? null,
+          baseSha: t.candidate.baseSha ?? null
+        }),
+        ts: new Date().toISOString()
+      } satisfies SjiraOcelTransition
+    };
+  });
+  const sealed = sealSjiraOcel(args.ocelDir, args.cycleId, collected.map((c) => c.event));
+  const entries = collected.map(({ t }) =>
+    emitSjiraLedgerEntry({
+      paths: args.paths,
+      cycleId: args.cycleId,
+      candidate: t.candidate,
+      outcome: t.outcome,
+      detail: t.detail,
+      ocelSha256: sealed.sha256,
+      unverified: t.unverified,
+      sandboxPartial: t.sandboxPartial,
+      igniterCleanRoom: t.igniterCleanRoom,
+      ggenBin: t.ggenBin
+    })
+  );
+  return { entries, ocelPath: sealed.path, ocelSha256: sealed.sha256 };
 }
 
 export interface EmitCycleArgs {

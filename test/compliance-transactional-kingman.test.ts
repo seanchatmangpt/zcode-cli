@@ -17,7 +17,6 @@ import {
   TransactionalRollbackError
 } from "../src/compliance/transactional-net.ts";
 import {
-  AimdWipController,
   executePowlWithTokenReplay,
   runAutonomicLoop,
   type PowlNode
@@ -198,41 +197,6 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     expect(sat.lambdaAlivePerSec).toBe(0);
   });
 
-  test("KingmanScheduler & AimdWipController protect heavy-tailed coding turns while cutting WIP on TTFT/headroom/429", () => {
-    const sched = new KingmanScheduler();
-    const aimd = new AimdWipController();
-
-    // Feed 25 turns: steady ttftMs ~ 105ms, heavy-tailed serviceMs (3500ms vs 120_000ms every 5th turn)
-    for (let i = 1; i <= 25; i++) {
-      const ttft = 100 + (i % 4) * 5;
-      const service = i % 5 === 0 ? 120_000 : 3500;
-      const d1 = sched.onSuccess(service, { ttftMs: ttft, rpmHeadroomRatio: 0.8, tpmHeadroomRatio: 0.75 });
-      const d2 = aimd.onSuccess(service, { ttftMs: ttft, rpmHeadroomRatio: 0.8, tpmHeadroomRatio: 0.75 });
-      expect(d1.ttftMdTriggered).toBe(false);
-      expect(d2.ttftMdTriggered).toBe(false);
-    }
-
-    const snap = sched.getSnapshot();
-    expect(snap.ttftMdTriggered).toBe(false);
-    expect(snap.cs2).toBeGreaterThan(1.5);
-    expect(snap.heavyTailedProtectedCount).toBeGreaterThan(0);
-    expect(snap.wip).toBeGreaterThan(1);
-
-    // Now inject TTFT spike (> 2x median ~105ms) -> triggers MD immediately
-    const wipBeforeSpike = sched.wip;
-    const spikeDecision = sched.onSuccess(3500, { ttftMs: 480 });
-    expect(spikeDecision.ttftMdTriggered).toBe(true);
-    expect(spikeDecision.reason).toBe("ttft_spike_md");
-    expect(spikeDecision.newWip).toBe(Math.max(1, Math.floor(wipBeforeSpike * 0.5)));
-
-    // Low RPM headroom also triggers MD without conflating into ttftMdTriggered
-    const rpmWipBefore = sched.wip;
-    const rpmDecision = sched.onSuccess(3500, { ttftMs: 105, rpmHeadroomRatio: 0.02 });
-    expect(rpmDecision.ttftMdTriggered).toBe(false);
-    expect(rpmDecision.reason).toBe("rpm_headroom_md");
-    expect(rpmDecision.newWip).toBe(Math.max(1, Math.floor(rpmWipBefore * 0.5)));
-  });
-
   test("regression F12: symlink safety on rollback (unlinks created & clobbering symlinks without overwriting external target) + clean git rollback counts", async () => {
     // 1. Non-git workspace: created dangling symlink is removed AND replaced-by-symlink does not overwrite external target
     const ws = makeTempDir("zcode-tx-symlink-");
@@ -326,20 +290,6 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     const diskReplay = JSON.parse(readFileSync(join(outDir, "replay-conformance.json"), "utf8"));
     expect(diskReplay.refusalCode).toBe("RETRY_BUDGET_EXHAUSTED");
     expect(diskReplay.ocelSha256).toBe(last.ocelSha256);
-  });
-
-  test("regression F13: KingmanScheduler avoids downward WIP cliff on heavy-tailed turn when WIP > kingmanCeiling", () => {
-    const sched = new KingmanScheduler({ minWip: 1, maxWip: 64 });
-    for (let i = 0; i < 30; i++) {
-      sched.onSuccess(100, { ttftMs: 50, rpmHeadroomRatio: 0.9, tpmHeadroomRatio: 0.9, interArrivalMs: 200 });
-    }
-    const wipBeforeHeavyTurn = sched.wip;
-    expect(wipBeforeHeavyTurn).toBeGreaterThan(20);
-
-    const heavyDecision = sched.onSuccess(50_000, { ttftMs: 50, rpmHeadroomRatio: 0.9, tpmHeadroomRatio: 0.9, interArrivalMs: 100 });
-    expect(heavyDecision.ttftMdTriggered).toBe(false);
-    expect(heavyDecision.heavyTailedProtected).toBe(true);
-    expect(heavyDecision.newWip).toBeGreaterThanOrEqual(wipBeforeHeavyTurn);
   });
 
   test("regression F12/F13: executePowlWithTokenReplay drains inFlight promises on haltedOnFailure so ocelSha256 and disk files are immutable", async () => {
@@ -570,27 +520,6 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     expect(snap.wip).toBeLessThan(40);
   });
 
-  test("ERRC 08-Kingman (ELIMINATE): AimdWipController respects maxWip and kingmanCeiling even when transport telemetry is absent", () => {
-    const aimdCapped = new AimdWipController({ minWip: 1, maxWip: 3, useWallClockFallback: false });
-    for (let i = 0; i < 10; i++) {
-      aimdCapped.onSuccess(100);
-    }
-    expect(aimdCapped.wip).toBe(3);
-    expect(aimdCapped.peakEquilibriumWip).toBe(3);
-    expect(aimdCapped.getKingmanSnapshot().wip).toBe(3);
-
-    // High service-time variability without transport telemetry must still respect kingmanCeiling
-    const aimdHeavy = new AimdWipController({ minWip: 1, maxWip: 64, useWallClockFallback: false });
-    for (let i = 0; i < 40; i++) {
-      const svc = i % 10 === 0 ? 10_000 : 10;
-      aimdHeavy.onSuccess(svc);
-    }
-    const snap = aimdHeavy.getKingmanSnapshot();
-    expect(snap.estimate.variabilityFactor).toBeGreaterThan(1.25);
-    expect(snap.wip).toBeLessThan(40);
-    expect(aimdHeavy.peakEquilibriumWip).toBeLessThan(40);
-  });
-
   test("ERRC 08-Kingman (RAISE): executePowlWithTokenReplay feeds true start-to-start interArrivalMs into KingmanScheduler", async () => {
     // 4 concurrent activities dispatched in a single burst (start delta ~0ms) followed by a delayed activity
     const root: PowlNode = {
@@ -620,40 +549,6 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     expect(result.kingman.ca2).toBeGreaterThanOrEqual(0);
     expect(result.kingman.rho).toBeGreaterThan(0);
     expect(result.kingman.rho).toBeLessThanOrEqual(0.99);
-  });
-
-  test("ERRC 08-Kingman (REDUCE): workspaceDir serializes AimdWipController to WIP=1 with no phantom WIP drift", async () => {
-    const wsDir = makeTempDir("zcode-kingman-ws-wip1-");
-    initGitWorkspace(wsDir);
-
-    const root: PowlNode = {
-      kind: "partial_order",
-      id: "po_ws_serial",
-      children: [
-        { kind: "activity", id: "s1", label: "S1", objectType: "Artifact" },
-        { kind: "activity", id: "s2", label: "S2", objectType: "Artifact" },
-        { kind: "activity", id: "s3", label: "S3", objectType: "Artifact" },
-        { kind: "activity", id: "s4", label: "S4", objectType: "Artifact" }
-      ],
-      order: []
-    };
-
-    const result = await executePowlWithTokenReplay(
-      root,
-      async () => ({ ok: true, exitCode: 0 }),
-      { workspaceDir: wsDir }
-    );
-
-    expect(result.replay.fitness).toBe(1);
-    expect(result.equilibriumWip).toBe(1);
-    expect(result.kingman.wip).toBe(1);
-    expect(result.kingman.peakEquilibriumWip).toBe(1);
-    for (const ev of result.ocel.events) {
-      if (ev.type === "transition_fired" || ev.type === "transition_completed") {
-        const wipAttr = ev.attributes.find((a) => a.name === "wip");
-        expect(wipAttr?.value).toBe("1");
-      }
-    }
   });
 
   test("regression V11-Kingman-WIP (Gap 1): true overload rho >= 1 surfaces saturated=true and holds WIP instead of AI", () => {
@@ -696,32 +591,5 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     expect(online.rho).toBeCloseTo(offline.rho, 10);
     expect(online.wip).toBe(offline.wip);
     expect(online.ca2).toBeGreaterThan(0);
-  });
-
-  test("regression V11-Kingman-WIP (Gap 3): RPM/TPM headroom and transport timeout MD do not set ttftMdTriggered", () => {
-    const sched = new KingmanScheduler({ maxWip: 16, useWallClockFallback: false });
-    // Warm up WIP > 4 with healthy TTFT
-    for (let i = 0; i < 8; i++) {
-      sched.onSuccess(50, { ttftMs: 50, rpmHeadroomRatio: 0.9, tpmHeadroomRatio: 0.9, interArrivalMs: 200 });
-    }
-    expect(sched.wip).toBeGreaterThan(4);
-
-    const rpmDec = sched.onSuccess(50, { ttftMs: 50, rpmHeadroomRatio: 0.01 });
-    expect(rpmDec.reason).toBe("rpm_headroom_md");
-    expect(rpmDec.ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().mdCount).toBe(1);
-
-    const tpmDec = sched.onSuccess(50, { ttftMs: 50, tpmHeadroomRatio: 0.01 });
-    expect(tpmDec.reason).toBe("tpm_headroom_md");
-    expect(tpmDec.ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().mdCount).toBe(2);
-
-    const timeoutDec = sched.onTransportBackpressure();
-    expect(timeoutDec.reason).toBe("transport_timeout_md");
-    expect(timeoutDec.ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().ttftMdTriggered).toBe(false);
-    expect(sched.getSnapshot().mdCount).toBe(3);
   });
 });

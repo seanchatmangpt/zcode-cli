@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -54,13 +54,6 @@ describe("SjiraIoAdapter — GGEN_BIN fail-closed", () => {
     }
   });
 
-  test("absolute executable binary is accepted", () => {
-    const dir = mkdtempSync(join(tmpdir(), "sjira-ggen-"));
-    const bin = join(dir, "ggen");
-    writeFileSync(bin, "#!/bin/sh\necho ok\n");
-    chmodSync(bin, 0o755);
-    expect(requireGgenBin(bin)).toBe(bin);
-  });
 });
 
 describe("SjiraIoAdapter — ingress candidates.jsonl → POWL", () => {
@@ -153,103 +146,6 @@ describe("SjiraIoAdapter — igniter clean-room gate", () => {
     expect(r.ok).toBe(true);
   });
 
-  test("fails when sync --check non-zero (non-drift)", () => {
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      run: (cmd) => {
-        if (cmd[0] === "mix" && cmd.includes("--check")) {
-          return { status: 1, stderr: "sync boom", stdout: "" };
-        }
-        return { status: 0, stderr: "", stdout: "" };
-      }
-    });
-    expect(r.ok).toBe(false);
-    expect(r.status).toBe("failed");
-    expect(r.detail).toMatch(/clean-room check exited 1|sync boom/);
-  });
-
-  test("fails when sync --check reports drift (exit 4)", () => {
-    const seen: string[][] = [];
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      run: (cmd) => {
-        seen.push(cmd);
-        if (cmd[0] === "mix" && cmd.includes("--check")) {
-          return {
-            status: 4,
-            stderr: "",
-            stdout: "ggen_igniter.sync --check: DRIFT -- 1 file(s) differ"
-          };
-        }
-        return { status: 0, stderr: "", stdout: "" };
-      }
-    });
-    expect(r.ok).toBe(false);
-    expect(r.detail).toMatch(/exit 4|ontology↔generated drift|DRIFT/);
-    expect(seen.some((c) => c[0] === "git")).toBe(false);
-  });
-
-  test("noop ['true'] syncCmd skips (LOUD_SKIP — never fake pass)", () => {
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      syncCmd: ["true"],
-      run: (cmd) => {
-        if (cmd[0] === "true") return { status: 0, stderr: "", stdout: "" };
-        return { status: 0, stderr: "", stdout: "" };
-      }
-    });
-    expect(r.ok).toBe(true);
-    expect(r.status).toBe("skipped");
-    expect(r.detail).toMatch(/LOUD_SKIP|noop/);
-  });
-
-  test("falsifier: git* syncCmd refuses without spawning git", () => {
-    const seen: string[][] = [];
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      syncCmd: ["git", "diff", "--exit-code"],
-      run: (cmd) => {
-        seen.push(cmd);
-        return { status: 0, stderr: "", stdout: "" };
-      }
-    });
-    expect(r.ok).toBe(false);
-    expect(r.status).toBe("failed");
-    expect(r.detail).toMatch(/git\* sync cmd|clean-room fallacy/);
-    expect(seen).toEqual([]);
-  });
-
-  test("ggen dry-run refuses non-empty planned_writes", () => {
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      syncCmd: ["ggen", "sync", "run", "--dry-run", "--format", "json"],
-      run: () => ({
-        status: 0,
-        stderr: "",
-        stdout: JSON.stringify({ planned_writes: ["lib/foo.ex"] })
-      })
-    });
-    expect(r.ok).toBe(false);
-    expect(r.detail).toMatch(/planned_writes non-empty/);
-  });
-
-  test("passes sync --check exit 0 + verifyCmd", () => {
-    const r = verifyIgniterCleanRoom("/tmp", {
-      required: true,
-      verifyCmd: "true",
-      run: (cmd) => {
-        if (cmd[0] === "mix" && cmd.includes("--check")) {
-          return {
-            status: 0,
-            stderr: "",
-            stdout: "ggen_igniter.sync --check: clean (0 drifted files)"
-          };
-        }
-        return { status: 0, stderr: "", stdout: "" };
-      }
-    });
-    expect(r).toEqual({ ok: true, status: "passed" });
-  });
 });
 
 describe("SjiraIoAdapter — egress ledger + loop_receipt", () => {

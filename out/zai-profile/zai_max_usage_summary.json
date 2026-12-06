@@ -1,0 +1,28 @@
+{
+  "input_files": 79,
+  "model_requests": 114,
+  "tool_calls": 138,
+  "peak_in_flight": 1,
+  "ttft_ms_p50": 2857,
+  "ttft_ms_p95": 7151,
+  "total_tokens": 8323389,
+  "rate_limit_429_count": 0,
+  "timeout_count": 0,
+  "first_soft_knee": {
+    "wip": 1,
+    "ttft_ms_p95": 10169
+  },
+  "first_severe_ceiling": null,
+  "wall_clock_breakdown_pct": {
+    "connect_pct": 0,
+    "ttft_pct": 22.6,
+    "stream_pct": 76.2,
+    "tool_pct": 1.2
+  },
+  "artifacts": {
+    "perfetto": "/Users/sac/zcode-cli/out/zai-profile/zai_max_usage.perfetto.json",
+    "folded": "/Users/sac/zcode-cli/out/zai-profile/zai_max_usage.folded",
+    "time_svg": "/Users/sac/zcode-cli/out/zai-profile/zai_time.svg",
+    "tokens_svg": "/Users/sac/zcode-cli/out/zai-profile/zai_tokens.svg"
+  }
+}

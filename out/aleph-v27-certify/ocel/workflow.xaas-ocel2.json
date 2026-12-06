@@ -1,0 +1,353 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:aleph-v27-certify",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:cert-01-aleph-v27-court",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:cert-02-sovereign-ifr-fibo-court",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:cert-03-dflss-47ops-capstone",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:cert-04-mcp-parity",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:cert-05-doctor-sgi",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-11-28T09:48:38.412Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-01-aleph-v27-court_5",
+        "label": "Run independent Chicago court tests/aleph_v27_court.mjs",
+        "wip": "Infinity"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-01-aleph-v27-court",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_completed",
+      "time": "2026-11-28T09:48:40.740Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-01-aleph-v27-court_5",
+        "service_ms": "2328",
+        "wip": "Infinity",
+        "aimd_reason": "unbounded_clean",
+        "cs2": "0.0000",
+        "rho": "0.5000",
+        "lambda_alive": "0.1993"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-01-aleph-v27-court",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-11-28T09:48:40.740Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-02-sovereign-ifr-fibo-court_8",
+        "label": "Run Sovereign IFR + FIBO + ACTUS + DfCM 10-Falsifier court tests/sovereign_ifr_fibo_court.mjs",
+        "wip": "Infinity"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-02-sovereign-ifr-fibo-court",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_completed",
+      "time": "2026-11-28T09:48:41.690Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-02-sovereign-ifr-fibo-court_8",
+        "service_ms": "950",
+        "wip": "Infinity",
+        "aimd_reason": "unbounded_clean",
+        "cs2": "0.3534",
+        "rho": "0.7040",
+        "lambda_alive": "0.3948"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-02-sovereign-ifr-fibo-court",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_fired",
+      "time": "2026-11-28T09:48:41.690Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-03-dflss-47ops-capstone_11",
+        "label": "Execute all 47 DfLSS opcodes + 0x042F canary + 0x043F capstone",
+        "wip": "Infinity"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-03-dflss-47ops-capstone",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_completed",
+      "time": "2026-11-28T09:48:41.877Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-03-dflss-47ops-capstone_11",
+        "service_ms": "187",
+        "wip": "Infinity",
+        "aimd_reason": "unbounded_clean",
+        "cs2": "0.8827",
+        "rho": "0.7047",
+        "lambda_alive": "0.5773"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-03-dflss-47ops-capstone",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_fired",
+      "time": "2026-11-28T09:48:41.877Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-04-mcp-parity_14",
+        "label": "Verify MCP parity via fmam_mcp.mjs (0x041F upper_only)",
+        "wip": "Infinity"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-04-mcp-parity",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-11-28T09:48:42.014Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-04-mcp-parity_14",
+        "service_ms": "137",
+        "wip": "Infinity",
+        "aimd_reason": "unbounded_clean",
+        "cs2": "1.2875",
+        "rho": "0.7797",
+        "lambda_alive": "0.7763"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-04-mcp-parity",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00009",
+      "type": "transition_fired",
+      "time": "2026-11-28T09:48:42.014Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-05-doctor-sgi_17",
+        "label": "Generate 1-page executive doctor --sgi receipt",
+        "wip": "Infinity"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-05-doctor-sgi",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "transition_completed",
+      "time": "2026-11-28T09:48:42.315Z",
+      "attributes": {
+        "transition": "__powl_t_act_cert-05-doctor-sgi_17",
+        "service_ms": "301",
+        "wip": "Infinity",
+        "aimd_reason": "unbounded_clean",
+        "cs2": "1.4031",
+        "rho": "0.8669",
+        "lambda_alive": "0.9044"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:aleph-v27-certify",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:cert-05-doctor-sgi",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

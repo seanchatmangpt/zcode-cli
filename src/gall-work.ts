@@ -85,8 +85,6 @@ import {
   capacityFromBody,
   capacityFromStatus,
   callWithCapacityBackoff,
-  ConcurrencyCap,
-  defaultFabricConcurrencyLimit,
   isProviderCapacityRefusal,
   type CapacitySignal
 } from "./provider-backoff.ts";
@@ -317,12 +315,8 @@ export interface FabricCallOutcome {
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-// Local parallelism bound for fabric calls (claim/heartbeat/close from the
-// lifecycle run concurrently only within one process; the cap keeps this
-// process's contribution to provider saturation bounded and typed).
-const fabricConcurrencyCap = new ConcurrencyCap(
-  Number(process.env.ZCODE_FABRIC_MAX_CONCURRENT?.trim() || defaultFabricConcurrencyLimit)
-);
+// Demand-driven fabric calls: zero static concurrency caps. Backoff applies
+// strictly on real provider/fabric capacity errors (HTTP 429 / code 1302).
 
 export async function fabricCall(
   target: FabricTarget,
@@ -391,18 +385,21 @@ export async function fabricCall(
     }
   };
 
-  return await fabricConcurrencyCap.run(() =>
-    callWithCapacityBackoff(send, {
-      capacityOf: (outcome) => outcome.capacity ?? false,
-      onRetry: (info) => {
-        console.error(`gall-work: fabric ${tool} capacity retry ${info.attempt} (${info.code}) in ${info.delayMs}ms`);
-      }
-    })
-  ).catch((error) => {
+  return await callWithCapacityBackoff(send, {
+    capacityOf: (outcome) => outcome.capacity ?? false,
+    onRetry: (info) => {
+      console.error(`gall-work: fabric ${tool} capacity retry ${info.attempt} (${info.code}) in ${info.delayMs}ms`);
+    }
+  }).catch((error) => {
     if (isProviderCapacityRefusal(error)) {
       // Typed refusal after bounded retries: the lifecycle seals a typed
-      // failure receipt. There is no prompt fallback.
-      return { ok: false, error: `fabric_capacity:${error.code}:attempts=${error.attempts}` };
+      // failure receipt. There is no prompt fallback. lastCapacityCode keeps
+      // the saturating signal (http_429 vs provider_1302) visible at the
+      // seam -- retry_exhausted alone collapses the two classes.
+      return {
+        ok: false,
+        error: `fabric_capacity:${error.code}:${error.lastCapacityCode ?? "unknown"}:attempts=${error.attempts}`
+      };
     }
     throw error;
   });

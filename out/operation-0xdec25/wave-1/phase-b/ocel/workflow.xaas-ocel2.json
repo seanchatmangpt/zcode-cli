@@ -1,0 +1,1168 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:operation-0xdec25-wave-1",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "REFUSED"
+      }
+    },
+    {
+      "id": "art:A05",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A06",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A07",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A08",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A09",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A10",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "REFUSED"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A11",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A12",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A13",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A14",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A15",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "RUNNING"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:44:06.692Z",
+      "attributes": {
+        "transition": "__powl_t_act_A05_7",
+        "label": "[ggen-author] WAFER ELF A05 (ABI & EXECUTOR SCHEMAS)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A05",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:44:06.693Z",
+      "attributes": {
+        "transition": "__powl_t_act_A06_10",
+        "label": "[ggen-author] WAFER ELF A06 (REFUSAL CROSSWALK & CLEAN-ROOM GUARDS)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A06",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:44:06.693Z",
+      "attributes": {
+        "transition": "__powl_t_act_A07_13",
+        "label": "[ggen-author] WAFER ELF A07 (KINGMAN & AIMD GEOMETRY)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A07",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:44:06.693Z",
+      "attributes": {
+        "transition": "__powl_t_act_A08_16",
+        "label": "[ggen-author] WAFER ELF A08 (LOCK-FREE SCHEDULING & LEASES)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A08",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:45:43.027Z",
+      "attributes": {
+        "transition": "__powl_t_act_A05_7",
+        "service_ms": "96335",
+        "wip": "5",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0000",
+        "rho": "0.8333",
+        "lambda_alive": "0.0363"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A05",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:45:43.027Z",
+      "attributes": {
+        "transition": "__powl_t_act_A09_19",
+        "label": "[ggen-author] WAFER ELF A09 (CRYPTOGRAPHIC RECEIPTS & PROVENANCE)",
+        "wip": "5"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A09",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:45:43.028Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "5"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:45:55.014Z",
+      "attributes": {
+        "transition": "__powl_t_act_A07_13",
+        "service_ms": "108321",
+        "wip": "6",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0069",
+        "rho": "0.9500",
+        "lambda_alive": "0.0408"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A07",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00009",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:45:55.014Z",
+      "attributes": {
+        "transition": "__powl_t_act_A11_25",
+        "label": "[ggen-author] WAFER ELF A11 (MARKETPLACE & SJIRA CONTRACTS)",
+        "wip": "6"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A11",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:45:55.014Z",
+      "attributes": {
+        "transition": "__powl_t_act_A12_28",
+        "label": "[ggen-author] WAFER ELF A12 (CLI & SELF-HOST POWL PIPELINE)",
+        "wip": "6"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A12",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00011",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:48:00.141Z",
+      "attributes": {
+        "transition": "__powl_t_act_A09_19",
+        "service_ms": "137114",
+        "wip": "6",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0338",
+        "rho": "0.1971",
+        "lambda_alive": "0.0104"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A09",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00012",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:48:00.141Z",
+      "attributes": {
+        "transition": "__powl_t_act_A13_31",
+        "label": "[elixir-core] TURNSTILE ARTIFICER A13 (OCEL TAP & CONFIG BRIDGE)",
+        "wip": "6"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A13",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00013",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:48:23.514Z",
+      "attributes": {
+        "transition": "__powl_t_act_A06_10",
+        "service_ms": "256821",
+        "wip": "6",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "0.2410",
+        "rho": "0.5178",
+        "lambda_alive": "0.0204"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A06",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00014",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:48:23.514Z",
+      "attributes": {
+        "transition": "__powl_t_act_A14_34",
+        "label": "[elixir-core] TURNSTILE ARTIFICER A14 (GALL-WORK & PROVIDER BACKOFF)",
+        "wip": "6"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A14",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00015",
+      "type": "wip_backoff",
+      "time": "2026-12-06T05:49:06.847Z",
+      "attributes": {
+        "transition": "__powl_t_act_A08_16",
+        "old_wip": "6",
+        "new_wip": "3",
+        "reason": "transport_timeout_md",
+        "signature": "A08:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00016",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:50:10.495Z",
+      "attributes": {
+        "transition": "__powl_t_act_A11_25",
+        "service_ms": "255481",
+        "wip": "3",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.2155",
+        "rho": "1.5769",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A11",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00017",
+      "type": "wip_backoff",
+      "time": "2026-12-06T05:50:43.168Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "3",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00018",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:50:53.788Z",
+      "attributes": {
+        "transition": "__powl_t_act_A12_28",
+        "service_ms": "298774",
+        "wip": "1",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.2102",
+        "rho": "5.3214",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A12",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00019",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:50:58.493Z",
+      "attributes": {
+        "transition": "__powl_t_act_A14_34",
+        "service_ms": "154979",
+        "wip": "1",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.1909",
+        "rho": "5.6747",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A14",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00020",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:52:13.800Z",
+      "attributes": {
+        "transition": "__powl_t_act_A13_31",
+        "service_ms": "253659",
+        "wip": "1",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.1646",
+        "rho": "3.8000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A13",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00021",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:52:13.800Z",
+      "attributes": {
+        "transition": "__powl_t_act_A08_16",
+        "label": "[ggen-author] WAFER ELF A08 (LOCK-FREE SCHEDULING & LEASES)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A08",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00022",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:57:06.017Z",
+      "attributes": {
+        "transition": "__powl_t_act_A08_16",
+        "service_ms": "292216",
+        "wip": "1",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.1540",
+        "rho": "2.5370",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A08",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00023",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:57:06.017Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00024",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:00:52.531Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00025",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:00:52.531Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00026",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:05:53.947Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00027",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:05:53.947Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00028",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:07:00.568Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00029",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:07:00.568Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00030",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:08:03.640Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00031",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:08:03.640Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00032",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:13:03.903Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00033",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:13:03.903Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00034",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:14:11.758Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00035",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:14:11.758Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00036",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:15:14.505Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00037",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:15:14.505Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00038",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:16:12.044Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00039",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:16:12.044Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00040",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:17:11.571Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A10:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00041",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:17:11.571Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00042",
+      "type": "wip_backoff",
+      "time": "2026-12-06T06:18:09.461Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_37",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00043",
+      "type": "transition_fired",
+      "time": "2026-12-06T06:18:09.461Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "label": "[ggen-author] WAFER ELF A10 (OCEL 2.0, A* ALIGNMENT & OCPN)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00044",
+      "type": "retry_budget_exhausted",
+      "time": "2026-12-06T06:22:24.933Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "signature": "A10:transport_backpressure",
+        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A10:transport_backpressure\" (7 > cap 6)"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "blocks"
+        }
+      ]
+    },
+    {
+      "id": "e_00045",
+      "type": "transition_refused",
+      "time": "2026-12-06T06:22:24.933Z",
+      "attributes": {
+        "transition": "__powl_t_act_A10_22",
+        "reason": "RETRY_BUDGET_EXHAUSTED",
+        "signature": "A10:transport_backpressure",
+        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A10:transport_backpressure\" (7 > cap 6)"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A10",
+          "qualifier": "blocks"
+        }
+      ]
+    }
+  ]
+}

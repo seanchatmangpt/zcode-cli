@@ -1358,8 +1358,8 @@ export class AimdWipController {
     };
   }
 
-  onTransportBackpressure(): { changed: boolean; oldWip: number; newWip: number; reason: string } {
-    const decision = this.scheduler.onTransportBackpressure();
+  onTransportBackpressure(observedInFlight?: number): { changed: boolean; oldWip: number; newWip: number; reason: string } {
+    const decision = this.scheduler.onTransportBackpressure(observedInFlight);
     return {
       changed: decision.changed,
       oldWip: decision.oldWip,
@@ -1426,6 +1426,12 @@ export interface OcelPowlRunOptions {
   maxRetriesPerSignature?: number;
   stepTimeoutMs?: number;
   retryLimiter?: SignatureRetryLimiter;
+  /** Optional initial WIP window (defaults to KingmanScheduler initial WIP). */
+  initialWip?: number;
+  /** Optional upper WIP ceiling (defaults to KingmanScheduler maxWip). */
+  maxWip?: number;
+  /** Exponential cooldown base in ms after transportBackpressure (429/timeout) before re-queue. */
+  backpressureCooldownMs?: number;
   /** Optional external Control Surface oracle for resolving HTN-FOND `oneof` branches (0-based index). */
   resolveOneOf?: (oneOfId: string, branchCount: number, reason?: string) => number | undefined;
 }
@@ -1471,10 +1477,20 @@ export async function executePowlWithTokenReplay(
 ): Promise<OcelPowlRunResult> {
   const net = compilePowlToWorkflowNet(root);
   const aimd = new AimdWipController(
-    options.workspaceDir ? { minWip: 1, maxWip: 1 } : undefined
+    options.workspaceDir
+      ? { minWip: 1, maxWip: 1 }
+      : options.maxWip !== undefined
+        ? { maxWip: options.maxWip }
+        : undefined
   );
+  if (!options.workspaceDir && options.initialWip !== undefined) {
+    const maxCap = options.maxWip ?? 64;
+    aimd.wip = Math.max(1, Math.min(maxCap, options.initialWip));
+  }
   const limiter = options.retryLimiter ?? new SignatureRetryLimiter(options.maxRetriesPerSignature ?? 3);
   const rollbackOnDirty = options.rollbackOnDirty ?? true;
+  const cooldownUntil = new Map<string, number>();
+  const backpressureAttempts = new Map<string, number>();
 
   const marking = new Map<string, number>();
   for (const p of net.places) marking.set(p.id, 0);
@@ -1571,6 +1587,7 @@ export async function executePowlWithTokenReplay(
   const bottlenecks: Array<{ transitionId: string; serviceMs: number }> = [];
   const executedActivities: string[] = [];
   const inFlight = new Set<Promise<void>>();
+  let peakInFlightObserved = 1;
   let lastStartTimestampMs: number | null = null;
   let haltedOnFailure = false;
   let refusalCode: string | undefined;
@@ -1774,9 +1791,23 @@ export async function executePowlWithTokenReplay(
       break;
     }
 
+    const nowMs = Date.now();
+    const readyVisible = enabledVisible.filter((t) => (cooldownUntil.get(t.id) ?? 0) <= nowMs);
+    if (readyVisible.length === 0 && inFlight.size === 0 && enabledVisible.length > 0) {
+      let minUntil = Number.POSITIVE_INFINITY;
+      for (const t of enabledVisible) {
+        const until = cooldownUntil.get(t.id) ?? 0;
+        if (until > nowMs && until < minUntil) minUntil = until;
+      }
+      if (Number.isFinite(minUntil)) {
+        await new Promise((r) => setTimeout(r, Math.max(1, minUntil - nowMs)));
+        continue;
+      }
+    }
+
     const effectiveWip = options.workspaceDir ? 1 : aimd.wip;
 
-    for (const t of enabledVisible) {
+    for (const t of readyVisible) {
       if (inFlight.size >= effectiveWip) break;
       // Re-check enablement after prior reserves in this WIP window (XOR safety).
       if (!isEnabled(t)) continue;
@@ -1806,7 +1837,11 @@ export async function executePowlWithTokenReplay(
       for (const p of net.pre.get(t.id) ?? []) {
         const cur = marking.get(p) ?? 0;
         if (cur < 1) {
+          // Pair the missing consumption with `consumed` (same pairing as fireSilent and
+          // the final sink pairing) so Rozinat conservation (p+m = c+r) holds by
+          // construction, not merely because the isEnabled re-check above guards it.
           missing += 1;
+          consumed += 1;
           haltedOnFailure = true;
           break;
         }
@@ -1941,6 +1976,7 @@ export async function executePowlWithTokenReplay(
           }
           const adj = aimd.onSuccess(serviceMs, {
             ttftMs: res?.ttftMs,
+            observedInFlight: Math.max(1, peakInFlightObserved),
             rpmHeadroomRatio: res?.rpmHeadroomRatio,
             tpmHeadroomRatio: res?.tpmHeadroomRatio,
             interArrivalMs
@@ -2064,7 +2100,14 @@ export async function executePowlWithTokenReplay(
             marking.set(p, (marking.get(p) ?? 0) + 1);
             produced += 1;
           }
-          const adj = aimd.onTransportBackpressure();
+          const adj = aimd.onTransportBackpressure(Math.max(1, inFlight.size));
+          const attempt = (backpressureAttempts.get(t.id) ?? 0) + 1;
+          backpressureAttempts.set(t.id, attempt);
+          const baseCooldownMs = options.backpressureCooldownMs ?? 0;
+          if (baseCooldownMs > 0) {
+            const waitMs = Math.min(30_000, Math.round(baseCooldownMs * Math.pow(2, attempt - 1)));
+            cooldownUntil.set(t.id, Date.now() + waitMs);
+          }
           emitEvent(
             "wip_backoff",
             [
@@ -2101,6 +2144,7 @@ export async function executePowlWithTokenReplay(
         }
       })();
       inFlight.add(job);
+      if (inFlight.size > peakInFlightObserved) peakInFlightObserved = inFlight.size;
       job.finally(() => inFlight.delete(job));
     }
 
@@ -2119,7 +2163,10 @@ export async function executePowlWithTokenReplay(
     marking.set(net.sinkPlace, sinkTokens - 1);
     consumed += 1;
   } else if (!haltedOnFailure) {
+    // A missing sink consumption still pairs with the consume count so the
+    // Rozinat identity p+m = c+r stays balanced (same pairing as reserve-missing).
     missing += 1;
+    consumed += 1;
   }
 
   let remaining = 0;

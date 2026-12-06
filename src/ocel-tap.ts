@@ -483,8 +483,17 @@ export interface DualLogJoinManifest {
   };
 }
 
+/** Path-safe join sidecar basename: the epoch id arrives from lease env
+ * (XAAS_EPOCH_ID), so URL punctuation and traversal separators are scrubbed
+ * before they can escape ZCODE_OCEL_DIR — same hostile class as
+ * sanitizeSessionFileId, minus the unknown fallback (the join builders refuse
+ * empty epoch ids already, keeping the name deterministic). */
 export function dualLogJoinBasename(epochId: string): string {
-  return `gall-work-${epochId}.join.json`;
+  const safe = epochId
+    .replace(/[/\\?%*:|"<>#&=]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "");
+  return `gall-work-${safe}.join.json`;
 }
 
 /**
@@ -947,16 +956,17 @@ export class OcelRecorder {
       finalText,
       finalDoc
     );
+    // Subject witness binds the constructor-time HEAD — the same sha the OCEL
+    // object graph carries — so a mid-session HEAD move cannot make the
+    // receipt describe a subject the sealed log does not commit to.
     const receiptIdentity = redactLeaseIdentityFields({
-      ...(this.identity.subjectCwd
-        ? { subject_sha: subjectHead(this.identity.subjectCwd) ?? "" }
+      ...(this.identity.subjectCwd && this.subjectSha
+        ? { subject_sha: this.subjectSha }
         : {}),
       ...(safeIdentity.workOrderIri ? { work_order_iri: safeIdentity.workOrderIri } : {}),
       ...(safeIdentity.epochId ? { epoch_id: safeIdentity.epochId } : {}),
       ...(safeIdentity.baseSha ? { base_sha: safeIdentity.baseSha } : {})
     });
-    // Drop empty subject_sha if scrub refused it.
-    if (receiptIdentity.subject_sha === "") delete receiptIdentity.subject_sha;
     const receipt: OcelTapReceipt = {
       session: sessionId,
       source: this.source,
@@ -1005,6 +1015,76 @@ function atomicWrite(path: string, text: string): void {
   const tmp = `${path}.tmp-${process.pid}`;
   writeFileSync(tmp, text);
   renameSync(tmp, path);
+}
+
+/** One sjira work-order transition destined for the sealed cycle OCEL. */
+export interface SjiraOcelTransition {
+  workOrderId: string;
+  outcome: string;
+  standing: string;
+  sha256Receipt: string;
+  /** ISO 8601 event time; defaults to seal time when absent. */
+  ts?: string;
+}
+
+/**
+ * Hand-built OCEL 2.0 document for one sjira cycle (not ontology-generated; see
+ * HANDWRITTEN.md). Objects: one `cycle`, one `work_order` per distinct id. Events:
+ * one `sjira.transition` per transition with `subject` (work_order) and `in_cycle`
+ * (cycle) relationships.
+ */
+export function buildSjiraOcelDoc(
+  transitions: readonly SjiraOcelTransition[],
+  cycleId = "cycle",
+  sealedAt = new Date().toISOString()
+): Record<string, unknown> {
+  const cycleObjectId = `cycle:${cycleId}`;
+  const woIds: string[] = [];
+  for (const t of transitions) if (!woIds.includes(t.workOrderId)) woIds.push(t.workOrderId);
+  const attrNames = ["outcome", "standing", "sha256Receipt"];
+  return {
+    objectTypes: [
+      { name: "work_order", attributes: [] },
+      { name: "cycle", attributes: [] }
+    ],
+    eventTypes: [
+      { name: "sjira.transition", attributes: attrNames.map((name) => ({ name, type: "string" })) }
+    ],
+    objects: [
+      { id: cycleObjectId, type: "cycle", attributes: [], relationships: [] },
+      ...woIds.map((id) => ({ id, type: "work_order", attributes: [], relationships: [] }))
+    ],
+    events: transitions.map((t, i) => ({
+      id: `${cycleId}-ev${i + 1}`,
+      type: "sjira.transition",
+      time: t.ts ?? sealedAt,
+      attributes: [
+        { name: "outcome", value: t.outcome },
+        { name: "standing", value: t.standing },
+        { name: "sha256Receipt", value: t.sha256Receipt }
+      ],
+      relationships: [
+        { objectId: t.workOrderId, qualifier: "subject" },
+        { objectId: cycleObjectId, qualifier: "in_cycle" }
+      ]
+    }))
+  };
+}
+
+/**
+ * Write `<dir>/sjira-<cycle>.jsonocel` atomically and return the sha256 of the exact
+ * bytes written (the text is serialized once; the same string is hashed and written).
+ */
+export function sealSjiraOcel(
+  dir: string,
+  cycleId: string,
+  transitions: readonly SjiraOcelTransition[]
+): { path: string; sha256: string } {
+  const text = JSON.stringify(buildSjiraOcelDoc(transitions, cycleId));
+  mkdirSync(dir, { recursive: true });
+  const path = join(dir, `sjira-${sanitizeSessionFileId(cycleId)}.jsonocel`);
+  atomicWrite(path, text);
+  return { path, sha256: sha256(text) };
 }
 
 /** ex4pm receipt.schema.json projection of a chain entry. */

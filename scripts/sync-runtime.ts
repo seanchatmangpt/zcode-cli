@@ -420,7 +420,7 @@ export function patchRuntimeOfficialMcpAvailability(runtime: string): string {
   if (runtime.includes(marker)) return runtime;
   const anchor = /await this\.closeRecord\(([A-Za-z_$][\w$]*)\),([A-Za-z_$][\w$]*)\.enabled===!1\)\{let ([A-Za-z_$][\w$]*)=this\.createStatus\(\2,"disabled"\);/gu;
   let matches = 0;
-  const patched = runtime.replace(anchor, (_, name: string, config: string, status: string) => {
+  let patched = runtime.replace(anchor, (_, name: string, config: string, status: string) => {
     matches += 1;
     const unavailable = `${config}.type==="http"&&${config}.auth?.type==="zcode_official"`
       + `&&${config}.auth.provider==="jwt_token"&&${config}.official!==void 0`
@@ -430,6 +430,20 @@ export function patchRuntimeOfficialMcpAvailability(runtime: string): string {
       + `{error:"Official MCP authentication is unavailable in this runtime (${marker}).",`
       + 'failureKind:"official_auth_unavailable"});';
   });
+  if (matches === 0) {
+    const v4Anchor = /if\(([A-Za-z_$][\w$]*)\.enabled===!1\)\{let ([A-Za-z_$][\w$]*)=this\.createStatus\(\1,"disabled"\);return this\.records\.set\(([A-Za-z_$][\w$]*),\{config:\1,status:\2,tools:\[\]\}\),this\.notifySnapshot\(\),await this\.closeRecord\(\3,/gu;
+    patched = runtime.replace(v4Anchor, (_, config: string, status: string, name: string) => {
+      matches += 1;
+      const unavailable = `${config}.type==="http"&&${config}.auth?.type==="zcode_official"`
+        + `&&${config}.auth.provider==="jwt_token"&&${config}.official!==void 0`
+        + "&&!this.officialMcpAuth?.trustedOrigins";
+      return `if(${config}.enabled===!1||(${unavailable})){`
+        + `let ${status}=this.createStatus(${config},"disabled",${config}.enabled===!1?void 0:`
+        + `{error:"Official MCP authentication is unavailable in this runtime (${marker}).",`
+        + 'failureKind:"official_auth_unavailable"});'
+        + `return this.records.set(${name},{config:${config},status:${status},tools:[]}),this.notifySnapshot(),await this.closeRecord(${name},`;
+    });
+  }
   if (matches !== 1) throw new Error("ZCode runtime is incompatible with the official MCP availability patch.");
   return patched;
 }
@@ -594,14 +608,14 @@ export function patchRuntimeMaxTurnsEnforcement(runtime: string): string {
     throw new Error("ZCode runtime is incompatible with the max turns patch (runRegularTurnLoop registration anchor missing).");
   }
   const loopHead = new RegExp(
-    "async function " + label[1].replace(/\$/g, "\\$") + "\\(e\\)\\{for\\(;;\\)\\{([A-Za-z_$][\\w$]*)\\(e\\.turnAbortSignal\\);let [A-Za-z_$][\\w$]*=e\\.turnRequestState\\.outputTokenContinuationCount>0,",
+    "async function " + label[1].replace(/\$/g, "\\$") + "\\(e\\)\\{for\\(;;\\)\\{([A-Za-z_$][\\w$]*\\(e\\.turnAbortSignal\\)(?:,[A-Za-z_$][\\w$]*\\(this,e\\))?);let [A-Za-z_$][\\w$]*=e\\.turnRequestState\\.outputTokenContinuationCount>0,",
     "u"
   );
   const loopMatch = loopHead.exec(runtime);
   if (!loopMatch || countRegExpMatches(runtime, loopHead) !== 1) {
     throw new Error("ZCode runtime is incompatible with the max turns patch (runRegularTurnLoop anchor missing).");
   }
-  const abortCheck = loopMatch[1];
+  const preamble = loopMatch[1]!;
   // Error factory located structurally: any function returning make(codes.ModelContextExceeded,...)
   // (stable error-code member), not a hardcoded minified name.
   const errorFactory = /function [A-Za-z_$][\w$]*\(e\)\{return ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\.ModelContextExceeded,/u.exec(runtime);
@@ -611,7 +625,7 @@ export function patchRuntimeMaxTurnsEnforcement(runtime: string): string {
   const [, makeError, codes] = errorFactory;
   const guard = `let $zMax=this.config?.maxTurns??Number(process.env.ZCODE_MAX_TURNS);if(typeof $zMax==="number"&&$zMax>0&&e.modelStepCount>=$zMax)throw ${makeError}(${codes}.ModelError,"Reached maximum number of turns ("+$zMax+").",{context:{reason:"error_max_turns",maxTurns:$zMax,modelStepCount:e.modelStepCount},recoverable:!1,retryable:!1});`;
   const head = loopMatch[0];
-  const patched = runtime.replace(head, head.replace(`${abortCheck}(e.turnAbortSignal);`, `${abortCheck}(e.turnAbortSignal);${guard}`));
+  const patched = runtime.replace(head, head.replace(`${preamble};`, `${preamble};${guard}`));
   if (!patched.includes('reason:"error_max_turns"')) {
     throw new Error("ZCode runtime max turns patch failed postcondition verification.");
   }
@@ -701,7 +715,7 @@ export function patchRuntimeTuiBridge(runtime: string): string {
   const activeTranscriptPattern = /sessionStore\.messages\(\{sessionID:([A-Za-z_$][\w$]*)\.sessionId\}\),[A-Za-z_$][\w$]*=await \1\.sessionStore\.getSession\(\1\.sessionId\);return/u;
   const activeTurnSteerPattern = /(\.steerTurn\(\{commandKind:([A-Za-z_$][\w$]*)\?\.commandKind,inputId:\2\?\.inputId,queryId:\2\?\.queryId,expectedTurnId:\2\?\.expectedTurnId,)(?:delivery:"guide",)?(?:pendingInputId:\2\?\.pendingInputId,)?input:/u;
   const activeTurnGuidePattern = /\.steerTurn\(\{commandKind:([A-Za-z_$][\w$]*)\?\.commandKind,inputId:\1\?\.inputId,queryId:\1\?\.queryId,expectedTurnId:\1\?\.expectedTurnId,delivery:"guide",pendingInputId:\1\?\.pendingInputId,input:/u;
-  const nativeActiveTurnSteerPattern = /([A-Za-z_$][\w$]*)\?\.delivery==="steer_active_turn".{0,700}?\.steerTurn\(\{commandKind:\1\?\.commandKind,delivery:[^,}]+,expectedTurnId:\1\?\.expectedTurnId,input:[^,}]+,(?:inputPresentation:[^,}]+,)?inputId:\1\?\.inputId,intent:.{1,160}?,queryId:\1\?\.queryId,/u;
+  const nativeActiveTurnSteerPattern = /([A-Za-z_$][\w$]*)\?\.delivery==="steer_active_turn".{0,700}?\.steerTurn\(\{(?:automationId:\1\?\.automationId,)?commandKind:\1\?\.commandKind,delivery:[^,}]+,expectedTurnId:\1\?\.expectedTurnId,input:[^,}]+,(?:inputPresentation:[^,}]+,)?inputId:\1\?\.inputId,intent:.{1,160}?,queryId:\1\?\.queryId,/u;
   const nativePromptAdmissionPattern = /\.runtime\.admitPrompt\([^{}]{0,500}\{\.\.\.([A-Za-z_$][\w$]*),delivery:[A-Za-z_$][\w$]*,traceContext:\1\?\.traceContext/u;
   const legacyStartedTurnResultPattern = /return ([A-Za-z_$][\w$]*)\.kind!=="started_turn"\?\1:([A-Za-z_$][\w$]*)\(\1\.result,([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\)/u;
   const supportsActiveTurnSteer = (value: string): boolean => (
@@ -1210,11 +1224,48 @@ function findFactoryRepository(scope: string): string | undefined {
   return match && match[4] === match[1] && match[5] === match[1] ? match[2] : undefined;
 }
 
+function patchRuntimeTuiLoginRefresh(runtime: string): string {
+  if (runtime.includes('refresh?.("cli-login")')) return runtime;
+  const loginBlockPattern = /configureApiKey:([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)=>([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\),"configureApiKey"\),login:([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)=>([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\),"login"\),loginBigmodel:([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)=>([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\),"loginBigmodel"\)/u;
+  const match = execWarmed(runtime, loginBlockPattern);
+  if (!match
+    || match[5] !== match[2]
+    || match[6] !== match[1]
+    || match[9] !== match[4]
+    || match[10] !== match[7]
+    || match[11] !== match[1]
+    || match[14] !== match[4]
+    || match[15] !== match[12]) {
+    return runtime;
+  }
+  const tail = runtime.slice(match.index + match[0].length, match.index + match[0].length + 800);
+  const appVar = /recordInputHistory:[A-Za-z_$][\w$]*\(async\([^)]*\)=>\{await ([A-Za-z_$][\w$]*)\?\.recordInputHistory\?\.\(/u.exec(tail)?.[1];
+  const owner = /saveDefaultModelSelection:[A-Za-z_$][\w$]*\(async [A-Za-z_$][\w$]*=>\{let [A-Za-z_$][\w$]*=await ([A-Za-z_$][\w$]*)\.providerRegistryRuntimePromise;/u.exec(tail)?.[1];
+  if (!appVar || !owner) return runtime;
+  const label = match[1]!;
+  const host = match[4]!;
+  const wrapLogin = (key: string, arg: string, fn: string): string => (
+    `${key}:${label}(async ${arg}=>{let $zRes=await ${fn}(${host},${arg});`
+    + `if(${owner}.providerRegistryRuntimePromise){let $zReg=await ${owner}.providerRegistryRuntimePromise;`
+    + `await $zReg?.accountSource?.refresh?.("cli-login");`
+    + `await $zReg?.runtime?.registryService?.refresh?.("cli-login")}`
+    + `if(${appVar}&&$zRes?.model)await ${appVar}.setModel?.($zRes.model);`
+    + `return $zRes},"${key}")`
+  );
+  const replacement = [
+    wrapLogin("configureApiKey", match[2]!, match[3]!),
+    wrapLogin("login", match[7]!, match[8]!),
+    wrapLogin("loginBigmodel", match[12]!, match[13]!)
+  ].join(",");
+  return runtime.slice(0, match.index) + replacement + runtime.slice(match.index + match[0].length);
+}
+
 export function patchRuntimeModelCatalogReload(runtime: string): string {
   runtime = runtime
     .replace("Use main, lite, or a provider/model id to switch the active session model.", "Use a provider/model id to switch the active session model.")
     .replace("/model [list|main|lite|provider/model]", "/model [list|provider/model]")
     .replace("Use /model <provider/model>, /model main, or /model lite.", "Use /model <provider/model> to switch this session.");
+  runtime = patchRuntimeTuiLoginRefresh(runtime);
   if (/reloadModelOptions:[A-Za-z_$][\w$]*\.reloadModelOptions/u.test(runtime)
     && runtime.includes(".reloadModelOptions=async()=>")) return runtime;
   // Warmed matches: Bun/JSC intermittently misses these anchors on a cold regex
@@ -1311,18 +1362,21 @@ export function patchRuntimeSharedConfig(runtime: string): string {
   // which regexes compiled before them.
   const loaderMatch = /([A-Za-z_$][\w$]*)=\(0,([A-Za-z_$][\w$]*)\.readFileSync\)\(([A-Za-z_$][\w$]*),"utf-8"\),([A-Za-z_$][\w$]*)=JSON\.parse\(([A-Za-z_$][\w$]*)\)/u.exec(runtime);
   const loader = loaderMatch && loaderMatch[5] === loaderMatch[1] ? loaderMatch : undefined;
-  const validation = loader && new RegExp(`let ([A-Za-z_$][\\w$]*)=([A-Za-z_$][\\w$]*)\\(([A-Za-z_$][\\w$]*)\\);return\\{config:([A-Za-z_$][\\w$]*)\\.config`, "u")
-    .exec(runtime.slice(loader.index, loader.index + 1000));
-  const validationValid = validation && validation[4] === validation[1] ? validation : undefined;
+  const validation = loader && new RegExp(
+    `let ([A-Za-z_$][\\w$]*)=([A-Za-z_$][\\w$]*)\\(([A-Za-z_$][\\w$]*)(?:,([^)]+))?\\);return\\{config:([A-Za-z_$][\\w$]*)\\.config`,
+    "u"
+  ).exec(runtime.slice(loader.index, loader.index + 1000));
+  const validationValid = validation && validation[5] === validation[1] ? validation : undefined;
   if (!file || !importer || !repository || !initImporter || !initRepository || !main || !loader || !validationValid) {
     throw new Error("ZCode runtime is incompatible with shared configuration (settings/migration anchors missing).");
   }
   const bridge = 'require(require("node:path").join(__dirname,"cli-config.cjs"))';
+  const extraValidationArgs = validationValid[4] ? `,${validationValid[4]}` : "";
   return runtime
     .replace(file[0], `${file[1]}="setting.json",${file[2]}="~/.zcode/cli"`)
     // Merge shared preferences after native file migrations have run, so a
     // plugin migration cannot accidentally persist inherited Desktop values.
-    .replace(validationValid![0], validationValid![0].replace(`${validationValid![2]}(${validationValid![3]})`, `${validationValid![2]}(${bridge}.mergeDesktopSettings(${validationValid![3]},${loader![3]},process.env))`))
+    .replace(validationValid[0], validationValid[0].replace(`${validationValid[2]}(${validationValid[3]}${extraValidationArgs})`, `${validationValid[2]}(${bridge}.mergeDesktopSettings(${validationValid[3]},${loader[3]},process.env)${extraValidationArgs})`))
     .replace(main[0], `${main[0]}if(process.env.ZCODE_CLI_MIGRATE_CONFIG==="1"){try{${initRepository}();${initImporter}();await ${bridge}.migrateLegacyProviders({Repository:${repository[1]},importLegacy:${importer[1]},env:process.env})}catch($zError){process.stderr.write(($zError instanceof Error?$zError.message:"CLI configuration migration failed")+"\\n"),process.exitCode=1}return}`);
 }
 
@@ -1334,11 +1388,21 @@ export function patchRuntimeSessionModelRecovery(runtime: string): string {
   // runtime can spuriously miss (every anchor of this patch missed on a real
   // 3.14.1 bundle under Bun/JSC), so all three anchors are warmed.
   const facade = execWarmed(runtime, /getModelOption:([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)=>[A-Za-z_$][\w$]*\(([A-Za-z_$][\w$]*)\.providerRegistry,\2\),"getModelOption"\)/u);
-  const restore = execWarmed(runtime, /let ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)&&([A-Za-z_$][\w$]*)\.validateSelection\(\2\);return ([A-Za-z_$][\w$]*)\(\)\.setSessionModelSelection\(\1\?\.ok\?\2:void 0\),\2\},"restorePersistedModelSelection"/u);
+  const restoreMatch = execWarmed(
+    runtime,
+    /let ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)&&([A-Za-z_$][\w$]*)\.validateSelection\(([A-Za-z_$][\w$]*)\);return (?:[^;]{0,400}?,)?([A-Za-z_$][\w$]*)\(\)\.setSessionModelSelection\(([A-Za-z_$][\w$]*)\?\.ok\?([A-Za-z_$][\w$]*):void 0\)(?:,[A-Za-z_$][\w$]*\?\.set\([A-Za-z_$][\w$]*\?\.ok\?[A-Za-z_$][\w$]*:void 0\))?,([A-Za-z_$][\w$]*)\},"restorePersistedModelSelection"/u
+  );
+  const restore = restoreMatch
+    && restoreMatch[4] === restoreMatch[2]
+    && restoreMatch[6] === restoreMatch[1]
+    && restoreMatch[7] === restoreMatch[2]
+    && restoreMatch[8] === restoreMatch[2]
+    ? restoreMatch
+    : null;
   const boundary = execWarmed(runtime, /([A-Za-z_$][\w$]*)\(async ([A-Za-z_$][\w$]*)=>\{await ([A-Za-z_$][\w$]*)\.prepareUserExecutionBoundary\(\2\)\},"preparePromptBoundary"\)/u);
   if (!facade || !restore || !boundary) throw new Error("ZCode runtime is incompatible with session model recovery (restore/facade anchors missing).");
   const helper = 'require(require("node:path").join(__dirname,"cli-config.cjs"))';
-  const context = facade[3], getRuntime = `${restore[4]}()`, inputContext = boundary[3], inputOptions = boundary[2];
+  const context = facade[3], getRuntime = `${restore[5]}()`, inputContext = boundary[3], inputOptions = boundary[2];
   return runtime
     .replace(facade[0], `${facade[0]},readSessionModelState:${facade[1]}(async()=>await ${helper}.readSessionModelState({registry:${context}.providerRegistry,sessionStore:${context}.sessionStore,sessionId:${context}.sessionId}),"readSessionModelState")`)
     .replace(restore[0], restore[0].replace(";return ", `;${getRuntime}.${marker}={selection:${restore[2]},registry:${restore[3]}};return `))
@@ -1347,9 +1411,9 @@ export function patchRuntimeSessionModelRecovery(runtime: string): string {
 
 export function patchRuntimeTuiExecutionState(runtime: string): string {
   if (runtime.includes('"readExecutionState"') && runtime.includes('"setPlanEnabled"')) return runtime;
-  const modes = /\["plan","build","edit","yolo"\](;[A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*,"formatAvailableCommandCenterModes"\))/u;
+  const modes = /\["plan","build","edit",(?:"guarded",)?"yolo"\](;[A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*,"formatAvailableCommandCenterModes"\))/u;
   const getter = /getMode:([A-Za-z_$][\w$]*)\(\(\)=>([A-Za-z_$][\w$]*)\.runtime\.getMode\(\),"getMode"\)/u.exec(runtime);
-  const setter = /setMode:[A-Za-z_$][\w$]*\(async ([A-Za-z_$][\w$]*)=>\{let ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.runtime\.getMode\(\);/u.exec(runtime);
+  const setter = /setMode:[A-Za-z_$][\w$]*\(async ([A-Za-z_$][\w$]*)=>\{let ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.runtime\.getMode\(\)[;,]/u.exec(runtime);
   if (!modes.test(runtime) || !getter || !setter || !runtime.includes("getPlanEnabled")) {
     throw new Error("ZCode runtime is incompatible with the TUI execution state bridge.");
   }
@@ -1360,11 +1424,18 @@ export function patchRuntimeTuiExecutionState(runtime: string): string {
   if (!runtime.includes(update) || !runtime.includes(result)) throw new Error("ZCode runtime is incompatible with the TUI execution state result.");
   return runtime
     .replace(modes, '["build","edit","yolo"]$1')
+    .replace("/mode [plan|build|edit|yolo|guarded]", "/mode [build|edit|yolo]")
     .replace("/mode [plan|build|edit|yolo]", "/mode [build|edit|yolo]")
+    .replaceAll("Switchable modes are plan, build, edit, yolo, and guarded.", "Switchable modes are build, edit, and yolo.")
     .replaceAll("build, edit, plan, or yolo", "build, edit, or yolo")
+    .replaceAll(String.raw`build\u3001edit\u3001plan\u3001yolo \u6216 guarded`, String.raw`build\u3001edit\u3001yolo \u6216 guarded`)
     .replaceAll(String.raw`build\u3001edit\u3001plan \u6216 yolo`, String.raw`build\u3001edit \u6216 yolo`)
-    .replace(/if\(([A-Za-z_$][\w$]*)==="build"\|\|\1==="plan"\|\|\1==="edit"\|\|\1==="yolo"\)return \1;throw new Error\(`Unsupported --mode value:/u,
-      'if($1==="build"||$1==="edit"||$1==="yolo")return $1;throw new Error(`Unsupported --mode value:')
+    .replace(
+      /if\(([A-Za-z_$][\w$]*)==="build"\|\|\1==="plan"\|\|\1==="edit"\|\|\1==="yolo"(\|\|\1==="guarded")?\)return \1;throw new Error\(`Unsupported --mode value:/u,
+      (_match, variable: string, guarded: string | undefined) =>
+        `if(${variable}==="build"||${variable}==="edit"||${variable}==="yolo"${guarded ?? ""})return ${variable};throw new Error(\`Unsupported --mode value:`
+    )
+    .replace("Supported modes: build, edit, plan, yolo, guarded.", "Supported modes: build, edit, yolo, guarded. Use /plan in the TUI to toggle planning.")
     .replace("Supported modes: build, edit, plan, yolo.", "Supported modes: build, edit, yolo. Use /plan in the TUI to toggle planning.")
     .replace(getter[0], `${getter[0]},readExecutionState:${label}(async()=>{await ${context}.prepareResume();return ${state}},"readExecutionState"),setPlanEnabled:${label}(async $zEnabled=>{await ${context}.prepareResume();await ${context}.runtime.setExecutionState({planEnabled:$zEnabled},${context}.traceContext);return ${state}},"setPlanEnabled")`)
     .replace(setter[0], setter[0].replace("=>{", `=>{await ${setter[3]}.prepareResume();`))
@@ -1403,8 +1474,16 @@ export function patchRuntimeOAuthHttpErrors(runtime: string): string {
 
 /** Avoid Undici rejecting bodies on the Fetch statuses that must be bodyless. */
 export function hasRuntimeHttpNoContentGuard(runtime: string): boolean {
-  return /([A-Za-z_$][\w$]*)\.statusCode===204\|\|\1\.statusCode===205\|\|\1\.statusCode===304\?void 0:/u
-    .test(runtime);
+  if (/([A-Za-z_$][\w$]*)\.statusCode===204\|\|\1\.statusCode===205\|\|\1\.statusCode===304\?void 0:/u.test(runtime)) {
+    return true;
+  }
+  const native = execWarmed(
+    runtime,
+    /let ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.has\([A-Za-z_$][\w$]*\);return ([A-Za-z_$][\w$]*)&&[A-Za-z_$][\w$]*\.resume\(\),\{body:([A-Za-z_$][\w$]*)\?null:[A-Za-z_$][\w$]*\.Readable\.toWeb\(/u
+  );
+  if (!native || native[3] !== native[1] || native[4] !== native[1]) return false;
+  const setName = escapeRegExpName(native[2]!);
+  return new RegExp(`${setName}=new Set\\(\\[[^\\]]*\\b204\\b[^\\]]*\\b205\\b[^\\]]*\\b304\\b[^\\]]*\\]\\)`, "u").test(runtime);
 }
 
 export function patchRuntimeHttpNoContent(runtime: string): string {
@@ -1429,12 +1508,38 @@ export const sqliteBusyTimeoutMs = 10_000;
 
 const runtimeSqliteBusyTimeoutPragma = `pragma busy_timeout = ${sqliteBusyTimeoutMs}`;
 
-/** Verify both successful store-open paths, not an unrelated pragma string. */
+const unifiedSqliteOpenUnpatchedPattern = /try\{let ([A-Za-z_$][\w$]*)=await ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\?\?\{lockWaitTimeoutMs:([A-Za-z_$][\w$]*)\}\);return new ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)\}catch/gu;
+
+function findUnifiedSqliteOpenMatches(runtime: string, patched: boolean): RegExpExecArray[] {
+  const pragma = escapeRegExpName(runtimeSqliteBusyTimeoutPragma);
+  const pattern = patched
+    ? new RegExp(
+      `try\\{let ([A-Za-z_$][\\w$]*)=await ([A-Za-z_$][\\w$]*)\\(([A-Za-z_$][\\w$]*),([A-Za-z_$][\\w$]*),([A-Za-z_$][\\w$]*)\\?\\?\\{lockWaitTimeoutMs:([A-Za-z_$][\\w$]*)\\}\\);return ([A-Za-z_$][\\w$]*)\\.exec\\("${pragma}"\\),new ([A-Za-z_$][\\w$]*)\\(([A-Za-z_$][\\w$]*),([A-Za-z_$][\\w$]*),([A-Za-z_$][\\w$]*),([A-Za-z_$][\\w$]*)\\)\\}catch`,
+      "gu"
+    )
+    : new RegExp(unifiedSqliteOpenUnpatchedPattern.source, unifiedSqliteOpenUnpatchedPattern.flags);
+  pattern.test(runtime);
+  pattern.lastIndex = 0;
+  const valid: RegExpExecArray[] = [];
+  for (const match of runtime.matchAll(pattern)) {
+    if (patched) {
+      if (match[7] === match[3] && match[9] === match[3] && match[10] === match[4] && match[12] === match[1]) {
+        valid.push(match);
+      }
+    } else if (match[8] === match[3] && match[9] === match[4] && match[11] === match[1]) {
+      valid.push(match);
+    }
+  }
+  return valid;
+}
+
+/** Verify both successful store-open paths (or unified 4.0+ async open), not an unrelated pragma string. */
 export function hasRuntimeSqliteBusyTimeout(runtime: string): boolean {
   const pragma = escapeRegExpName(runtimeSqliteBusyTimeoutPragma);
   const sync = new RegExp(`try\\{[A-Za-z_$][\\w$]*!==[A-Za-z_$][\\w$]*&&\\([A-Za-z_$][\\w$]*\\(this\\.db,this\\.dbPath,[A-Za-z_$][\\w$]*\\),this\\.db\\.exec\\("${pragma}"\\)\\)\\}catch`, "gu");
   const startup = new RegExp(`try\\{return await [A-Za-z_$][\\w$]*\\(([A-Za-z_$][\\w$]*)\\.db,\\1\\.dbPath,[A-Za-z_$][\\w$]*\\),\\1\\.db\\.exec\\("${pragma}"\\),\\1\\}catch`, "gu");
-  return countRegExpMatches(runtime, sync) === 1 && countRegExpMatches(runtime, startup) === 1;
+  return (countRegExpMatches(runtime, sync) === 1 && countRegExpMatches(runtime, startup) === 1)
+    || findUnifiedSqliteOpenMatches(runtime, true).length === 1;
 }
 
 /**
@@ -1449,18 +1554,28 @@ export function patchRuntimeSqliteBusyTimeout(runtime: string): string {
   if (hasRuntimeSqliteBusyTimeout(runtime)) return runtime;
   const sync = /try\{([A-Za-z_$][\w$]*)!==([A-Za-z_$][\w$]*)&&([A-Za-z_$][\w$]*)\(this\.db,this\.dbPath,([A-Za-z_$][\w$]*)\)\}catch/gu;
   const startup = /try\{return await ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\.db,\2\.dbPath,([A-Za-z_$][\w$]*)\),\2\}catch/gu;
-  if (countRegExpMatches(runtime, sync) !== 1 || countRegExpMatches(runtime, startup) !== 1) {
-    throw new Error("ZCode runtime is incompatible with the SQLite busy-timeout patch (store migration anchors missing or ambiguous).");
+  if (countRegExpMatches(runtime, sync) === 1 && countRegExpMatches(runtime, startup) === 1) {
+    const patched = runtime.replace(
+      sync,
+      (_match, mode: string, deferred: string, migrate: string, timeout: string) => `try{${mode}!==${deferred}&&(${migrate}(this.db,this.dbPath,${timeout}),this.db.exec("${runtimeSqliteBusyTimeoutPragma}"))}catch`
+    ).replace(
+      startup,
+      (_match, migrate: string, store: string, options: string) => `try{return await ${migrate}(${store}.db,${store}.dbPath,${options}),${store}.db.exec("${runtimeSqliteBusyTimeoutPragma}"),${store}}catch`
+    );
+    if (!hasRuntimeSqliteBusyTimeout(patched)) throw new Error("SQLite busy-timeout patch failed postcondition verification.");
+    return patched;
   }
-  const patched = runtime.replace(
-    sync,
-    (_match, mode: string, deferred: string, migrate: string, timeout: string) => `try{${mode}!==${deferred}&&(${migrate}(this.db,this.dbPath,${timeout}),this.db.exec("${runtimeSqliteBusyTimeoutPragma}"))}catch`
-  ).replace(
-    startup,
-    (_match, migrate: string, store: string, options: string) => `try{return await ${migrate}(${store}.db,${store}.dbPath,${options}),${store}.db.exec("${runtimeSqliteBusyTimeoutPragma}"),${store}}catch`
-  );
-  if (!hasRuntimeSqliteBusyTimeout(patched)) throw new Error("SQLite busy-timeout patch failed postcondition verification.");
-  return patched;
+  const unifiedMatches = findUnifiedSqliteOpenMatches(runtime, false);
+  if (unifiedMatches.length === 1) {
+    const match = unifiedMatches[0]!;
+    const patched = runtime.replace(
+      match[0],
+      `try{let ${match[1]}=await ${match[2]}(${match[3]},${match[4]},${match[5]}??{lockWaitTimeoutMs:${match[6]}});return ${match[3]}.exec("${runtimeSqliteBusyTimeoutPragma}"),new ${match[7]}(${match[3]},${match[4]},${match[10]},${match[1]})}catch`
+    );
+    if (!hasRuntimeSqliteBusyTimeout(patched)) throw new Error("SQLite busy-timeout patch failed postcondition verification.");
+    return patched;
+  }
+  throw new Error("ZCode runtime is incompatible with the SQLite busy-timeout patch (store migration anchors missing or ambiguous).");
 }
 
 /**
@@ -1898,13 +2013,17 @@ export function patchRuntimeZaiDesktopOAuth(runtime: string): string {
   }
   const originalFunction = runtime.slice(functionStart, nextFunction);
   const prefix = /^async function ([A-Za-z_$][\w$]*)\(e=\{\}\)\{/u.exec(originalFunction);
-  const abortHelper = /;([A-Za-z_$][\w$]*)\(e\.abortSignal\);let/u.exec(originalFunction)?.[1];
+  const abortHelper = /(?:;|try\{)([A-Za-z_$][\w$]*)\((?:e\.abortSignal|[A-Za-z_$][\w$]*)\);let/u.exec(originalFunction)?.[1];
   const credentialStore = /e\.credentialStore\?\?([A-Za-z_$][\w$]*)\(\{env:[A-Za-z_$][\w$]*\}\)/u.exec(originalFunction)?.[1];
   const loginError = /new ([A-Za-z_$][\w$]*)\("credential_write_failed"/u.exec(originalFunction)?.[1];
-  const apiKeyResolverMatch = /await ([A-Za-z_$][\w$]*)\(\{accessToken:[^,]+,env:[^,]+,httpClient:e\.httpClient,family:"zai"/u.exec(originalFunction);
+  const apiKeyResolverMatch = /([A-Za-z_$][\w$]*)\(\{accessToken:[^,]+,env:[^,]+,httpClient:e\.httpClient,family:(?:"zai"|[A-Za-z_$][\w$]*)/u.exec(originalFunction);
   const apiKeyResolver = apiKeyResolverMatch?.[1];
-  const configWriter = /await ([A-Za-z_$][\w$]*)\(\{accountIdentity:[^,]+\.user\.user_id,apiKey:[^,]+,credentialStore:[^,]+,env:[^,]+,personalProviderConfigPath:e\.personalProviderConfigPath,providerId:"zai"\}\)/u.exec(originalFunction)?.[1];
-  const httpClientFactory = /e\.httpClient\?\?([A-Za-z_$][\w$]*)\([A-Za-z_$][\w$]*\),[A-Za-z_$][\w$]*=e\.state\?\?/u.exec(runtime)?.[1];
+  const legacyConfigWriter = /await ([A-Za-z_$][\w$]*)\(\{accountIdentity:[^,]+\.user\.user_id,apiKey:[^,]+,credentialStore:[^,]+,env:[^,]+,personalProviderConfigPath:e\.personalProviderConfigPath,providerId:"zai"\}\)/u.exec(originalFunction)?.[1];
+  const v4ConfigWriter = /([A-Za-z_$][\w$]*)\(\{accountIdentity:[^,]+,authSource:"oauth",commitGuard:[^,]+,credentialStore:[^,]+,env:[^,]+,personalProviderConfigPath:e\.personalProviderConfigPath,providerId:[A-Za-z_$][\w$]*\}\)/u.exec(originalFunction)?.[1];
+  const configWriter = legacyConfigWriter ?? v4ConfigWriter;
+  const isV4OAuth = !legacyConfigWriter && Boolean(v4ConfigWriter);
+  const httpClientFactory = /e\.httpClient\?\?([A-Za-z_$][\w$]*)\([A-Za-z_$][\w$]*\),[A-Za-z_$][\w$]*=e\.state\?\?/u.exec(runtime)?.[1]
+    ?? /[A-Za-z_$][\w$]*\(([A-Za-z_$][\w$]*),"createDefaultHttpClient"\)/u.exec(runtime)?.[1];
   if (!prefix || !abortHelper || !credentialStore || !loginError
     || !apiKeyResolver || !configWriter || !httpClientFactory) {
     throw new Error("ZCode runtime is incompatible with the Desktop OAuth patch (dependency anchor missing).");
@@ -1930,9 +2049,18 @@ export function patchRuntimeZaiDesktopOAuth(runtime: string): string {
     "let $zData=$zEnvelope.data,$zAccessToken=$zData?.zai?.access_token,$zJwtToken=$zData?.token,$zUser=$zData?.user;",
     `if(typeof $zAccessToken!=="string"||typeof $zJwtToken!=="string"||!$zUser||typeof $zUser!=="object")throw new ${loginError}("token_exchange_failed","Z.AI token response is missing credentials or user data.");`,
     `${abortHelper}(e.abortSignal);`,
-    `try{await $zStore.saveZaiLoginCredentials({accessToken:$zAccessToken,jwtToken:$zJwtToken,user:$zUser})}catch($zError){throw new ${loginError}("credential_write_failed","Login succeeded but writing credentials failed.",{cause:$zError})}`,
-    `let $zApiKey=await ${apiKeyResolver}({accessToken:$zAccessToken,env:$zEnv,httpClient:$zHttp,family:"zai",resolver:e.apiKeyResolver}),$zConfig;`,
-    `try{$zConfig=await ${configWriter}({accountIdentity:$zUser.user_id,apiKey:$zApiKey,credentialStore:$zStore,env:$zEnv,personalProviderConfigPath:e.personalProviderConfigPath,providerId:"zai"})}catch($zError){throw new ${loginError}("config_update_failed","Login succeeded but updating ZCode config failed.",{cause:$zError})}`,
+    ...(isV4OAuth
+      ? [
+        "let $zGuard=await $zStore.captureRecoveryGuard?.();",
+        `try{let $zSave=()=>${"$zStore"}.saveZaiLoginCredentials({accessToken:$zAccessToken,jwtToken:$zJwtToken,user:$zUser});await($zGuard?$zGuard.run($zSave):$zSave())}catch($zError){throw new ${loginError}("credential_write_failed","Login succeeded but writing credentials failed.",{cause:$zError})}`,
+        `let $zApiKey=await ${apiKeyResolver}({accessToken:$zAccessToken,env:$zEnv,httpClient:$zHttp,family:"zai",resolver:e.apiKeyResolver,signal:e.abortSignal}),$zConfig;`,
+        `try{let $zPersist=()=>${configWriter}({accountIdentity:$zUser.user_id,authSource:"oauth",commitGuard:$zGuard?.commit,credentialStore:$zStore,env:$zEnv,personalProviderConfigPath:e.personalProviderConfigPath,providerId:"zai"});$zConfig=await($zGuard?$zGuard.run($zPersist):$zPersist())}catch($zError){throw new ${loginError}("config_update_failed","Login succeeded but updating ZCode config failed.",{cause:$zError})}`
+      ]
+      : [
+        `try{await $zStore.saveZaiLoginCredentials({accessToken:$zAccessToken,jwtToken:$zJwtToken,user:$zUser})}catch($zError){throw new ${loginError}("credential_write_failed","Login succeeded but writing credentials failed.",{cause:$zError})}`,
+        `let $zApiKey=await ${apiKeyResolver}({accessToken:$zAccessToken,env:$zEnv,httpClient:$zHttp,family:"zai",resolver:e.apiKeyResolver}),$zConfig;`,
+        `try{$zConfig=await ${configWriter}({accountIdentity:$zUser.user_id,apiKey:$zApiKey,credentialStore:$zStore,env:$zEnv,personalProviderConfigPath:e.personalProviderConfigPath,providerId:"zai"})}catch($zError){throw new ${loginError}("config_update_failed","Login succeeded but updating ZCode config failed.",{cause:$zError})}`
+      ]),
     'return{configPath:$zConfig.path,credentialsPath:$zStore.filePath,model:$zConfig.mainModel,providerId:"zai",user:$zUser}',
     "}"
   ].join("");
@@ -2014,9 +2142,11 @@ export function patchRuntimeLoginModelDefaults(runtime: string): string {
     const input = prefix[1];
     let patched = runtime.includes("let $zConfiguredDefault=") ? runtime : runtime.replace(prefix[0], `${prefix[0]}if(${input}.configuredDefault&&!${input}.configuredDefault.options?.reasoningLevel){let $zConfiguredDefault=${complete}(${input}.registry,${input}.configuredDefault);if($zConfiguredDefault)${input}={...${input},configuredDefault:{...${input}.configuredDefault,options:{...${input}.configuredDefault.options,...$zConfiguredDefault.options}}}}`);
     if (!patched.includes("let $zSelectedModel=")) {
-      const setter = /return ([A-Za-z_$][\w$]*)\.runtime\.setSessionModelSelection\(([A-Za-z_$][\w$]*)\),[A-Za-z_$][\w$]*\?\.transient/u.exec(patched);
-      if (!setter) throw new Error("ZCode runtime is incompatible with login model defaults (registry model switch anchor missing).");
-      const [, context, selection] = setter;
+      const setter = /return (?:[A-Za-z_$][\w$]*\.cliDefaultSelection&&![A-Za-z_$][\w$]*\?\.transient\?[A-Za-z_$][\w$]*\.cliDefaultSelection\.set\(([A-Za-z_$][\w$]*)\):)?([A-Za-z_$][\w$]*)\.runtime\.setSessionModelSelection\(([A-Za-z_$][\w$]*)\),(?:[A-Za-z_$][\w$]*\.runtime\.markContextCompositionChanged\(\),)?[A-Za-z_$][\w$]*\?\.transient/u.exec(patched);
+      if (!setter || (setter[1] && setter[1] !== setter[3])) {
+        throw new Error("ZCode runtime is incompatible with login model defaults (registry model switch anchor missing).");
+      }
+      const [, , context, selection] = setter;
       patched = patched.replace(setter[0], `if(!${selection}.options?.reasoningLevel){let $zSelectedModel=${complete}(${context}.providerRegistry.getView(),${selection});if($zSelectedModel)${selection}={...${selection},options:{...${selection}.options,...$zSelectedModel.options}}}${setter[0]}`);
     }
     return patched;

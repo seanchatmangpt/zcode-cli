@@ -1,0 +1,14 @@
+{
+  "schema": "zcode.powl.run_receipt/1",
+  "workflowId": "inverse-chicago-20-agents",
+  "standing": "ALIVE",
+  "exitCode": 0,
+  "fitness": 1,
+  "soundTermination": true,
+  "equilibriumWip": 11,
+  "ocelSha256": "c7084df8013b6d57b43b1c42fda4011b19c987247df838138e3213a2875a5f36",
+  "ocelPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.ocel.json",
+  "xaasOcelPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.xaas-ocel2.json",
+  "mermaidPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.ocel.mmd",
+  "outDir": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents"
+}

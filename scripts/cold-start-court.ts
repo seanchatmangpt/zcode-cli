@@ -13,16 +13,30 @@
  * Usage: bun scripts/cold-start-court.ts
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const REPO = resolve(import.meta.dir, "..");
+const REPO = (() => {
+  try {
+    return resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  } catch {
+    return resolve(process.cwd());
+  }
+})();
+
+/** xaas checkout root (holds docs/sjira and receipts); no hardcoded fallback. */
+const XAAS_DIR = process.env.ZCODE_XAAS_DIR ?? "";
+if (XAAS_DIR === "" || !existsSync(XAAS_DIR)) {
+  console.log(`LOUD_SKIP: ZCODE_XAAS_DIR not set or missing (${XAAS_DIR})`);
+  process.exit(3);
+}
 const RECEIPTS_DIR = join(REPO, "receipts", "v26.9.22");
 const RECEIPT_PATH = join(RECEIPTS_DIR, "g2-cold-start.json");
 
 /** Repos the cold start must resolve from durable state alone (fixed manifest, no discovery). */
 const REPOS = [
-  "/Users/sac/dev/zcode-cli",
-  "/Users/sac/xaas",
+  REPO,
+  XAAS_DIR,
   "/Users/sac/ggen_igniter",
   "/Users/sac/ggen-marketplace",
   "/Users/sac/ash_a2a",
@@ -35,11 +49,11 @@ const REPOS = [
 
 /** Required canonical artifacts: absence of any drops standing. Receipts dirs are observed if present. */
 const TTL_ARTIFACTS = [
-  "/Users/sac/dev/zcode-cli/docs/sjira/v26.9.22/work-orders.ttl",
-  "/Users/sac/dev/zcode-cli/docs/sjira/v26.9.22/stop-court.ttl",
+  join(REPO, "docs/sjira/v26.9.22/work-orders.ttl"),
+  join(REPO, "docs/sjira/v26.9.22/stop-court.ttl"),
 ];
-const INDEX_ARTIFACT = "/Users/sac/xaas/docs/sjira/v26.9.22/index.json";
-const RECEIPT_DIRS = [join(REPO, "receipts", "v26.9.22"), "/Users/sac/xaas/receipts/v26.9.22"];
+const INDEX_ARTIFACT = join(XAAS_DIR, "docs/sjira/v26.9.22/index.json");
+const RECEIPT_DIRS = [join(REPO, "receipts", "v26.9.22"), join(XAAS_DIR, "receipts/v26.9.22")];
 
 type RepoEntry =
   | { path: string; resolved: true; branch: string; head: string; subject: string }

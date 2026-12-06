@@ -2182,15 +2182,16 @@ class ZCodeTui {
       this.mode = result.mode;
     }
     if (typeof result.planEnabled === "boolean") this.planEnabled = result.planEnabled;
-    if (appliesToSetting(settingTarget, "model")
-      && result.model !== undefined) {
+    const hasModel = result.model !== undefined
+      && (typeof result.model !== "string" || result.model.trim().length > 0);
+    if (appliesToSetting(settingTarget, "model") && hasModel) {
       this.model = modelLabel(result.model);
       this.sessionModelIssue = undefined;
     }
     if (typeof result.loginRequired === "boolean") {
       this.setLoginRequired(result.loginRequired);
       if (!result.loginRequired
-        && result.model === undefined
+        && !hasModel
         && appliesToSetting(settingTarget, "model")) {
         const access = await readConfiguredModelAccess();
         if (access) this.model = access.model;

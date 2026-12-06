@@ -1,0 +1,123 @@
+{
+  "id": "aleph-v27-continue",
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v27-continue",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "verify-A1-A4",
+        "label": "Verify Wave 1 + PGM-A1..A4 deliverables already built on disk",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A5-arcus-smalt-weld",
+        "label": "Implement Aleph-Arcus-Smalt .aod parity & (3,4) RAID kill-1 verifier scripts/verify_arcus_smalt_weld.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/verify_arcus_smalt_weld.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A6-doctor-sgi",
+        "label": "Implement 1-page executive doctor --sgi receipt mode in wrappers/cli/fmam.mjs and crates/fmam-cli/src/doctor.rs",
+        "objectType": "Artifact",
+        "targetFile": "wrappers/cli/fmam.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A7-swbn-intune",
+        "label": "Implement Managed IWA .swbn + Intune WebAppInstallForceList + P28-SIL packer scripts/pack_swbn_intune.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/pack_swbn_intune.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-run-aleph-court",
+        "label": "Run independent Chicago court tests/aleph_v27_court.mjs",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-dflss-47ops-capstone",
+        "label": "Execute all 47 DfLSS opcodes + 0x042F canary + 0x043F capstone",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-mcp-parity",
+        "label": "Verify MCP parity via fmam_mcp.mjs (0x041F upper_only)",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["verify-A1-A4", "PGM-A5-arcus-smalt-weld"],
+      ["PGM-A5-arcus-smalt-weld", "PGM-A6-doctor-sgi"],
+      ["PGM-A6-doctor-sgi", "PGM-A7-swbn-intune"],
+      ["PGM-A7-swbn-intune", "W3-run-aleph-court"],
+      ["W3-run-aleph-court", "W3-dflss-47ops-capstone"],
+      ["W3-dflss-47ops-capstone", "W3-mcp-parity"]
+    ]
+  },
+  "executors": {
+    "verify-A1-A4": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "bash",
+        "-c",
+        "cd /Users/sac/fmam && test -s wit/aleph.wit && node --check tests/aleph_v27_court.mjs && node --test hosts/browser/aleph_v27_shell.test.mjs && node scripts/bench_aod.mjs >/dev/null && node scripts/bench_aoq1.mjs >/dev/null"
+      ],
+      "timeoutMs": 60000
+    },
+    "PGM-A5-arcus-smalt-weld": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Read tests/aleph_v27_court.mjs first to see the exact assertions expected for scripts/verify_arcus_smalt_weld.mjs. Implement scripts/verify_arcus_smalt_weld.mjs verifying .aod 0x9F1AC401 header parity across /Users/sac/fmam, /Users/sac/arcus, and /Users/sac/smalt plus real (3,4) XOR RAID kill-1 recovery proof via dist/fmam.wasm / otp/ (exit codes: 0 ALIVE, 1 REFUSED, 2 MISSING, 3 LOUD_SKIP). Verify live with `node scripts/verify_arcus_smalt_weld.mjs`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A6-doctor-sgi": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Read tests/aleph_v27_court.mjs first to see the exact assertions expected for `wrappers/cli/fmam.mjs doctor --sgi`. Add `--sgi` 1-page executive Silicon Graphics Index receipt mode to `wrappers/cli/fmam.mjs` (`doctor --sgi`) and `crates/fmam-cli/src/doctor.rs` (computing 5-axis sgi_geo and sgi_econ, live dist/fmam.wasm & dist/fmam.wasm.br sizes, dist/SHA256SUMS digest check, and live 0x041F upper_only Cpu probe). CRITICAL: inside ~/fmam NEVER call bare `cargo` — always use `scripts/cargo_serial.sh check -p fmam-cli`. Verify with `node wrappers/cli/fmam.mjs doctor --sgi && scripts/cargo_serial.sh check -p fmam-cli`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A7-swbn-intune": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Read tests/aleph_v27_court.mjs first to see the exact assertions expected for scripts/pack_swbn_intune.mjs and packages/intune-iwa/. Implement scripts/pack_swbn_intune.mjs generating Managed Edge/Chrome IWA .swbn metadata manifest, Intune WebAppInstallForceList MDM policy JSON, and 1-page Mutual-NDA Commercial Release + P28-SIL v3.0 0x0404 meter template into packages/intune-iwa/ with SHA-256 digests. Verify live with `node scripts/pack_swbn_intune.mjs`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "W3-run-aleph-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/aleph_v27_court.mjs"],
+      "timeoutMs": 120000
+    },
+    "W3-dflss-47ops-capstone": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "node",
+        "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs",
+        "--all",
+        "--out",
+        "/Users/sac/zcode-cli/out/aleph-v27-build-p2/workbook"
+      ],
+      "timeoutMs": 120000
+    },
+    "W3-mcp-parity": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_dflss_call",
+      "arguments": {
+        "op": 1055,
+        "input": {
+          "data": [5.4, 7.8, 9.5, 10.0, 10.2, 11.1, 12.5],
+          "usl": 1000.0,
+          "spec_mode": "upper_only"
+        }
+      }
+    }
+  }
+}

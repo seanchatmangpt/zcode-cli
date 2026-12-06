@@ -1,0 +1,46 @@
+%% aleph-v27-continue
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v27_continue["wf:aleph-v27-continue (Workflow: REFUSED)"]
+    obj_art_verify_A1_A4["art:verify-A1-A4 (Artifact: ALIVE)"]
+    obj_art_PGM_A5_arcus_smalt_weld["art:PGM-A5-arcus-smalt-weld (Artifact: ALIVE)"]
+    obj_art_PGM_A6_doctor_sgi["art:PGM-A6-doctor-sgi (Artifact: ALIVE)"]
+    obj_art_PGM_A7_swbn_intune["art:PGM-A7-swbn-intune (Artifact: ALIVE)"]
+    obj_art_W3_run_aleph_court["art:W3-run-aleph-court (Artifact: REFUSED)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_completed"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_completed"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_refused"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00001 -. "produces" .-> obj_art_verify_A1_A4
+  ev_e_00002 -. "verifies" .-> obj_art_verify_A1_A4
+  ev_e_00003 -. "produces" .-> obj_art_PGM_A5_arcus_smalt_weld
+  ev_e_00004 -. "verifies" .-> obj_art_PGM_A5_arcus_smalt_weld
+  ev_e_00005 -. "produces" .-> obj_art_PGM_A6_doctor_sgi
+  ev_e_00006 -. "verifies" .-> obj_art_PGM_A6_doctor_sgi
+  ev_e_00007 -. "produces" .-> obj_art_PGM_A7_swbn_intune
+  ev_e_00008 -. "verifies" .-> obj_art_PGM_A7_swbn_intune
+  ev_e_00009 -. "produces" .-> obj_art_W3_run_aleph_court
+  ev_e_00010 -. "blocks" .-> obj_art_W3_run_aleph_court
+  obj_art_verify_A1_A4 ==>|"part_of"| obj_wf_aleph_v27_continue
+  obj_art_PGM_A5_arcus_smalt_weld ==>|"part_of"| obj_wf_aleph_v27_continue
+  obj_art_PGM_A6_doctor_sgi ==>|"part_of"| obj_wf_aleph_v27_continue
+  obj_art_PGM_A7_swbn_intune ==>|"part_of"| obj_wf_aleph_v27_continue
+  obj_art_W3_run_aleph_court ==>|"part_of"| obj_wf_aleph_v27_continue

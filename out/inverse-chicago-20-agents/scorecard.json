@@ -1,0 +1,435 @@
+{
+  "schema": "aleph.inverse_chicago_20_agents.scorecard/1",
+  "skill": "/Users/sac/.gemini/config/skills/inverse-chicago-swarm/SKILL.md",
+  "workflow": "/Users/sac/zcode-cli/workflows/inverse-chicago-20-agents.json",
+  "run_receipt": {
+    "schema": "zcode.powl.run_receipt/1",
+    "workflowId": "inverse-chicago-20-agents",
+    "standing": "ALIVE",
+    "exitCode": 0,
+    "fitness": 1,
+    "soundTermination": true,
+    "equilibriumWip": 11,
+    "ocelSha256": "c7084df8013b6d57b43b1c42fda4011b19c987247df838138e3213a2875a5f36",
+    "ocelPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.ocel.json",
+    "xaasOcelPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.xaas-ocel2.json",
+    "mermaidPath": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents/ocel/workflow.ocel.mmd",
+    "outDir": "/Users/sac/zcode-cli/out/inverse-chicago-20-agents"
+  },
+  "xaas_ocel_validation": {
+    "status": "valid",
+    "events": 42,
+    "objects": 22
+  },
+  "chicago_purity_ratchet_ms": 554,
+  "remediation_lanes_passed": 9,
+  "remediation_lanes_total": 10,
+  "lanes": [
+    {
+      "lane_id": "inv_01",
+      "perspective": "Rust Core Team (Wire & Crypto)",
+      "test_file": "crates/fmam-core/tests/inv_01_wire_bitflip_saboteur.rs",
+      "initial_mutants_fired": 0,
+      "initial_mutants_killed": 0,
+      "initial_surviving_count": 1,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 864
+    },
+    {
+      "lane_id": "inv_02",
+      "perspective": "Rust Core Team (SQL & RDF Parser)",
+      "test_file": "/Users/sac/fmam/crates/fmam-core/tests/inv_02_sql_rdf_smuggle_saboteur.rs",
+      "initial_mutants_fired": 130,
+      "initial_mutants_killed": 0,
+      "initial_surviving_count": 4,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 4601
+    },
+    {
+      "lane_id": "inv_03",
+      "perspective": "Rust Core Team (DFLSS Numerical Boundaries)",
+      "test_file": "crates/fmam-dflss/tests/inv_03_dflss_nan_inf_saboteur.rs",
+      "initial_mutants_fired": 9,
+      "initial_mutants_killed": 7,
+      "initial_surviving_count": 3,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 4816
+    },
+    {
+      "lane_id": "inv_04",
+      "perspective": "Rust Core Team (Compiled CLI & MCP Boundary)",
+      "test_file": "/Users/sac/fmam/crates/fmam-cli/tests/inv_04_cli_boundary_saboteur.rs",
+      "initial_mutants_fired": 100,
+      "initial_mutants_killed": 100,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 42859
+    },
+    {
+      "lane_id": "inv_05",
+      "perspective": "Jose Valim (BEAM Atom Safety)",
+      "test_file": "/Users/sac/fmam/otp/test/inv_05_atom_exhaustion_saboteur_test.exs",
+      "initial_mutants_fired": 9,
+      "initial_mutants_killed": 9,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 1672
+    },
+    {
+      "lane_id": "inv_06",
+      "perspective": "Jose Valim (Protocol Codec & Quarantine AST)",
+      "test_file": "otp/test/inv_06_protocol_codec_saboteur_test.exs",
+      "initial_mutants_fired": 282,
+      "initial_mutants_killed": 275,
+      "initial_surviving_count": 4,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 3195
+    },
+    {
+      "lane_id": "inv_07",
+      "perspective": "Jose Valim (POWL 2.0 & State Graph)",
+      "test_file": "otp/test/inv_07_powl_state_graph_saboteur_test.exs",
+      "initial_mutants_fired": 88,
+      "initial_mutants_killed": 85,
+      "initial_surviving_count": 3,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 4713
+    },
+    {
+      "lane_id": "inv_08",
+      "perspective": "Jose Valim (Schema Drift & Purity Ratchets)",
+      "test_file": "/Users/sac/fmam/scripts/test_inv_08_schema_drift_saboteur.py",
+      "initial_mutants_fired": 6,
+      "initial_mutants_killed": 5,
+      "initial_surviving_count": 2,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 1152
+    },
+    {
+      "lane_id": "inv_09",
+      "perspective": "Zach Daniel (Ash Auth & Ceiling Policy)",
+      "test_file": "otp/test/inv_09_ash_auth_policy_saboteur_test.exs",
+      "initial_mutants_fired": 12,
+      "initial_mutants_killed": 6,
+      "initial_surviving_count": 6,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 6439
+    },
+    {
+      "lane_id": "inv_10",
+      "perspective": "Zach Daniel (A2A Envelope & Cross-Tenant Isolation)",
+      "test_file": "/Users/sac/fmam/otp/test/inv_10_a2a_tenancy_saboteur_test.exs",
+      "initial_mutants_fired": 14,
+      "initial_mutants_killed": 6,
+      "initial_surviving_count": 6,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 7981
+    },
+    {
+      "lane_id": "inv_11",
+      "perspective": "Zach Daniel (Ash PPlan Compensation Saga)",
+      "test_file": "otp/test/inv_11_pplan_compensation_saboteur_test.exs",
+      "initial_mutants_fired": 14,
+      "initial_mutants_killed": 14,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 4614
+    },
+    {
+      "lane_id": "inv_12",
+      "perspective": "Seat AS-01 & DO-Wall (Zach Daniel)",
+      "test_file": "/Users/sac/fmam/otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs",
+      "initial_mutants_fired": 8,
+      "initial_mutants_killed": 5,
+      "initial_surviving_count": 3,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 2854
+    },
+    {
+      "lane_id": "inv_13",
+      "perspective": "Joe Armstrong (Bounded Mailbox & Load Shedding)",
+      "test_file": "otp/test/inv_13_mailbox_flood_saboteur_test.exs",
+      "initial_mutants_fired": 7,
+      "initial_mutants_killed": 7,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 6261
+    },
+    {
+      "lane_id": "inv_14",
+      "perspective": "Joe Armstrong (Let-It-Crash Supervisor Isolation)",
+      "test_file": "otp/test/inv_14_supervisor_isolation_saboteur_test.exs",
+      "initial_mutants_fired": 42,
+      "initial_mutants_killed": 42,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 8239
+    },
+    {
+      "lane_id": "inv_15",
+      "perspective": "Joe Armstrong (Wasm Isolation, Traps & 50-Cycle Memory Stability)",
+      "test_file": "hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs",
+      "initial_mutants_fired": 59,
+      "initial_mutants_killed": 59,
+      "initial_surviving_count": 1,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 22342
+    },
+    {
+      "lane_id": "inv_16",
+      "perspective": "Joe Armstrong (Orthogonal Fault Separation: Logic vs Transport)",
+      "test_file": "/Users/sac/fmam/hosts/js/inv_16_orthogonal_fault_saboteur.test.mjs",
+      "initial_mutants_fired": 5,
+      "initial_mutants_killed": 5,
+      "initial_surviving_count": 0,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 555
+    },
+    {
+      "lane_id": "inv_17",
+      "perspective": "Chris McCord (WebMCP document.modelContext Boundary)",
+      "test_file": "hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs",
+      "initial_mutants_fired": 56,
+      "initial_mutants_killed": 48,
+      "initial_surviving_count": 8,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 416
+    },
+    {
+      "lane_id": "inv_18",
+      "perspective": "Chris McCord (Zero Egress, WebGPU Ban & OPFS Path Jail)",
+      "test_file": "/Users/sac/fmam/hosts/browser/inv_18_egress_csp_webgpu_saboteur.test.mjs",
+      "initial_mutants_fired": 106,
+      "initial_mutants_killed": 97,
+      "initial_surviving_count": 1,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 318
+    },
+    {
+      "lane_id": "inv_19",
+      "perspective": "Chris McCord (Optimistic UI Race & Kanban Rollback)",
+      "test_file": "hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs",
+      "initial_mutants_fired": 9,
+      "initial_mutants_killed": 5,
+      "initial_surviving_count": 3,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 1128
+    },
+    {
+      "lane_id": "inv_20",
+      "perspective": "Chris McCord (WCAG 2.2 AA & Error/PRF Modal Integrity)",
+      "test_file": "hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs",
+      "initial_mutants_fired": 56,
+      "initial_mutants_killed": 44,
+      "initial_surviving_count": 6,
+      "post_fix_exit": 0,
+      "post_fix_service_ms": 590
+    }
+  ],
+  "fixes": [
+    {
+      "exit_code": 0,
+      "fix_id": "fix_01_rust_core",
+      "modified_files": [
+        "crates/fmam-core/src/bank_01_logic.rs",
+        "crates/fmam-core/src/bank_02_data.rs"
+      ],
+      "owned_files": [
+        "crates/fmam-core/src/bank_01_logic.rs",
+        "crates/fmam-core/src/bank_02_data.rs",
+        "crates/fmam-core/tests/inv_01_wire_bitflip_saboteur.rs",
+        "crates/fmam-core/tests/inv_02_sql_rdf_smuggle_saboteur.rs"
+      ],
+      "patches_applied": [
+        "crates/fmam-core/src/bank_01_logic.rs: reject raw and JSON-embedded NUL bytes, file:///<file: URIs, and loopback/link-local/RFC1918 private-network URIs across 0x0101 and 0x0102; validate op=sniff syntax via graphlaw::dialect::check on 0x0101; enforce UTF-8, Turtle/SPARQL/SQL-AST/JSON syntax validation (reusing bank_02_data::gate_sql_text) and graphlaw::dialect::check fallback on 0x0102 while preserving binary magic frames and existing unit test contracts; added unit test logic_refuses_nul_private_uris_and_malformed_turtle_sql",
+        "crates/fmam-core/src/bank_02_data.rs: block duckdb_external_file_cache, *_scanner, and write_* functions in gate_function_name; block file: prefix and .arrow/.ipc/.feather/.ddb/.wal/.parq extensions in gate_relation_name; expose pub(crate) gate_sql_text and reject embedded NUL bytes up front in execute_sql_in_memory and 0x0201 DataDuckdbQuery (raw, JSON sql, and turtle/setup_sql); added unit test ast_gate_blocks_scanner_write_file_cache_extensions_and_nul"
+      ],
+      "summary": "Remediated 0x0101/0x0102 logic validation in bank_01_logic.rs and 0x0201 SQL AST/sandbox gates in bank_02_data.rs. All verification targets (inv_01_wire_bitflip_saboteur 7/7, inv_02_sql_rdf_smuggle_saboteur 7/7, duckdb_arrow_window 7/7) and sibling suites (bank_01_logic 16/16, bank_02_data 16/16, bank08_auth 15/15, dfcm_h1_inference_extinction_court 2/2, inv_03_sql_pqc_saboteur 1/1, kanban_fond_ocel2_court 4/4) pass with exit 0.",
+      "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-core --test inv_01_wire_bitflip_saboteur --test inv_02_sql_rdf_smuggle_saboteur --test duckdb_arrow_window"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_02_rust_dflss",
+      "modified_files": [
+        "crates/fmam-dflss/src/math_core.rs",
+        "crates/fmam-dflss/src/measure_msa_cap.rs"
+      ],
+      "owned_files": [
+        "crates/fmam-dflss/src/math_core.rs",
+        "crates/fmam-dflss/src/measure_msa_cap.rs"
+      ],
+      "patches_applied": [
+        "crates/fmam-dflss/src/math_core.rs: clamped subnormal df*0.5 with .max(f64::MIN_POSITIVE) in chi2_cdf, chi2_sf, f_cdf, and f_sf so positive subnormal df no longer underflows to 0.0 and yields NaN from gamma_inc_p/gamma_inc_q/beta_inc_pair",
+        "crates/fmam-dflss/src/measure_msa_cap.rs: added finite pct_tolerance check (100.0 * opts.k * total.sqrt() / t).is_finite() returning DflssError::Refused in crossed_grr and nested_grr when tolerance is Some(t)"
+      ],
+      "summary": "Fixed subnormal df underflow in chi2_cdf, chi2_sf, f_cdf, and f_sf in math_core.rs, and guarded pct_tolerance overflow in crossed_grr and nested_grr in measure_msa_cap.rs. Verified inv_03_dflss_nan_inf_saboteur (9/9), nist_strd_court (4/4), ttest_deep_tail_strd (2/2), and fmam-dflss lib unit tests (202/202) all pass with exit code 0.",
+      "verify_cmd": "cd /Users/sac/fmam && bash scripts/cargo_serial.sh test -p fmam-dflss --test inv_03_dflss_nan_inf_saboteur --test ttest_deep_tail_strd --test nist_strd_court"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_03_purity_ratchet",
+      "modified_files": [
+        "scripts/verify_chicago_test_purity.py"
+      ],
+      "owned_files": [
+        "scripts/verify_chicago_test_purity.py"
+      ],
+      "patches_applied": [
+        "P0-WEBMCP-01: Added ALEPH-01 to ALL_CODES, JS_EXTENSIONS, NAV_MODEL_CTX_RE, check_aleph01_webmcp(), JS/TS scanning in scan_repo() across test and non-test JS/TS files on comment/string-stripped code (co), and 4 positive/negative ALEPH-01 cases in run_self_test() (26/26 passing).",
+        "P0-SCOPE-FILE-02: Added _resolve_scope() and walk_root.is_file() handling in _discover_targets_impl()/discover_targets() so single-file --scope (e.g. scripts/foo.py, hosts/browser/kanban_subapp_app.mjs, packs/kanban_powl2.json) scans that file (scanned_files=1) instead of returning 0 from os.walk."
+      ],
+      "summary": "Implemented ALEPH-01 retired navigator.modelContext hard error check on comment/string-stripped JS/TS code (both test targets and all JS/TS files, zero live repo violations), added 4 ALEPH-01 self-test cases (26/26 ALIVE), and fixed discover_targets() single-file --scope handling when walk_root.is_file(). Verified test_inv_08_schema_drift_saboteur.py (7/7), test_verify_chicago_test_purity.py (3/3), and --scope scripts --json all pass with exit 0.",
+      "verify_cmd": "cd /Users/sac/fmam && python3 scripts/test_inv_08_schema_drift_saboteur.py && python3 scripts/test_verify_chicago_test_purity.py && python3 scripts/verify_chicago_test_purity.py --scope scripts --json"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_04_otp_quarantine_powl",
+      "modified_files": [
+        "otp/lib/fmam_otp/quarantine.ex",
+        "otp/lib/fmam_otp/powl2.ex",
+        "otp/test/inv_06_protocol_codec_saboteur_test.exs",
+        "otp/test/inv_07_powl_state_graph_saboteur_test.exs"
+      ],
+      "owned_files": [
+        "otp/lib/fmam_otp/quarantine.ex",
+        "otp/lib/fmam_otp/powl2.ex",
+        "otp/test/inv_06_protocol_codec_saboteur_test.exs",
+        "otp/test/inv_07_powl_state_graph_saboteur_test.exs"
+      ],
+      "patches_applied": [
+        "quarantine.ex: resolve bare atom and constant <> segments in resolve_concat_args/2 and resolve_module_name/2",
+        "quarantine.ex: classify imported :os, :compile, :code, :erlang, and :wasm calls in classify_imported_call/2",
+        "quarantine.ex: evaluate constant <> and <<>> binary ASTs in eval_const_binary_ast/1 for extract_fun_atom/2, authorize_bypass_key_ast?/2, and {key, val} tuples",
+        "quarantine.ex: catch Map/Keyword update, update!, put_new_lazy, replace_lazy, and update_in :authorize? bypasses across direct, piped, and apply calls",
+        "powl2.ex: retain self-causal edges (p_idx == ev.index) in derive_precedence_edges/1 so self-loops refuse :cyclic_partial_order",
+        "powl2.ex: normalize map transitions %{lab => {ins, outs}} and validate marking safety in check_sound/1",
+        "powl2.ex: support :tau, nested :po, and nested :cg children in match_po_children/6 with topological child matching and transitive order closure",
+        "inv_06/inv_07: added live saboteur and positive regression assertions covering all 7 fixes"
+      ],
+      "summary": "Fixed all 4 AST bypasses in FmamOtp.Quarantine, all 3 POWL 2.0 state-graph/soundness/partial-order bugs in FmamOtp.Powl2, and added live saboteur + positive tests in inv_06 and inv_07. Verified 153 passed (104 doctests, 49 tests) on the assigned verification suite and 40 passed on sibling Quarantine/Powl2 suites with --warnings-as-errors.",
+      "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_06_protocol_codec_saboteur_test.exs test/inv_07_powl_state_graph_saboteur_test.exs test/actor_test.exs --warnings-as-errors"
+    },
+    {
+      "exit_code": 2,
+      "fix_id": "fix_05_otp_kanban_auth",
+      "modified_files": [
+        "otp/lib/fmam_otp/kanban_domain.ex"
+      ],
+      "owned_files": [
+        "otp/lib/fmam_otp/kanban_domain.ex"
+      ],
+      "patches_applied": [
+        "P0-1: Resolve expected_op from WorkflowTask.action_op(action_name) in verify_actor_with_action_op/3 and pass [op: expected_op] to PolicyAuthorizer.authorize_adapter/2 (with context op consistency and field-level op checks).",
+        "P0-2 & P0-3: Enforce skill consequence_class (:DO -> :do + seat_as01: true, :CONSTRUCT -> :construct) via required_ceiling_for_envelope/1 in authorize_dispatch/2 and verify_actor_pair/4 without implicit string-actor ceiling elevation for :DO skills (and scoped workflow_sync_actor/3 for internal :CONSTRUCT ETS persistence only).",
+        "P0-4: Validate proper keyword lists without duplicate keys, reserved internal opts, conflicting action opts, or bypass/authorize? keys in valid_field_auth_opts?/1 before Map.new(opts) in apply_field_level_auth/3 and evaluate_field_policies/3.",
+        "P0-5 & P0-6: Recursively scan opts and envelopes (including A2ATask structs, maps, lists, tuples, MapSets) via PolicyAuthorizer.nested_bypass_or_authq?/1 using AuthorizedCheck.bypass_like_key?/1, rejecting nested bypass keys and any authorize? / :authorize? keys inside envelopes."
+      ],
+      "summary": "Fixed all 6 P0 security bypasses in otp/lib/fmam_otp/kanban_domain.ex with zero compiler warnings. test/inv_09_ash_auth_policy_saboteur_test.exs, test/ash_ceiling_policy_test.exs, and test/kanban_host_race_test.exs pass 34/34 (exit 0) under --warnings-as-errors. The full verification command exited 2 (50/57 passed, 7 failed): 6 tests in test/kanban_host_pm4exunit_test.exs (lines 417, 474, 509, 544, 797, 1023) and 1 test in test/inv_11_pplan_compensation_saboteur_test.exs (line 641) pass plain string actors without ceiling: :do and seat_as01: true to the :DO skill admit_task, which are now properly refused under P0-2/P0-3 and cannot be altered because both test files are outside strict file ownership.",
+      "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_09_ash_auth_policy_saboteur_test.exs test/ash_ceiling_policy_test.exs test/inv_11_pplan_compensation_saboteur_test.exs test/kanban_host_pm4exunit_test.exs test/kanban_host_race_test.exs --warnings-as-errors"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_06_otp_a2a_webmcp",
+      "modified_files": [
+        "otp/lib/fmam_otp/ash_a2a_actor.ex",
+        "otp/lib/fmam_otp/ash_a2a_webmcp.ex",
+        "otp/lib/fmam_otp/resources/governed_action.ex"
+      ],
+      "owned_files": [
+        "otp/lib/fmam_otp/ash_a2a_actor.ex",
+        "otp/lib/fmam_otp/ash_a2a_webmcp.ex",
+        "otp/lib/fmam_otp/resources/governed_action.ex"
+      ],
+      "patches_applied": [
+        "otp/lib/fmam_otp/ash_a2a_actor.ex: reject \"/\", \"\\\\\", and \"..\" in validate_id/2 via no_path_traversal?/1; enforce unique context_id matching actor_id in admit_task/3 via check_context_id/2 and Actor.fetch_unique(opts, :context_id) returning :context_mismatch on conflicts or mismatches",
+        "otp/lib/fmam_otp/resources/governed_action.ex: bind Ash actor identity (:id, :actor_id, :actor when non-nil) against input actor_id and owner in :admit_a2a_task via bind_actor_identity/3; reject \"/\", \"\\\\\", and \"..\" in validate_a2a_id_arg/3; map :context_mismatch to :actor_id in field_for_reason",
+        "otp/lib/fmam_otp/ash_a2a_webmcp.ex: unify duplicate/conflicting option checks in normalize_opts/1 across keyword lists and maps (flagging :autosubmit/:toolautosubmit conflicts and blocking caller-injected __autosubmit_conflict__); reject ASCII/C1 control chars alongside \"/\", \"\\\\\", and \"..\" in validate_toolname/2 via no_control_chars?/1; harden validate_schema/1 required/subschema-map key UTF-8+NUL checks and non-String.Chars key handling"
+      ],
+      "summary": "Remediated all 6 P0s in Lane fix_06_otp_a2a_webmcp across ash_a2a_actor.ex, resources/governed_action.ex, and ash_a2a_webmcp.ex. mix compile --warnings-as-errors passed (exit 0); mix format --check-formatted on all 3 owned files passed (exit 0); test/inv_10_a2a_tenancy_saboteur_test.exs + test/ash_a2a_webmcp_projection_test.exs + test/fmam_otp_servers_test.exs passed 63/63 (4 doctests, 59 tests, exit 0); inv_10 + fmam_otp_servers_test.exs passed with --warnings-as-errors (52/52, exit 0); 14 non-KanbanDomain sibling test suites passed 411/411 (119 doctests, 292 tests, exit 0). Note: running mix test with --warnings-as-errors when test/ash_a2a_webmcp_projection_test.exs is included passes all 63 tests then exits 1 solely due to the pre-existing Inspect protocol consolidation warning on unowned test/ash_a2a_webmcp_projection_test.exs:11 (SampleItem).",
+      "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh compile --warnings-as-errors && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_10_a2a_tenancy_saboteur_test.exs test/ash_a2a_webmcp_projection_test.exs test/fmam_otp_servers_test.exs"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_07_otp_dowall",
+      "modified_files": [
+        "otp/lib/fmam_otp/do_wall.ex",
+        "otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs"
+      ],
+      "owned_files": [
+        "otp/lib/fmam_otp/do_wall.ex",
+        "otp/test/inv_12_seat_as01_do_wall_saboteur_test.exs"
+      ],
+      "patches_applied": [
+        "Reject all-zero 32-byte (64-hex) receipt_blake3 in FmamOtp.DoWall.fetch_receipt_blake3/1 via constant-time comparison against 32 zero bytes (M1).",
+        "Extend FmamOtp.DoWall.admit_do/3 with validated opts (:require_protected, :require_brce) and proof_map flags so strict Seat AS-01 enforcement refuses omitted/nil/false :protected and downgrade attempts with missing_seat_as01_seal (M2) while preserving existing unprotected DoWall.admit_do/2 contracts.",
+        "Enforce 5-field BRCE completeness (:identity, :authority, :consequence, :replay, :standing) via require_brce: true (opts or proof_map), rejecting missing, blank, conflicting, NONE/non-DO authority, and non-alive standing values with missing_brce_commitments (M3).",
+        "Update inv_12_seat_as01_do_wall_saboteur_test.exs guarded_clear/5 and M2/M3 probes to exercise require_protected: true and require_brce: true enforcement, downgrade attempts, and invalid BRCE field rejections."
+      ],
+      "summary": "Remediated M1/M2/M3 in FmamOtp.DoWall while preserving existing DoWall.admit_do/2 legacy contracts verified by do_wall_test.exs, do_wall_edge_test.exs, workspace_projection_test.exs, governed_server_test.exs, and ash_action_server_fault_test.exs. Verified with mix_serial.sh test across inv_12, do_wall_test, do_wall_edge_test, and clearing_ledger_test (82 passed: 27 doctests, 55 tests, exit 0).",
+      "verify_cmd": "cd /Users/sac/fmam && cd otp && PATH=\"$HOME/.asdf/installs/erlang/29.0.6/bin:$HOME/.asdf/installs/elixir/1.20.4-otp-29/bin:$PATH\" bash ../scripts/mix_serial.sh test test/inv_12_seat_as01_do_wall_saboteur_test.exs test/do_wall_test.exs test/do_wall_edge_test.exs test/clearing_ledger_test.exs --warnings-as-errors"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_08_js_host_opfs",
+      "modified_files": [
+        "hosts/js/fmam_host.mjs",
+        "hosts/browser/opfs_sandbox.mjs"
+      ],
+      "owned_files": [
+        "hosts/js/fmam_host.mjs",
+        "hosts/browser/opfs_sandbox.mjs"
+      ],
+      "patches_applied": [
+        "Extracted GuardedFmamWafer.#assertAlive() checking #poisonReason !== null and #closed || #exited, and invoked it at the very top of GuardedFmamWafer.verify() before toBytes/MAX_WAFER_BYTES checks as well as in #roundTrip()",
+        "Rejected percent-encoded octet sequences (/%[0-9a-fA-F]{2}/) with REFUSED_SANDBOX_PATH in validateRelativePath() in hosts/browser/opfs_sandbox.mjs"
+      ],
+      "summary": "Fixed GuardedFmamWafer.verify() to enforce #poisonReason and #closed/#exited fail-closed refusal before the MAX_WAFER_BYTES check via #assertAlive(), and hardened validateRelativePath() in hosts/browser/opfs_sandbox.mjs to reject percent-encoded traversal/separator/NUL sequences with REFUSED_SANDBOX_PATH. All 4 suites (inv_15, inv_18, opfs_sandbox.test.mjs, fmam_host.test.mjs) passed with exit code 0.",
+      "verify_cmd": "cd /Users/sac/fmam && node --test hosts/js/inv_15_wasm_chaos_memory_saboteur.test.mjs hosts/browser/inv_18_egress_csp_webgpu_saboteur.test.mjs hosts/browser/opfs_sandbox.test.mjs && node hosts/js/fmam_host.test.mjs"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_09_browser_webmcp_kanban",
+      "modified_files": [
+        "hosts/browser/webmcp_bridge.mjs",
+        "hosts/browser/aleph_webmcp_bridge.mjs",
+        "hosts/browser/kanban_host.mjs"
+      ],
+      "owned_files": [
+        "hosts/browser/webmcp_bridge.mjs",
+        "hosts/browser/aleph_webmcp_bridge.mjs",
+        "hosts/browser/kanban_host.mjs"
+      ],
+      "patches_applied": [
+        "hosts/browser/webmcp_bridge.mjs: normalized undefined-only defaulting (`input === undefined ? {} : input`) and added synchronous schema validation (plain-object, required, types, enum/const, array items/minItems, additionalProperties: false) in `registerAlephWebMcpTools` execute wrapper returning `0xE502` REFUSED envelopes; updated `aleph_rtmd_status` to return structured `0xE502` REFUSED envelope on non-object input.",
+        "hosts/browser/aleph_webmcp_bridge.mjs: defaulted args only when `rawArgs === undefined` and refused non-plain-objects with `quarantineRefusal`; rejected non-string/empty/invalid `prfKeyHex` without falling back to `derivePrf`; required non-empty `orderId` and positive integer `amountCents > 0` on `local-lv-checkout`; wrapped `encodeSubAppCall` (including `fromHex` in `local-lv-pong`) in try/catch returning `quarantineRefusal`; gated retained `tool.execute` on `mounted.has(spec.id)` and active tool identity after `unmountSubApp`.",
+        "hosts/browser/kanban_host.mjs: aligned `waferPplanEdge` FOND transitions to live `dist/fmam.wasm` `0x0803` (`ready->plan->planned->admit->admitted->actuate->receipted`) across `add_task`, `reorder_task`, `plan_task`, `submit_for_seal`, `admit_task`, `reject_to_backlog`, and `compensate_*`; moved `waferPplanEdge` and `sealWitnessPayload` before `tasksById`/`task`/`version` mutations in `runSingleCompensationStep`; added per-`taskId` serialization (`serializeTaskMove`) and post-`await derivePrf(...)` revalidation of task existence, `columnId`, `sourceColumnId`, and `isDragValid` (refusing `0xE508` on mismatch)."
+      ],
+      "summary": "Remediated all P0 mutants across hosts/browser/webmcp_bridge.mjs, hosts/browser/aleph_webmcp_bridge.mjs, and hosts/browser/kanban_host.mjs. Assigned verification suite (25 tests across inv_17_webmcp_boundary_saboteur.test.mjs, inv_19_optimistic_race_rollback_saboteur.test.mjs, webmcp_bridge.test.mjs, kanban_host.test.mjs) and sibling browser suites (aleph_webmcp_bridge.test.mjs, inv_17_kanban_race_comp_saboteur.test.mjs, browser_purity.test.mjs) all pass with exit code 0.",
+      "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_17_webmcp_boundary_saboteur.test.mjs hosts/browser/inv_19_optimistic_race_rollback_saboteur.test.mjs hosts/browser/webmcp_bridge.test.mjs hosts/browser/kanban_host.test.mjs"
+    },
+    {
+      "exit_code": 0,
+      "fix_id": "fix_10_browser_wcag_prf",
+      "modified_files": [
+        "hosts/browser/wcag_aa_gate.mjs",
+        "hosts/browser/rtmd_panel.mjs",
+        "hosts/browser/passkey_prf.mjs"
+      ],
+      "owned_files": [
+        "hosts/browser/wcag_aa_gate.mjs",
+        "hosts/browser/rtmd_panel.mjs",
+        "hosts/browser/passkey_prf.mjs"
+      ],
+      "patches_applied": [
+        "wcag_aa_gate.mjs: composite bgInfo.color over canvasBg.color (and translucent canvasBg over #ffffff) before fg compositing and contrastRatio in checkContrastPair (SC 1.4.3)",
+        "wcag_aa_gate.mjs: generalize ariaIdRefList(el, idMap, attr) to validate both aria-labelledby and aria-describedby references and enforce accessible name (aria-label/aria-labelledby) on role=\"dialog\"/\"alertdialog\" (SC 4.1.2)",
+        "wcag_aa_gate.mjs: evaluate WCAG 2.2 SC 2.5.8 target size (< 24px width/height/min-width/min-height across matching <style> rules and inline style) on interactive elements and update excluded_criteria scope note",
+        "wcag_aa_gate.mjs: require non-negative integer tabindex (>= 0) on interactive click-static elements (SC 2.1.1) and flag focusable elements inside ancestor aria-hidden=\"true\" via hasAriaHiddenAncestorOrSelf (SC 4.1.2)",
+        "rtmd_panel.mjs: require explicit cspSelfOnly === true for zeroEgress standing \"ALIVE\", returning \"UNKNOWN\" when omitted/null/undefined (SC/Zero-Egress)",
+        "passkey_prf.mjs: validate rpId strictly as a DNS hostname label sequence via DNS_HOSTNAME_RE and refuse empty 0-byte assertion.rawId (and missing assertion.rawId when credentialId is supplied) with PasskeyPrfRefusalError (0xE50A)"
+      ],
+      "summary": "Fixed all 6 P0 findings from inv_20 across wcag_aa_gate.mjs, rtmd_panel.mjs, and passkey_prf.mjs. All 62 tests in inv_20_wcag_error_modal_saboteur.test.mjs, aleph_v27_shell.test.mjs, rtmd_panel.test.mjs, and passkey_prf.test.mjs (plus browser_purity.test.mjs) pass with exit code 0.",
+      "verify_cmd": "cd /Users/sac/fmam && node --test hosts/browser/inv_20_wcag_error_modal_saboteur.test.mjs hosts/browser/aleph_v27_shell.test.mjs hosts/browser/rtmd_panel.test.mjs hosts/browser/passkey_prf.test.mjs"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+%% aleph-v27-sovereign-ifr-fibo
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v27_sovereign_ifr_fibo["wf:aleph-v27-sovereign-ifr-fibo (Workflow: REFUSED)"]
+    obj_art_W3_fix_c3_benches["art:W3-fix-c3-benches (Artifact: ALIVE)"]
+    obj_art_W3_run_aleph_court["art:W3-run-aleph-court (Artifact: ALIVE)"]
+    obj_art_W3_dflss_47ops_capstone["art:W3-dflss-47ops-capstone (Artifact: ALIVE)"]
+    obj_art_W3_mcp_parity["art:W3-mcp-parity (Artifact: ALIVE)"]
+    obj_art_SOV_00_court_author["art:SOV-00-court-author (Artifact: ALIVE)"]
+    obj_art_SOV_01_sovereign_ifr_wit["art:SOV-01-sovereign-ifr-wit (Artifact: ALIVE)"]
+    obj_art_SOV_02_us_eu_ifr_packs["art:SOV-02-us-eu-ifr-packs (Artifact: ALIVE)"]
+    obj_art_SOV_03_bis_uk_apac_packs["art:SOV-03-bis-uk-apac-packs (Artifact: ALIVE)"]
+    obj_art_SOV_04_fibo_2026q3_actus["art:SOV-04-fibo-2026q3-actus (Artifact: ALIVE)"]
+    obj_art_SOV_05_dfcm_10_falsifiers["art:SOV-05-dfcm-10-falsifiers (Artifact: ALIVE)"]
+    obj_art_SOV_06_run_courts["art:SOV-06-run-courts (Artifact: REFUSED)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_completed"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_completed"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_completed"])
+    ev_e_00011(["transition_fired"])
+    ev_e_00012(["transition_completed"])
+    ev_e_00013(["transition_fired"])
+    ev_e_00014(["transition_completed"])
+    ev_e_00015(["transition_fired"])
+    ev_e_00016(["transition_completed"])
+    ev_e_00017(["transition_fired"])
+    ev_e_00018(["transition_completed"])
+    ev_e_00019(["transition_fired"])
+    ev_e_00020(["transition_completed"])
+    ev_e_00021(["transition_fired"])
+    ev_e_00022(["transition_refused"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00016 --> ev_e_00017
+  ev_e_00017 --> ev_e_00018
+  ev_e_00018 --> ev_e_00019
+  ev_e_00019 --> ev_e_00020
+  ev_e_00020 --> ev_e_00021
+  ev_e_00021 --> ev_e_00022
+  ev_e_00001 -. "produces" .-> obj_art_W3_fix_c3_benches
+  ev_e_00002 -. "verifies" .-> obj_art_W3_fix_c3_benches
+  ev_e_00003 -. "produces" .-> obj_art_W3_run_aleph_court
+  ev_e_00004 -. "verifies" .-> obj_art_W3_run_aleph_court
+  ev_e_00005 -. "produces" .-> obj_art_W3_dflss_47ops_capstone
+  ev_e_00006 -. "verifies" .-> obj_art_W3_dflss_47ops_capstone
+  ev_e_00007 -. "produces" .-> obj_art_W3_mcp_parity
+  ev_e_00008 -. "verifies" .-> obj_art_W3_mcp_parity
+  ev_e_00009 -. "produces" .-> obj_art_SOV_00_court_author
+  ev_e_00010 -. "verifies" .-> obj_art_SOV_00_court_author
+  ev_e_00011 -. "produces" .-> obj_art_SOV_01_sovereign_ifr_wit
+  ev_e_00012 -. "verifies" .-> obj_art_SOV_01_sovereign_ifr_wit
+  ev_e_00013 -. "produces" .-> obj_art_SOV_02_us_eu_ifr_packs
+  ev_e_00014 -. "verifies" .-> obj_art_SOV_02_us_eu_ifr_packs
+  ev_e_00015 -. "produces" .-> obj_art_SOV_03_bis_uk_apac_packs
+  ev_e_00016 -. "verifies" .-> obj_art_SOV_03_bis_uk_apac_packs
+  ev_e_00017 -. "produces" .-> obj_art_SOV_04_fibo_2026q3_actus
+  ev_e_00018 -. "verifies" .-> obj_art_SOV_04_fibo_2026q3_actus
+  ev_e_00019 -. "produces" .-> obj_art_SOV_05_dfcm_10_falsifiers
+  ev_e_00020 -. "verifies" .-> obj_art_SOV_05_dfcm_10_falsifiers
+  ev_e_00021 -. "produces" .-> obj_art_SOV_06_run_courts
+  ev_e_00022 -. "blocks" .-> obj_art_SOV_06_run_courts
+  obj_art_W3_fix_c3_benches ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_W3_run_aleph_court ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_W3_dflss_47ops_capstone ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_W3_mcp_parity ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_00_court_author ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_01_sovereign_ifr_wit ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_02_us_eu_ifr_packs ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_03_bis_uk_apac_packs ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_04_fibo_2026q3_actus ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_05_dfcm_10_falsifiers ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo
+  obj_art_SOV_06_run_courts ==>|"part_of"| obj_wf_aleph_v27_sovereign_ifr_fibo

@@ -1,0 +1,236 @@
+{
+  "id": "aleph-v261128-autonomic",
+  "orchestrator": {
+    "initialWip": 10,
+    "maxWip": 12,
+    "maxRetriesPerSignature": 6,
+    "backpressureCooldownMs": 2000
+  },
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v261128-autonomic",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "gate-lock-court",
+        "label": "Verify aleph_gate_lock.sh kill-switch, flock, and contention court",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "gate-lock-live-probe",
+        "label": "Run live aleph_gate_lock.sh probe (ucomm-exact pgrep -x)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "manifest-unit",
+        "label": "Run test_emit_artifact_manifest.py Sovereign IFR pin court",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "rtmd-hygiene",
+        "label": "Run verify_rtmd_program_hygiene.py and test_rtmd_controls.py",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "docs-align",
+        "label": "Run verify_docs_alignment.py including PRD_ARD_v26.11.28.md",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "sovereign-ifr",
+        "label": "Validate wit/sovereign-ifr.wit and sovereign_ifr_fibo_court.mjs",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "pplan-parity",
+        "label": "Verify check_pplan_parity.py and self-test (14/14)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "serde-ratchet",
+        "label": "Verify serde_json_ratchet.py ceiling",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "js-ts-containment",
+        "label": "Run Node fmam_host.test.mjs and Bun wrappers/ts/fmam.test.ts",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "doctor-sgi",
+        "label": "Verify wrappers/cli/fmam.mjs doctor --sgi",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "bench-aod-aoq1",
+        "label": "Run quiet-host bench_aod_aoq1.mjs benchmark with cv_trimmed GRR",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "ratchet-aod-scan",
+        "label": "Enforce ARM64 native scan_aod0_values_sum >= 60.0 GiB/s ratchet",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "release-dry-run",
+        "label": "Run atomic release_dry_run.sh under ALEPH_GATE.lock (BLK-EXT-05)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "verify-release-artifacts",
+        "label": "Verify dist/ARTIFACT_MANIFEST.json and dist/RELEASE_DRYRUN.json (BLK-EXT-05)",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["serde-ratchet", "gate-lock-court"],
+      ["gate-lock-court", "gate-lock-live-probe"],
+      ["gate-lock-live-probe", "bench-aod-aoq1"],
+      ["manifest-unit", "bench-aod-aoq1"],
+      ["rtmd-hygiene", "bench-aod-aoq1"],
+      ["docs-align", "bench-aod-aoq1"],
+      ["sovereign-ifr", "bench-aod-aoq1"],
+      ["pplan-parity", "bench-aod-aoq1"],
+      ["js-ts-containment", "bench-aod-aoq1"],
+      ["doctor-sgi", "bench-aod-aoq1"],
+      ["bench-aod-aoq1", "ratchet-aod-scan"],
+      ["ratchet-aod-scan", "release-dry-run"],
+      ["release-dry-run", "verify-release-artifacts"]
+    ]
+  },
+  "executors": {
+    "gate-lock-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "env": { "ALEPH_SKIP_CONTENTION_CHECK": "1" },
+      "command": ["python3", "scripts/test_aleph_gate_lock.py"],
+      "timeoutMs": 120000
+    },
+    "gate-lock-live-probe": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["bash", "scripts/aleph_gate_lock.sh"],
+      "timeoutMs": 30000
+    },
+    "manifest-unit": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/test_emit_artifact_manifest.py"],
+      "timeoutMs": 120000
+    },
+    "rtmd-hygiene": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "bash",
+        "-c",
+        "python3 scripts/verify_rtmd_program_hygiene.py && python3 scripts/test_rtmd_controls.py"
+      ],
+      "timeoutMs": 120000
+    },
+    "docs-align": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_docs_alignment.py"],
+      "timeoutMs": 120000
+    },
+    "sovereign-ifr": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "bash",
+        "-c",
+        "wasm-tools component wit wit/sovereign-ifr.wit >/dev/null && node --test tests/sovereign_ifr_fibo_court.mjs"
+      ],
+      "timeoutMs": 120000
+    },
+    "pplan-parity": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "bash",
+        "-c",
+        "python3 scripts/check_pplan_parity.py && python3 scripts/check_pplan_parity.py --self-test"
+      ],
+      "timeoutMs": 120000
+    },
+    "serde-ratchet": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/serde_json_ratchet.py"],
+      "timeoutMs": 120000
+    },
+    "js-ts-containment": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "bash",
+        "-c",
+        "node hosts/js/fmam_host.test.mjs && bun test wrappers/ts/fmam.test.ts"
+      ],
+      "timeoutMs": 180000
+    },
+    "doctor-sgi": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["node", "wrappers/cli/fmam.mjs", "doctor", "--sgi"],
+      "timeoutMs": 120000
+    },
+    "bench-aod-aoq1": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "bash",
+        "-c",
+        "mkdir -p /Users/sac/zcode-cli/out/aleph-v261128-autonomic && node scripts/bench_aod_aoq1.mjs | python3 -c \"import sys; s=sys.stdin.read(); open('/Users/sac/zcode-cli/out/aleph-v261128-autonomic/bench_aod_aoq1.json','w').write(s[s.index('{'):])\""
+      ],
+      "timeoutMs": 300000
+    },
+    "ratchet-aod-scan": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["python3", "scripts/ratchet_aod_native_scan.py"],
+      "timeoutMs": 300000
+    },
+    "release-dry-run": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["bash", "scripts/release_dry_run.sh"],
+      "timeoutMs": 900000
+    },
+    "verify-release-artifacts": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": [
+        "bash",
+        "-c",
+        "python3 scripts/emit_artifact_manifest.py --root /Users/sac/fmam --verify && python3 -c 'import json; d=json.load(open(\"dist/RELEASE_DRYRUN.json\")); assert d[\"status\"]==\"PASS\" and d[\"published\"] is False, d; print(\"DRYRUN_ADMITTED\", d[\"git_head\"], d[\"dist_fmam_wasm\"][\"size_bytes\"])'"
+      ],
+      "timeoutMs": 120000
+    }
+  }
+}

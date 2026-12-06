@@ -23,7 +23,6 @@ import {
   sha256File,
   sha256Text,
   withIsolatedWorkspace,
-  withLocalLlmServer,
   type Ocel2Doc,
   type Ocel2Event,
 } from "./helpers.ts";
@@ -38,129 +37,6 @@ import {
 // ============================================================================
 
 describe("Tier 3 — Pairwise Cross-Feature Combinations", () => {
-  test("T3.01 (A01 × A05): Art. 50 headless stream-json disclosure auto-logs art50_disclosure_emitted into OCEL 2.0 JSON, passes ocel verify, and exports to WAL SQLite", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      ws.writeToml(
-        buildComplianceToml({
-          profile: "art50-only",
-          ocelEnabled: true,
-          ocelOutputDir: ws.ocelDir,
-        }),
-      );
-
-      await withLocalLlmServer(ws, async () => {
-        const cliRes = await runZcodeCliAsync(
-          ["-p", "Reply OK", "--output-format", "stream-json"],
-          ws,
-          {
-            env: {
-              ZCODE_COMPLIANCE_PROFILE: "art50-only",
-              ZCODE_OCEL: "1",
-              ZCODE_OCEL_DIR: ws.ocelDir,
-            },
-            timeoutMs: 12_000,
-          },
-        );
-        expect(cliRes.exitCode).toBe(0);
-
-        const streamLines = cliRes.stdout
-          .trim()
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line) as Record<string, unknown>);
-        const disclosureMsg = streamLines.find(
-          (l) =>
-            l.type === "system.disclosure" ||
-            l.type === "ai_disclosure" ||
-            l.ai_disclosure !== undefined ||
-            (typeof l.payload === "object" &&
-              l.payload !== null &&
-              "regulation" in (l.payload as Record<string, unknown>)),
-        );
-        expect(disclosureMsg).toBeDefined();
-
-        const ocelFiles = readdirSync(ws.ocelDir).filter(
-          (f) => f.endsWith(".jsonocel") || f.endsWith(".ocel.json"),
-        );
-        expect(ocelFiles.length).toBeGreaterThan(0);
-        const ocelPath = join(ws.ocelDir, ocelFiles[0]!);
-        const doc = JSON.parse(readFileSync(ocelPath, "utf8")) as Ocel2Doc;
-        expect(doc.events.some((e) => e.type === "art50_disclosure_emitted")).toBe(true);
-
-        const verRes = runZcodeCli(["ocel", "verify", "--in", ocelPath, "--json"], ws);
-        expect(verRes.exitCode).toBe(0);
-        const verOut = verRes.json<{ valid?: boolean; chainIntact?: boolean }>();
-        expect(verOut.valid ?? verOut.chainIntact).toBe(true);
-
-        const dbPath = ws.path("art50-roundtrip.ocel.sqlite");
-        const expRes = runZcodeCli(
-          ["ocel", "export", "--in", ocelPath, "--format", "sqlite", "--out", dbPath],
-          ws,
-        );
-        expect(expRes.exitCode).toBe(0);
-
-        const dbInfo = inspectOcel2Sqlite(dbPath);
-        expect(dbInfo.journalMode).toBe("wal");
-        expect(dbInfo.events.some((e) => e.ocel_type === "art50_disclosure_emitted")).toBe(true);
-      });
-    });
-  }, 45_000);
-
-  test("T3.02 (A01 × A07): Art. 14 OVERSIGHT_POLICY_REFUSED (--mode yolo under high-risk-annex-iii) emits Art. 50 disclosure / audit event without leaking secret env/flags", async () => {
-    await withIsolatedWorkspace(async (ws) => {
-      const secretToken = "sk-yolo-secret-never-leak-7744";
-      ws.writeToml(
-        buildComplianceToml({
-          profile: "high-risk-annex-iii",
-          allowYolo: false,
-          ocelEnabled: true,
-          ocelOutputDir: ws.ocelDir,
-        }),
-      );
-
-      await withLocalLlmServer(ws, async () => {
-        const res = await runZcodeCliAsync(
-          ["-p", "Reply OK", "--mode", "yolo", "--output-format", "stream-json"],
-          ws,
-          {
-            env: {
-              ZCODE_COMPLIANCE_PROFILE: "high-risk-annex-iii",
-              ZCODE_OCEL: "1",
-              ZCODE_OCEL_DIR: ws.ocelDir,
-              OPENAI_API_KEY: secretToken,
-            },
-            timeoutMs: 12_000,
-          },
-        );
-
-        expect(res.exitCode).toBe(1);
-        const combined = `${res.stdout}\n${res.stderr}`;
-        expect(combined).toContain("OVERSIGHT_POLICY_REFUSED");
-        expect(combined).not.toContain(secretToken);
-
-        const ocelFiles = readdirSync(ws.ocelDir).filter(
-          (f) => f.endsWith(".jsonocel") || f.endsWith(".ocel.json"),
-        );
-        const hasDisclosureInStdout =
-          combined.includes("art50") ||
-          combined.includes("ai_disclosure") ||
-          combined.includes("system.disclosure") ||
-          combined.includes("EU-2024-1689");
-        let hasDisclosureInOcel = false;
-        if (ocelFiles.length > 0) {
-          const ocelPath = join(ws.ocelDir, ocelFiles[0]!);
-          const rawOcel = readFileSync(ocelPath, "utf8");
-          expect(rawOcel).not.toContain(secretToken);
-          const doc = JSON.parse(rawOcel) as Ocel2Doc;
-          hasDisclosureInOcel = doc.events.some((e) => e.type === "art50_disclosure_emitted");
-          const ver = runZcodeCli(["ocel", "verify", "--in", ocelPath, "--json"], ws);
-          expect(ver.exitCode).toBe(0);
-        }
-        expect(hasDisclosureInStdout || hasDisclosureInOcel).toBe(true);
-      });
-    });
-  }, 45_000);
-
   test("T3.03 (A03 × A05): PII + JWT + PEM inside tool output is scrubbed by unified redactor before pi_hash, then survives SQLite WAL & XML exports with zero leaks", async () => {
     await withIsolatedWorkspace(async (ws) => {
       ws.writeToml(

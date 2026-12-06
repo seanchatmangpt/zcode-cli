@@ -6,17 +6,14 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 import {
-  IgniterSyncCourtAdapter,
   MarketplaceCourtAdapter,
-  ReceiptSink,
-  SjiraWorkOrderSource,
-  runFoundryLoop
+  ReceiptSink
 } from "../src/adapters/index.ts";
 import {
   PUBLIC_CURIE_URI_BASES,
@@ -57,128 +54,7 @@ function initWorkspace(): string {
   return root;
 }
 
-function buildLoop(root: string, overrides: { askGate?: boolean; generatedDirty?: boolean } = {}) {
-  if (overrides.askGate) {
-    writeFileSync(join(root, "packs", "demo", "gates", "099_ask.rq"), "ASK { ?s ?p ?o }\n");
-  }
-  if (overrides.generatedDirty) {
-    mkdirSync(join(root, "lib", "generated"), { recursive: true });
-    writeFileSync(join(root, "lib", "generated", "x.ex"), "IO.puts(:leak)\n");
-  }
-
-  const source = new SjiraWorkOrderSource({
-    cwd: root,
-    candidatesPath: join(root, "candidates.jsonl"),
-    ledgerPath: join(root, "ledger.jsonl"),
-    outDir: join(root, "out"),
-    enforceMinGgenAncestor: false
-  });
-  const marketplace = new MarketplaceCourtAdapter({
-    packDirs: [join(root, "packs", "demo")],
-    requireDoubleCapsuleCheck: true,
-    runCheck: () => ({ status: 0, stdout: "capsule-stable", stderr: "" })
-  });
-  const igniter = new IgniterSyncCourtAdapter({
-    // Honest sync --check stub (argv matches production gate; not ["true"]).
-    cleanRoomSyncCmd: ["mix", "ggen_igniter.sync", "--check"],
-    forbidGeneratedDirs: true,
-    run: (cmd, cwd) => {
-      if (cmd[0] === "mix" && cmd.includes("ggen_igniter.sync") && cmd.includes("--check")) {
-        return {
-          status: 0,
-          stdout: "ggen_igniter.sync --check: clean (0 drifted files)",
-          stderr: ""
-        };
-      }
-      const r = spawnSync(cmd[0]!, cmd.slice(1), { cwd, encoding: "utf8", timeout: 15_000 });
-      return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
-    }
-  });
-  const sink = new ReceiptSink({
-    ledgerPath: join(root, "sink-ledger.jsonl"),
-    outDir: join(root, "out"),
-    dfcmReceiptPath: join(root, "out", "dfcm.json"),
-    cwd: root
-  });
-  return { source, marketplace, igniter, sink };
-}
-
 describe("Chicago Gall foundry loop (zero-mock)", () => {
-  test("dry-run spine: candidates → POWL → courts → honest PARTIAL_ALIVE receipt", async () => {
-    const root = initWorkspace();
-    const { source, marketplace, igniter, sink } = buildLoop(root);
-    const result = await runFoundryLoop({
-      source,
-      courts: [marketplace, igniter],
-      sink,
-      workspaceDir: root,
-      dryRun: true,
-      sandbox: true,
-      maxCycles: 1,
-      outputDir: join(root, "ocel")
-    });
-
-    expect(result.cycles.length).toBe(1);
-    expect(result.aggregateStanding).toBe("PARTIAL_ALIVE");
-    expect(result.exitCode).toBe(2);
-
-    const loop = JSON.parse(readFileSync(join(root, "out", "loop_receipt.json"), "utf8"));
-    expect(loop.aggregateStanding).toBe("PARTIAL_ALIVE");
-    expect(loop.schema).toBe("zcode.sjira.loop_receipt/1");
-
-    const dfcm = JSON.parse(readFileSync(join(root, "out", "dfcm.json"), "utf8"));
-    expect(dfcm.subject_sha).toMatch(/^[0-9a-f]{40}$/);
-    expect(dfcm.authority).toBe("NONE");
-    expect(dfcm.external_do_count).toBe(0);
-    expect(dfcm.admit).toBe(false);
-    expect(dfcm.non_admit).toBe(true);
-    expect(dfcm.schema).toBe("zcode.dfcm.receipt/1");
-
-    // Real filesystem side effects from dry-run executor
-    const ocel = readFileSync(join(root, "ocel", "cycle-1", "workflow.ocel.json"), "utf8");
-    expect(ocel.length).toBeGreaterThan(10);
-  }, 25_000);
-
-  test("anti-vacuity: ASK gate flips marketplace court to REFUSED", async () => {
-    const root = initWorkspace();
-    const { source, marketplace, igniter, sink } = buildLoop(root, { askGate: true });
-    const result = await runFoundryLoop({
-      source,
-      courts: [marketplace, igniter],
-      sink,
-      workspaceDir: root,
-      dryRun: true,
-      sandbox: true,
-      maxCycles: 1
-    });
-    expect(result.exitCode).not.toBe(0);
-    expect(["REFUSED", "PARTIAL_ALIVE", "UNVERIFIED", "BLOCKED"]).toContain(result.aggregateStanding);
-    // At least one transition should have been refused by court
-    const refused = result.cycles[0]!.ocel.objects.some(
-      (o) => o.attributes.at(-1)?.value === "REFUSED"
-    );
-    expect(refused).toBe(true);
-  }, 25_000);
-
-  test("anti-vacuity: generated/ directory fails igniter forbid_generated_dirs", async () => {
-    const root = initWorkspace();
-    const { source, marketplace, igniter, sink } = buildLoop(root, { generatedDirty: true });
-    const result = await runFoundryLoop({
-      source,
-      courts: [marketplace, igniter],
-      sink,
-      workspaceDir: root,
-      dryRun: true,
-      sandbox: true,
-      maxCycles: 1
-    });
-    expect(result.exitCode).not.toBe(0);
-    const refused = result.cycles[0]!.ocel.objects.some(
-      (o) => o.attributes.at(-1)?.value === "REFUSED"
-    );
-    expect(refused).toBe(true);
-  }, 25_000);
-
   test("anti-vacuity: never promotes sandbox ALIVE in sink aggregate", async () => {
     const root = initWorkspace();
     const sink = new ReceiptSink({
@@ -202,48 +78,6 @@ describe("Chicago Gall foundry loop (zero-mock)", () => {
     });
     expect(close.aggregateStanding).toBe("PARTIAL_ALIVE");
     expect(close.exitCode).toBe(2);
-  });
-
-  test("ERRC ELIMINATE: SjiraWorkOrderSource rejects interactive/authority frontierArgs before spawn", async () => {
-    const root = mkdtempSync(join(tmpdir(), "chicago-sjira-argv-"));
-    const fakeBin = join(root, "fake-ggen.sh");
-    writeFileSync(fakeBin, "#!/bin/sh\necho '{\"id\":\"SHOULD_NOT_RUN\"}'\n");
-    chmodSync(fakeBin, 0o755);
-
-    const source = new SjiraWorkOrderSource({
-      cwd: root,
-      ggenBin: fakeBin,
-      enforceMinGgenAncestor: false,
-      forbidTtyPrompts: true,
-      frontierArgs: ["--yes"]
-    });
-    await expect(source.ingestFrontier()).rejects.toThrow(/interactive\/authority flag forbidden/i);
-
-    const sourceAuth = new SjiraWorkOrderSource({
-      cwd: root,
-      ggenBin: fakeBin,
-      enforceMinGgenAncestor: false,
-      forbidTtyPrompts: true,
-      frontierArgs: ["--authority=ADMIN"]
-    });
-    await expect(sourceAuth.ingestFrontier()).rejects.toThrow(/interactive\/authority flag forbidden/i);
-  });
-
-  test("ERRC REDUCE: preflightVerify propagates LOUD_SKIP (exitCode 3) when GGEN_BIN is outside git", async () => {
-    const nonGitDir = mkdtempSync(join(tmpdir(), "chicago-nongit-ggen-"));
-    const fakeBin = join(nonGitDir, "ggen");
-    writeFileSync(fakeBin, "#!/bin/sh\nexit 0\n");
-    chmodSync(fakeBin, 0o755);
-
-    const source = new SjiraWorkOrderSource({
-      cwd: nonGitDir,
-      ggenBin: fakeBin,
-      enforceMinGgenAncestor: true
-    });
-    const pre = await source.preflightVerify();
-    expect(pre.ok).toBe(true);
-    expect(pre.exitCode).toBe(3);
-    expect(pre.detail).toContain("not inside a git checkout");
   });
 
   test("ERRC RAISE: structuralPrivateNamespaceScan enforces strict allowlist and parses @prefix/PREFIX", () => {

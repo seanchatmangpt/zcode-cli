@@ -262,14 +262,30 @@ export function findDomainWallClock(root: string, needles: string[]): string[] {
   const hits: string[] = [];
   const domainRoots = ["lib", "src"].map((d) => join(root, d)).filter(existsSync);
   const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of entries) {
       const p = join(dir, name);
-      const st = statSync(p);
+      let st;
+      try {
+        st = statSync(p);
+      } catch {
+        continue;
+      }
       if (st.isDirectory()) {
         if (name.toLowerCase() === "generated") continue;
         walk(p);
       } else if (/\.(ex|exs|rs|ts|tsx|js|jsx|mjs|cjs)$/i.test(name)) {
-        const text = readFileSync(p, "utf8");
+        let text: string;
+        try {
+          text = readFileSync(p, "utf8");
+        } catch {
+          continue;
+        }
         for (const n of needles) {
           if (text.includes(n)) hits.push(`${relative(root, p)}:${n}`);
         }

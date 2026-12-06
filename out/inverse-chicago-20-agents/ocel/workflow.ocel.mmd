@@ -1,0 +1,174 @@
+%% inverse-chicago-20-agents
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_inverse_chicago_20_agents["wf:inverse-chicago-20-agents (Workflow: ALIVE)"]
+    obj_art_inv_01_wire_crypto["art:inv-01-wire-crypto (Artifact: ALIVE)"]
+    obj_art_inv_02_sql_rdf["art:inv-02-sql-rdf (Artifact: ALIVE)"]
+    obj_art_inv_03_dflss_nan["art:inv-03-dflss-nan (Artifact: ALIVE)"]
+    obj_art_inv_04_cli_mcp["art:inv-04-cli-mcp (Artifact: ALIVE)"]
+    obj_art_inv_05_beam_atoms["art:inv-05-beam-atoms (Artifact: ALIVE)"]
+    obj_art_inv_06_codec_quarantine["art:inv-06-codec-quarantine (Artifact: ALIVE)"]
+    obj_art_inv_07_powl_graph["art:inv-07-powl-graph (Artifact: ALIVE)"]
+    obj_art_inv_08_schema_ratchet["art:inv-08-schema-ratchet (Artifact: ALIVE)"]
+    obj_art_inv_09_ash_policy["art:inv-09-ash-policy (Artifact: ALIVE)"]
+    obj_art_inv_10_a2a_tenancy["art:inv-10-a2a-tenancy (Artifact: ALIVE)"]
+    obj_art_inv_11_pplan_saga["art:inv-11-pplan-saga (Artifact: ALIVE)"]
+    obj_art_inv_12_seat_dowall["art:inv-12-seat-dowall (Artifact: ALIVE)"]
+    obj_art_inv_13_mailbox_flood["art:inv-13-mailbox-flood (Artifact: ALIVE)"]
+    obj_art_inv_14_sup_isolation["art:inv-14-sup-isolation (Artifact: ALIVE)"]
+    obj_art_inv_15_wasm_chaos["art:inv-15-wasm-chaos (Artifact: ALIVE)"]
+    obj_art_inv_16_orthogonal_fault["art:inv-16-orthogonal-fault (Artifact: ALIVE)"]
+    obj_art_inv_17_webmcp_boundary["art:inv-17-webmcp-boundary (Artifact: ALIVE)"]
+    obj_art_inv_18_egress_opfs["art:inv-18-egress-opfs (Artifact: ALIVE)"]
+    obj_art_inv_19_kanban_race["art:inv-19-kanban-race (Artifact: ALIVE)"]
+    obj_art_inv_20_wcag_prf["art:inv-20-wcag-prf (Artifact: ALIVE)"]
+    obj_art_chicago_purity_ratchet["art:chicago-purity-ratchet (Artifact: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_fired"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_fired"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_fired"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_fired"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_fired"])
+    ev_e_00011(["transition_completed"])
+    ev_e_00012(["transition_completed"])
+    ev_e_00013(["transition_completed"])
+    ev_e_00014(["transition_completed"])
+    ev_e_00015(["transition_completed"])
+    ev_e_00016(["transition_completed"])
+    ev_e_00017(["transition_completed"])
+    ev_e_00018(["transition_completed"])
+    ev_e_00019(["transition_completed"])
+    ev_e_00020(["transition_completed"])
+    ev_e_00021(["transition_fired"])
+    ev_e_00022(["transition_fired"])
+    ev_e_00023(["transition_fired"])
+    ev_e_00024(["transition_fired"])
+    ev_e_00025(["transition_fired"])
+    ev_e_00026(["transition_fired"])
+    ev_e_00027(["transition_fired"])
+    ev_e_00028(["transition_fired"])
+    ev_e_00029(["transition_fired"])
+    ev_e_00030(["transition_fired"])
+    ev_e_00031(["transition_completed"])
+    ev_e_00032(["transition_completed"])
+    ev_e_00033(["transition_completed"])
+    ev_e_00034(["transition_completed"])
+    ev_e_00035(["transition_completed"])
+    ev_e_00036(["transition_completed"])
+    ev_e_00037(["transition_completed"])
+    ev_e_00038(["transition_completed"])
+    ev_e_00039(["transition_completed"])
+    ev_e_00040(["transition_completed"])
+    ev_e_00041(["transition_fired"])
+    ev_e_00042(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00016 --> ev_e_00017
+  ev_e_00017 --> ev_e_00018
+  ev_e_00018 --> ev_e_00019
+  ev_e_00019 --> ev_e_00020
+  ev_e_00020 --> ev_e_00021
+  ev_e_00021 --> ev_e_00022
+  ev_e_00022 --> ev_e_00023
+  ev_e_00023 --> ev_e_00024
+  ev_e_00024 --> ev_e_00025
+  ev_e_00025 --> ev_e_00026
+  ev_e_00026 --> ev_e_00027
+  ev_e_00027 --> ev_e_00028
+  ev_e_00028 --> ev_e_00029
+  ev_e_00029 --> ev_e_00030
+  ev_e_00030 --> ev_e_00031
+  ev_e_00031 --> ev_e_00032
+  ev_e_00032 --> ev_e_00033
+  ev_e_00033 --> ev_e_00034
+  ev_e_00034 --> ev_e_00035
+  ev_e_00035 --> ev_e_00036
+  ev_e_00036 --> ev_e_00037
+  ev_e_00037 --> ev_e_00038
+  ev_e_00038 --> ev_e_00039
+  ev_e_00039 --> ev_e_00040
+  ev_e_00040 --> ev_e_00041
+  ev_e_00041 --> ev_e_00042
+  ev_e_00001 -. "produces" .-> obj_art_inv_01_wire_crypto
+  ev_e_00002 -. "produces" .-> obj_art_inv_02_sql_rdf
+  ev_e_00003 -. "produces" .-> obj_art_inv_03_dflss_nan
+  ev_e_00004 -. "produces" .-> obj_art_inv_04_cli_mcp
+  ev_e_00005 -. "produces" .-> obj_art_inv_05_beam_atoms
+  ev_e_00006 -. "produces" .-> obj_art_inv_06_codec_quarantine
+  ev_e_00007 -. "produces" .-> obj_art_inv_07_powl_graph
+  ev_e_00008 -. "produces" .-> obj_art_inv_08_schema_ratchet
+  ev_e_00009 -. "produces" .-> obj_art_inv_09_ash_policy
+  ev_e_00010 -. "produces" .-> obj_art_inv_10_a2a_tenancy
+  ev_e_00011 -. "verifies" .-> obj_art_inv_01_wire_crypto
+  ev_e_00012 -. "verifies" .-> obj_art_inv_08_schema_ratchet
+  ev_e_00013 -. "verifies" .-> obj_art_inv_05_beam_atoms
+  ev_e_00014 -. "verifies" .-> obj_art_inv_06_codec_quarantine
+  ev_e_00015 -. "verifies" .-> obj_art_inv_02_sql_rdf
+  ev_e_00016 -. "verifies" .-> obj_art_inv_07_powl_graph
+  ev_e_00017 -. "verifies" .-> obj_art_inv_03_dflss_nan
+  ev_e_00018 -. "verifies" .-> obj_art_inv_09_ash_policy
+  ev_e_00019 -. "verifies" .-> obj_art_inv_10_a2a_tenancy
+  ev_e_00020 -. "verifies" .-> obj_art_inv_04_cli_mcp
+  ev_e_00021 -. "produces" .-> obj_art_inv_11_pplan_saga
+  ev_e_00022 -. "produces" .-> obj_art_inv_12_seat_dowall
+  ev_e_00023 -. "produces" .-> obj_art_inv_13_mailbox_flood
+  ev_e_00024 -. "produces" .-> obj_art_inv_14_sup_isolation
+  ev_e_00025 -. "produces" .-> obj_art_inv_15_wasm_chaos
+  ev_e_00026 -. "produces" .-> obj_art_inv_16_orthogonal_fault
+  ev_e_00027 -. "produces" .-> obj_art_inv_17_webmcp_boundary
+  ev_e_00028 -. "produces" .-> obj_art_inv_18_egress_opfs
+  ev_e_00029 -. "produces" .-> obj_art_inv_19_kanban_race
+  ev_e_00030 -. "produces" .-> obj_art_inv_20_wcag_prf
+  ev_e_00031 -. "verifies" .-> obj_art_inv_18_egress_opfs
+  ev_e_00032 -. "verifies" .-> obj_art_inv_17_webmcp_boundary
+  ev_e_00033 -. "verifies" .-> obj_art_inv_16_orthogonal_fault
+  ev_e_00034 -. "verifies" .-> obj_art_inv_20_wcag_prf
+  ev_e_00035 -. "verifies" .-> obj_art_inv_19_kanban_race
+  ev_e_00036 -. "verifies" .-> obj_art_inv_12_seat_dowall
+  ev_e_00037 -. "verifies" .-> obj_art_inv_11_pplan_saga
+  ev_e_00038 -. "verifies" .-> obj_art_inv_13_mailbox_flood
+  ev_e_00039 -. "verifies" .-> obj_art_inv_14_sup_isolation
+  ev_e_00040 -. "verifies" .-> obj_art_inv_15_wasm_chaos
+  ev_e_00041 -. "produces" .-> obj_art_chicago_purity_ratchet
+  ev_e_00042 -. "verifies" .-> obj_art_chicago_purity_ratchet
+  obj_art_inv_01_wire_crypto ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_02_sql_rdf ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_03_dflss_nan ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_04_cli_mcp ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_05_beam_atoms ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_06_codec_quarantine ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_07_powl_graph ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_08_schema_ratchet ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_09_ash_policy ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_10_a2a_tenancy ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_11_pplan_saga ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_12_seat_dowall ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_13_mailbox_flood ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_14_sup_isolation ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_15_wasm_chaos ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_16_orthogonal_fault ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_17_webmcp_boundary ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_18_egress_opfs ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_19_kanban_race ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_inv_20_wcag_prf ==>|"part_of"| obj_wf_inverse_chicago_20_agents
+  obj_art_chicago_purity_ratchet ==>|"part_of"| obj_wf_inverse_chicago_20_agents

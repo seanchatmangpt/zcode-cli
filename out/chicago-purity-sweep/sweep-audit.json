@@ -1,0 +1,1719 @@
+{
+  "schema": "fmam.chicago_sweep_audit/1",
+  "root": "/Users/sac/fmam",
+  "scopes": [
+    "all"
+  ],
+  "ci_ratchet_standing": "ALIVE",
+  "ci_ratchet_violation_count": 0,
+  "ci_violations": [],
+  "summary": {
+    "total_files_scanned": 271,
+    "test_files_scanned": 254,
+    "pack_files_scanned": 17,
+    "chicago_pure": 148,
+    "flagged_files": 123,
+    "counts_by_code": {
+      "NC-01": 18,
+      "NC-02": 58,
+      "NC-03": 0,
+      "NC-04": 10,
+      "NC-05": 7,
+      "NC-06": 54
+    }
+  },
+  "ledger": [
+    {
+      "file": "crates/fmam-cli/tests/oem_a2a_mcp_contract.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/aod_cross_repo_vectors.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/aod_ordinal_scan_bench.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/arrow_window_self_describing.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/bank08_wire.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/common/seat_as01.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/dflss_wire.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/duckdb_arrow_window.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "crates/fmam-core/tests/pplan_htn_projection.rs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0",
+      "lane": "lane-crates-tests"
+    },
+    {
+      "file": "hosts/browser/aleph_v27_shell.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-browser-hosts"
+    },
+    {
+      "file": "hosts/js/arrow_slab.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-js-hosts"
+    },
+    {
+      "file": "hosts/js/ash_popcorn.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-js-hosts"
+    },
+    {
+      "file": "hosts/js/beam_ash_resource.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-js-hosts"
+    },
+    {
+      "file": "hosts/js/beam_dfcm_shell.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-js-hosts"
+    },
+    {
+      "file": "hosts/js/seat_as01.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-js-hosts"
+    },
+    {
+      "file": "otp/test/actor_test.exs",
+      "lines": [
+        1,
+        242,
+        245,
+        247
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/actuator_projection_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/actuator_rtmd_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/aleph_cli_registry_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/aleph_integration_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/aleph_protocol_binary_codec_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/aleph_protocol_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/aleph_v27_supervisor_test.exs",
+      "lines": [
+        1,
+        238,
+        239,
+        242
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/application_supervisor_test.exs",
+      "lines": [
+        1,
+        115,
+        192,
+        194
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/ash_a2a_webmcp_projection_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_action_server_fault_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_actors_edge_test.exs",
+      "lines": [
+        1,
+        11,
+        16,
+        19
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_affidavit_engine_test.exs",
+      "lines": [
+        1,
+        6
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_ceiling_policy_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_domain_real_libs_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_domain_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_graphlaw_engine_test.exs",
+      "lines": [
+        1,
+        6
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_resources_contract_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_sibling_actors_edge_test.exs",
+      "lines": [
+        1,
+        36,
+        37,
+        143
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/ash_spike_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-ash"
+    },
+    {
+      "file": "otp/test/capability_handle_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/capability_handle_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/clearing_ledger_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/coroutine_server_chaos_test.exs",
+      "lines": [
+        1,
+        505
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/coroutine_server_test.exs",
+      "lines": [
+        1,
+        450
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/dfcm_c1_c3_court_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/dfcm_c4_tokenless_securities_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/dfcm_c5_zero_tvl_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/dfcm_h4_spot_preemption_chaos_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/dfcm_h5_night_shift_grid_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/do_wall_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/do_wall_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/domain_policy_audit_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/fmam_otp_ash_falsifier_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-04"
+      ],
+      "bypassed_boundary": "ash_pplan pplan:compensatedBy reverse-order compensation",
+      "fix_needed": "Assert 0xE50A on compensatedBy=nil and reverse-order compensation receipt",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/fmam_otp_servers_test.exs",
+      "lines": [
+        1,
+        23,
+        27,
+        32
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/fmam_otp_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/governed_server_test.exs",
+      "lines": [
+        1,
+        48,
+        49,
+        51
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/kanban_host_race_test.exs",
+      "lines": [
+        1,
+        29,
+        35,
+        51
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/live_server_test.exs",
+      "lines": [
+        1,
+        136,
+        157,
+        162
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/live_state_edge_test.exs",
+      "lines": [
+        1,
+        21,
+        26,
+        29
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/live_state_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/otp_supervision_chaos_test.exs",
+      "lines": [
+        1,
+        85,
+        99,
+        100
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/pm4exunit_actor_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/pm4exunit_conformance_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/pm4exunit_replay_delegation_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/quarantine_popcorn_ban_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/real_ash_libs_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/rtmd_governor_ctq_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/rtmd_server_chaos_test.exs",
+      "lines": [
+        1,
+        193,
+        202,
+        467
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/rtmd_server_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/sans_io_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/sans_io_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/session_expiry_revocation_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/smalt_raid_actor_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-workflows"
+    },
+    {
+      "file": "otp/test/stewardship_irs_court_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/support/seat_as01.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02",
+        "NC-06"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace; Add paired negative mutant asserting refusal",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/telemetry_capability_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/test_helper.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02",
+        "NC-06"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace; Add paired negative mutant asserting refusal",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/virtual_workspace_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/virtual_workspace_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/workspace_projection_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/workspace_projection_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/workspace_sans_io_edge_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/yield_coroutine_edge_test.exs",
+      "lines": [
+        1,
+        461,
+        501,
+        852
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/yield_coroutine_test.exs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "otp/test/yield_supervision_test.exs",
+      "lines": [
+        1,
+        86,
+        396,
+        397
+      ],
+      "codes": [
+        "NC-01",
+        "NC-02"
+      ],
+      "bypassed_boundary": "AshA2A Task / Ash.Domain -> ash_pplan (0x0803); dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Enter via AshA2A Task envelope and Ash.Domain(authorize?: true); Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-otp-servers"
+    },
+    {
+      "file": "scripts/test_aleph_gate_lock.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_compress_browser_assets.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_emit_artifact_manifest.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_factory_controls.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_gate_5b_stale.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_gate_6_lock_budget.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_mix_serial.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_ratchet_aod_native_scan.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_rtmd_controls.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_serde_json_ratchet.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_serde_json_retirement_map.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_serve_browser_aleph.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_sync_aleph_manifest.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "scripts/test_verify_chicago_test_purity.py",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-scripts"
+    },
+    {
+      "file": "tests/e2e_dx/lib/harness.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/lib/nist_vectors.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/run_e2e.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f01_brotli_sums.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f02_loader_fetch.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f03_license_split.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f04_kernel_aod_meter.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f06_ontology_ggen.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f07_doctor_smoke.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f09_dflss_smoke.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f10_aod_shm_smoke.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f11_arcus_auth_smoke.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f12_smalt_raid_http_smoke.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier1/f14_exhibit_ci_static.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05",
+        "NC-06"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0; Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier2/f01_brotli_mutants.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier2/f06_ggen_gate_mutants.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier2/f11_arcus_auth_attacks.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier2/f12_smalt_sigkill_matrix.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier2/f13_docs_snippet_runner.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier3/f01_f09_cross_surface.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/e2e_dx/tier4/f10_f12_crossrepo_soak.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/kanban/asm_bridge.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05",
+        "NC-06"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0; Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/kanban/wasm_bridge.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05",
+        "NC-06"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0; Add paired negative mutant asserting refusal",
+      "lane": "lane-tests-e2e"
+    },
+    {
+      "file": "tests/playwright/tier1_kanban_webmcp_wafer_court.spec.ts",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-05"
+      ],
+      "bypassed_boundary": "POWL 2.0 (PO perp CG) + 0x0401 WF-net replay (fitness==1.0)",
+      "fix_needed": "Verify witness via fmam_verify == 0x0000 and 0x0401 POWL 2.0 fitness == 1.0",
+      "lane": "lane-playwright"
+    },
+    {
+      "file": "tests/playwright/tier1_oem_webmcp_subapps_court.spec.ts",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace",
+      "lane": "lane-playwright"
+    },
+    {
+      "file": "tests/playwright/tier3_npu_local.spec.ts",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-02",
+        "NC-06"
+      ],
+      "bypassed_boundary": "dist/fmam.wasm wafer (0x0803 / 0x0701 / 0x0505 / 0x0404); Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Traverse dist/fmam.wasm for wire receipts + 0x0404 OCEL v2 trace; Add paired negative mutant asserting refusal",
+      "lane": "lane-playwright"
+    },
+    {
+      "file": "wrappers/aleph_loop.test.mjs",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-wrappers"
+    },
+    {
+      "file": "wrappers/ts/arrow_slab.test.ts",
+      "lines": [
+        1
+      ],
+      "codes": [
+        "NC-06"
+      ],
+      "bypassed_boundary": "Paired negative mutant (0xE503 / 0xE508 / 0xE50A)",
+      "fix_needed": "Add paired negative mutant asserting refusal",
+      "lane": "lane-wrappers"
+    }
+  ],
+  "disjoint_lanes": {
+    "lane-browser-hosts": [
+      "hosts/browser/aleph_v27_shell.test.mjs"
+    ],
+    "lane-crates-tests": [
+      "crates/fmam-cli/tests/oem_a2a_mcp_contract.rs",
+      "crates/fmam-core/tests/aod_cross_repo_vectors.rs",
+      "crates/fmam-core/tests/aod_ordinal_scan_bench.rs",
+      "crates/fmam-core/tests/arrow_window_self_describing.rs",
+      "crates/fmam-core/tests/bank08_wire.rs",
+      "crates/fmam-core/tests/common/seat_as01.rs",
+      "crates/fmam-core/tests/dflss_wire.rs",
+      "crates/fmam-core/tests/duckdb_arrow_window.rs",
+      "crates/fmam-core/tests/pplan_htn_projection.rs"
+    ],
+    "lane-js-hosts": [
+      "hosts/js/arrow_slab.test.mjs",
+      "hosts/js/ash_popcorn.test.mjs",
+      "hosts/js/beam_ash_resource.test.mjs",
+      "hosts/js/beam_dfcm_shell.test.mjs",
+      "hosts/js/seat_as01.test.mjs"
+    ],
+    "lane-otp-ash": [
+      "otp/test/ash_a2a_webmcp_projection_test.exs",
+      "otp/test/ash_action_server_fault_test.exs",
+      "otp/test/ash_actors_edge_test.exs",
+      "otp/test/ash_affidavit_engine_test.exs",
+      "otp/test/ash_ceiling_policy_test.exs",
+      "otp/test/ash_domain_real_libs_test.exs",
+      "otp/test/ash_domain_test.exs",
+      "otp/test/ash_graphlaw_engine_test.exs",
+      "otp/test/ash_resources_contract_test.exs",
+      "otp/test/ash_sibling_actors_edge_test.exs",
+      "otp/test/ash_spike_test.exs"
+    ],
+    "lane-otp-servers": [
+      "otp/test/actor_test.exs",
+      "otp/test/actuator_projection_test.exs",
+      "otp/test/aleph_cli_registry_test.exs",
+      "otp/test/aleph_integration_test.exs",
+      "otp/test/aleph_protocol_binary_codec_test.exs",
+      "otp/test/aleph_protocol_test.exs",
+      "otp/test/aleph_v27_supervisor_test.exs",
+      "otp/test/application_supervisor_test.exs",
+      "otp/test/capability_handle_edge_test.exs",
+      "otp/test/capability_handle_test.exs",
+      "otp/test/clearing_ledger_test.exs",
+      "otp/test/coroutine_server_chaos_test.exs",
+      "otp/test/coroutine_server_test.exs",
+      "otp/test/dfcm_c1_c3_court_test.exs",
+      "otp/test/dfcm_c4_tokenless_securities_test.exs",
+      "otp/test/dfcm_c5_zero_tvl_test.exs",
+      "otp/test/dfcm_h4_spot_preemption_chaos_test.exs",
+      "otp/test/dfcm_h5_night_shift_grid_test.exs",
+      "otp/test/do_wall_edge_test.exs",
+      "otp/test/do_wall_test.exs",
+      "otp/test/domain_policy_audit_test.exs",
+      "otp/test/fmam_otp_ash_falsifier_test.exs",
+      "otp/test/fmam_otp_servers_test.exs",
+      "otp/test/fmam_otp_test.exs",
+      "otp/test/governed_server_test.exs",
+      "otp/test/live_server_test.exs",
+      "otp/test/live_state_edge_test.exs",
+      "otp/test/live_state_test.exs",
+      "otp/test/otp_supervision_chaos_test.exs",
+      "otp/test/pm4exunit_actor_test.exs",
+      "otp/test/pm4exunit_conformance_test.exs",
+      "otp/test/pm4exunit_replay_delegation_test.exs",
+      "otp/test/quarantine_popcorn_ban_test.exs",
+      "otp/test/real_ash_libs_test.exs",
+      "otp/test/sans_io_edge_test.exs",
+      "otp/test/sans_io_test.exs",
+      "otp/test/session_expiry_revocation_test.exs",
+      "otp/test/stewardship_irs_court_test.exs",
+      "otp/test/support/seat_as01.exs",
+      "otp/test/telemetry_capability_edge_test.exs",
+      "otp/test/test_helper.exs",
+      "otp/test/virtual_workspace_edge_test.exs",
+      "otp/test/virtual_workspace_test.exs",
+      "otp/test/workspace_projection_edge_test.exs",
+      "otp/test/workspace_projection_test.exs",
+      "otp/test/workspace_sans_io_edge_test.exs",
+      "otp/test/yield_coroutine_edge_test.exs",
+      "otp/test/yield_coroutine_test.exs",
+      "otp/test/yield_supervision_test.exs"
+    ],
+    "lane-otp-workflows": [
+      "otp/test/actuator_rtmd_edge_test.exs",
+      "otp/test/kanban_host_race_test.exs",
+      "otp/test/rtmd_governor_ctq_test.exs",
+      "otp/test/rtmd_server_chaos_test.exs",
+      "otp/test/rtmd_server_test.exs",
+      "otp/test/smalt_raid_actor_test.exs"
+    ],
+    "lane-playwright": [
+      "tests/playwright/tier1_kanban_webmcp_wafer_court.spec.ts",
+      "tests/playwright/tier1_oem_webmcp_subapps_court.spec.ts",
+      "tests/playwright/tier3_npu_local.spec.ts"
+    ],
+    "lane-scripts": [
+      "scripts/test_aleph_gate_lock.py",
+      "scripts/test_compress_browser_assets.mjs",
+      "scripts/test_emit_artifact_manifest.py",
+      "scripts/test_factory_controls.py",
+      "scripts/test_gate_5b_stale.py",
+      "scripts/test_gate_6_lock_budget.py",
+      "scripts/test_mix_serial.py",
+      "scripts/test_ratchet_aod_native_scan.py",
+      "scripts/test_rtmd_controls.py",
+      "scripts/test_serde_json_ratchet.py",
+      "scripts/test_serde_json_retirement_map.py",
+      "scripts/test_serve_browser_aleph.mjs",
+      "scripts/test_sync_aleph_manifest.py",
+      "scripts/test_verify_chicago_test_purity.py"
+    ],
+    "lane-tests-e2e": [
+      "tests/e2e_dx/lib/harness.mjs",
+      "tests/e2e_dx/lib/nist_vectors.mjs",
+      "tests/e2e_dx/run_e2e.mjs",
+      "tests/e2e_dx/tier1/f01_brotli_sums.mjs",
+      "tests/e2e_dx/tier1/f02_loader_fetch.mjs",
+      "tests/e2e_dx/tier1/f03_license_split.mjs",
+      "tests/e2e_dx/tier1/f04_kernel_aod_meter.mjs",
+      "tests/e2e_dx/tier1/f06_ontology_ggen.mjs",
+      "tests/e2e_dx/tier1/f07_doctor_smoke.mjs",
+      "tests/e2e_dx/tier1/f09_dflss_smoke.mjs",
+      "tests/e2e_dx/tier1/f10_aod_shm_smoke.mjs",
+      "tests/e2e_dx/tier1/f11_arcus_auth_smoke.mjs",
+      "tests/e2e_dx/tier1/f12_smalt_raid_http_smoke.mjs",
+      "tests/e2e_dx/tier1/f14_exhibit_ci_static.mjs",
+      "tests/e2e_dx/tier2/f01_brotli_mutants.mjs",
+      "tests/e2e_dx/tier2/f06_ggen_gate_mutants.mjs",
+      "tests/e2e_dx/tier2/f11_arcus_auth_attacks.mjs",
+      "tests/e2e_dx/tier2/f12_smalt_sigkill_matrix.mjs",
+      "tests/e2e_dx/tier2/f13_docs_snippet_runner.mjs",
+      "tests/e2e_dx/tier3/f01_f09_cross_surface.mjs",
+      "tests/e2e_dx/tier4/f10_f12_crossrepo_soak.mjs",
+      "tests/kanban/asm_bridge.mjs",
+      "tests/kanban/wasm_bridge.mjs"
+    ],
+    "lane-wrappers": [
+      "wrappers/aleph_loop.test.mjs",
+      "wrappers/ts/arrow_slab.test.ts"
+    ]
+  },
+  "elapsed_ms": 528.46
+}

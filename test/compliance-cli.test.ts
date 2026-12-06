@@ -176,8 +176,11 @@ describe("M4 Compliance CLI & Launcher Integration (zero-mock Chicago)", () => {
       for (const runner of ["bun", "node"] as const) {
         const res = runCli(runner, ["version", "--compliance"], cwd, home);
         expect(res.exitCode).toBe(0);
+        const lock = JSON.parse(readFileSync(join(REPO_ROOT, "zcode-runtime.lock.json"), "utf8")) as {
+          appVersion: string;
+        };
         const parsed = JSON.parse(res.stdout) as { runtime_app_version: string; regulation: string };
-        expect(parsed.runtime_app_version).toBe("3.14.4");
+        expect(parsed.runtime_app_version).toBe(lock.appVersion);
         expect(parsed.regulation).toContain("2024/1689");
         expect(existsSync(join(home, ".zcode", "cli", "config.json"))).toBe(false);
       }

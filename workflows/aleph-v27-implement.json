@@ -1,0 +1,189 @@
+{
+  "id": "aleph-v27-implement",
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v27-implement",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "W0-survey",
+        "label": "Deterministic Wave 0 Survey of fmam, arcus, smalt, xaas",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W1-court-author",
+        "label": "Author Independent Chicago Court tests/aleph_v27_court.mjs (Red-Before-Green)",
+        "objectType": "Artifact",
+        "targetFile": "tests/aleph_v27_court.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A1-wit-abi",
+        "label": "Implement wit/aleph.wit (WASI 0.3 async stream/future + Wasm 3.0 Memory64 Multiple Memories)",
+        "objectType": "Artifact",
+        "targetFile": "wit/aleph.wit"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A2-elixir-ash",
+        "label": "Implement 4-supervisor OTP 29 + Ash supervision tree in otp/lib/fmam_otp/aleph_v27_supervisor.ex",
+        "objectType": "Artifact",
+        "targetFile": "otp/lib/fmam_otp/aleph_v27_supervisor.ex"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A3-wcag-webnn-shell",
+        "label": "Implement WebNN intake, Connection-Allowlist, and WCAG 2.2 AA gate in hosts/browser/",
+        "objectType": "Artifact",
+        "targetFile": "hosts/browser/wcag_aa_gate.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A4-aod-aoq1-bench",
+        "label": "Implement real-wafer scripts/bench_aod.mjs and scripts/bench_aoq1.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/bench_aod.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A5-arcus-smalt-weld",
+        "label": "Implement Aleph-Arcus-Smalt .aod parity & (3,4) RAID kill-1 verifier scripts/verify_arcus_smalt_weld.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/verify_arcus_smalt_weld.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A6-doctor-sgi",
+        "label": "Implement 1-page executive doctor --sgi receipt mode in wrappers/cli/fmam.mjs and crates/fmam-cli/src/doctor.rs",
+        "objectType": "Artifact",
+        "targetFile": "wrappers/cli/fmam.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "PGM-A7-swbn-intune",
+        "label": "Implement Managed IWA .swbn + Intune WebAppInstallForceList + P28-SIL packer scripts/pack_swbn_intune.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/pack_swbn_intune.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-run-aleph-court",
+        "label": "Run independent Chicago court tests/aleph_v27_court.mjs",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-dflss-47ops-capstone",
+        "label": "Execute all 47 DfLSS opcodes + 0x042F canary + 0x043F capstone",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-mcp-parity",
+        "label": "Verify MCP parity via fmam_mcp.mjs (0x041F upper_only)",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["W0-survey", "W1-court-author"],
+      ["W1-court-author", "PGM-A1-wit-abi"],
+      ["PGM-A1-wit-abi", "PGM-A2-elixir-ash"],
+      ["PGM-A2-elixir-ash", "PGM-A3-wcag-webnn-shell"],
+      ["PGM-A3-wcag-webnn-shell", "PGM-A4-aod-aoq1-bench"],
+      ["PGM-A4-aod-aoq1-bench", "PGM-A5-arcus-smalt-weld"],
+      ["PGM-A5-arcus-smalt-weld", "PGM-A6-doctor-sgi"],
+      ["PGM-A6-doctor-sgi", "PGM-A7-swbn-intune"],
+      ["PGM-A7-swbn-intune", "W3-run-aleph-court"],
+      ["W3-run-aleph-court", "W3-dflss-47ops-capstone"],
+      ["W3-dflss-47ops-capstone", "W3-mcp-parity"]
+    ]
+  },
+  "executors": {
+    "W0-survey": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/zcode-cli",
+      "command": ["python3", "/Users/sac/zcode-cli/scripts/survey/survey_aleph_v27.py"],
+      "timeoutMs": 60000
+    },
+    "W1-court-author": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 18,
+      "repoInstructions": "Author independent zero-mock Chicago tests in tests/aleph_v27_court.mjs using node:test and node:assert/strict verifying: (1) wit/aleph.wit declares WASI 0.3 async stream<aod-page>, future<receipt>, and Memory64 / Multiple Memories; (2) hosts/browser/webnn_intake.mjs, hosts/browser/connection_allowlist.mjs, and hosts/browser/wcag_aa_gate.mjs exist, ban WebGPU, enforce zero egress, and pass node --test hosts/browser/aleph_v27_shell.test.mjs; (3) scripts/bench_aod.mjs and scripts/bench_aoq1.mjs run against real dist/fmam.wasm and emit JSON with standing==='ALIVE'; (4) scripts/verify_arcus_smalt_weld.mjs exits 0 and verifies 0x9F1AC401 parity; (5) wrappers/cli/fmam.mjs doctor --sgi emits 1-page SGI JSON receipt with sgi_geo and sgi_econ; (6) scripts/pack_swbn_intune.mjs exits 0 and emits valid Intune WebAppInstallForceList + .swbn manifest JSON in packages/intune-iwa/. RED-BEFORE-GREEN: verify ONLY with `node --check tests/aleph_v27_court.mjs` (do NOT require tests to pass yet; Wave 2 implements them). Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A1-wit-abi": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 18,
+      "repoInstructions": "Author wit/aleph.wit (keeping wit/fmam.wit untouched) declaring WASI 0.3 async `stream<aod-page>` and `future<receipt>` interfaces plus Wasm 3.0 Memory64 & Multiple Memories layout documentation/annotations (Memory 0 untrusted wire, Memory 1 PQC keys, Memory 2 64B-aligned Arrow slabs). Read wit/fmam.wit first for style and package naming. Verify syntax cleanly (e.g. `wasm-tools parse wit/aleph.wit` if supported, else confirm structure and non-empty file). Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A2-elixir-ash": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 20,
+      "repoInstructions": "Author otp/lib/fmam_otp/aleph_v27_supervisor.ex implementing a 4-supervisor Elixir/OTP 29 + Ash supervision tree (zero Popcorn.JS.run/3, zero mocks) and otp/test/aleph_v27_supervisor_test.exs testing child_spec, startup, and crash recovery. Read otp/mix.exs and an existing supervisor in otp/lib/fmam_otp/ first. Verify with `cd otp && PATH=\"$HOME/.asdf/shims:$PATH\" mix test test/aleph_v27_supervisor_test.exs`. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A3-wcag-webnn-shell": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 22,
+      "repoInstructions": "Implement in hosts/browser/: (1) webnn_intake.mjs (WebNN offline NPU intake with capability probe + deterministic CPU fallback, strictly zero WebGPU); (2) connection_allowlist.mjs (zero-egress Connection-Allowlist URL/origin enforcer refusing external egress); (3) wcag_aa_gate.mjs (WCAG 2.2 AA accessibility checker for hosts/browser/index.html & LocalLiveView markup); (4) aleph_v27_shell.test.mjs using node:test + zero mocks testing all three including negative refusal cases. Verify with `node --test hosts/browser/aleph_v27_shell.test.mjs`. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A4-aod-aoq1-bench": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Implement zero-mock scripts/bench_aod.mjs and scripts/bench_aoq1.mjs driving real dist/fmam.wasm via hosts/js/fmam_host.mjs (CryptoAodSeal 0x0505, TransportAoqFrame 0x0601, fmam_verify), printing JSON telemetry to stdout with standing:'ALIVE', verify_p99_us, throughput_gibs / frames_per_sec, cv, and receipt_blake3. Read hosts/js/fmam_host.mjs first for exact opcodes and Envelope fields. Verify live with `node scripts/bench_aod.mjs && node scripts/bench_aoq1.mjs`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A5-arcus-smalt-weld": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Implement scripts/verify_arcus_smalt_weld.mjs verifying .aod 0x9F1AC401 header parity across /Users/sac/fmam, /Users/sac/arcus, and /Users/sac/smalt plus real (3,4) XOR RAID kill-1 recovery proof via dist/fmam.wasm / otp/ (exit codes: 0 ALIVE, 1 REFUSED, 2 MISSING, 3 LOUD_SKIP). Verify live with `node scripts/verify_arcus_smalt_weld.mjs`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A6-doctor-sgi": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Add `--sgi` 1-page executive Silicon Graphics Index receipt mode to `wrappers/cli/fmam.mjs` (`doctor --sgi`) and `crates/fmam-cli/src/doctor.rs` (computing 5-axis sgi_geo and sgi_econ, live dist/fmam.wasm & dist/fmam.wasm.br sizes, dist/SHA256SUMS digest check, and live 0x041F upper_only Cpu probe). CRITICAL: inside ~/fmam NEVER call bare `cargo` — always use `scripts/cargo_serial.sh check -p fmam-cli`. Verify with `node wrappers/cli/fmam.mjs doctor --sgi && scripts/cargo_serial.sh check -p fmam-cli`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "PGM-A7-swbn-intune": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Implement scripts/pack_swbn_intune.mjs generating Managed Edge/Chrome IWA .swbn metadata manifest, Intune WebAppInstallForceList MDM policy JSON, and 1-page Mutual-NDA Commercial Release + P28-SIL v3.0 0x0404 meter template into packages/intune-iwa/ with SHA-256 digests. Verify live with `node scripts/pack_swbn_intune.mjs`. Run ONLY your targeted verification command (no broad unrelated regression sweeps) and finish promptly once green. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "W3-run-aleph-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/aleph_v27_court.mjs"],
+      "timeoutMs": 120000
+    },
+    "W3-dflss-47ops-capstone": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "node",
+        "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs",
+        "--all",
+        "--out",
+        "/Users/sac/zcode-cli/out/aleph-v27-build/workbook"
+      ],
+      "timeoutMs": 120000
+    },
+    "W3-mcp-parity": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_dflss_call",
+      "arguments": {
+        "op": 1055,
+        "input": {
+          "data": [5.4, 7.8, 9.5, 10.0, 10.2, 11.1, 12.5],
+          "usl": 1000.0,
+          "spec_mode": "upper_only"
+        }
+      }
+    }
+  }
+}

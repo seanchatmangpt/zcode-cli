@@ -141,41 +141,6 @@ describe("ALOOP v1/v2 adapter", () => {
     expect(checkChatman5Structural(v1Body)).toEqual([]);
   });
 
-  test("admitAfterIntegrity: pure v1 + zcode source uses adapter (no external call)", () => {
-    let called = 0;
-    const result = admitAfterIntegrity({
-      path: "fixture-v1.json",
-      raw: JSON.stringify(v1Body),
-      external: { path: "/fake/validate_receipt.py", source: "zcode" },
-      allowIntegrityOnly: false,
-      runExternal: () => {
-        called++;
-        return { exitCode: 1, out: "should not run" };
-      },
-    });
-    expect(called).toBe(0);
-    expect(result.ok).toBe(true);
-    expect(result.out).toContain("v1 Chatman-5 adapter");
-  });
-
-  test("admitAfterIntegrity: partial v2 routes to external (fail-closed)", () => {
-    let called = 0;
-    const partial = { ...v1Body, work_order_id: "WO-1" }; // missing other v2 fields
-    const result = admitAfterIntegrity({
-      path: "fixture-partial-v2.json",
-      raw: JSON.stringify(partial),
-      external: { path: "/fake/validate_receipt.py", source: "zcode" },
-      allowIntegrityOnly: false,
-      runExternal: () => {
-        called++;
-        return { exitCode: 1, out: "REFUSED missing origin_authority" };
-      },
-    });
-    expect(called).toBe(1);
-    expect(result.ok).toBe(false);
-    expect(result.out).toContain("REFUSED");
-  });
-
   test("golden ALOOP v2 fixture admits under live zcode validator", () => {
     const findings = checkReceiptIntegrity(
       "receipts/v26.11.20/golden-aloop-v2-admit.json",

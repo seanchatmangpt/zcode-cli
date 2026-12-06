@@ -1,0 +1,296 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:operation-0xdec25-wave-1",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:A01",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A02",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A03",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:A04",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:41:41.634Z",
+      "attributes": {
+        "transition": "__powl_t_act_A01_7",
+        "label": "[Plan] FATHER CHRISTMAS / VSM S4-S3 ARCHITECT",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A01",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:41:41.638Z",
+      "attributes": {
+        "transition": "__powl_t_act_A02_10",
+        "label": "[Explore] STARLIGHT REINDEER SCOUT 1 (CORE ABIS & POWL)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A02",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:41:41.639Z",
+      "attributes": {
+        "transition": "__powl_t_act_A03_13",
+        "label": "[Explore] STARLIGHT REINDEER SCOUT 2 (ONTOLOGIES & PROJECTIONS)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A03",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_fired",
+      "time": "2026-12-06T05:41:41.639Z",
+      "attributes": {
+        "transition": "__powl_t_act_A04_16",
+        "label": "[Explore] STARLIGHT REINDEER SCOUT 3 (BUILD BUDGETS & FALSIFIERS)",
+        "wip": "4"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A04",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:43:12.581Z",
+      "attributes": {
+        "transition": "__powl_t_act_A04_16",
+        "service_ms": "90941",
+        "wip": "5",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0000",
+        "rho": "0.8333",
+        "lambda_alive": "0.0385"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A04",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:43:17.125Z",
+      "attributes": {
+        "transition": "__powl_t_act_A01_7",
+        "service_ms": "95491",
+        "wip": "5",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0012",
+        "rho": "4.1028",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A01",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:43:52.677Z",
+      "attributes": {
+        "transition": "__powl_t_act_A03_13",
+        "service_ms": "131037",
+        "wip": "5",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0430",
+        "rho": "9.3134",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A03",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-12-06T05:44:06.677Z",
+      "attributes": {
+        "transition": "__powl_t_act_A02_10",
+        "service_ms": "145039",
+        "wip": "5",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0528",
+        "rho": "15.2509",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A02",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

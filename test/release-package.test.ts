@@ -172,8 +172,8 @@ describe("release package", () => {
     expect(packageJson.scripts["build:tui"]).toContain("--filter tui");
     expect(packageJson.scripts.test).toBe("bun run test:unit");
     expect(packageJson.scripts["test:unit"]).toBe("ZCODE_REQUIRE_TOOLCHAINS=1 bun test test/*.test.ts");
-    expect(packageJson.scripts["test:tui:component"]).toContain("scenario-runtime.test.ts");
-    expect(packageJson.scripts["test:tui:e2e"]).toContain("write-and-diff.test.ts");
+    expect(packageJson.scripts["test:tui:component"]).toContain("scenario-workspace.test.ts");
+    expect(packageJson.scripts["test:tui:e2e"]).toContain("terminal-session.test.ts");
     expect(packageJson.scripts["test:tui:host"]).toBe("bun test test/tui/scenario-mountx.test.ts");
     expect(packageJson.scripts["test:all"]).toContain("test:unit");
     expect(packageJson.scripts["test:all"]).toContain("test:tui");
@@ -184,6 +184,7 @@ describe("release package", () => {
     expect(packageJson.engines).toEqual({ node: ">=22.19.0" });
     expect(packageJson.dependencies.zigpty).toBeUndefined();
     expect(packageJson.dependencies.bun).toBeUndefined();
+    expect(packageJson.dependencies["@napi-rs/keyring"]).toBe("2.1.2");
     expect(packageJson.dependencies["playwright-core"]).toBe("1.59.1");
     expect(packageJson.homepage).toBe("https://github.com/kingsword09/zcode-cli#readme");
     expect(packageJson.bugs.url).toBe("https://github.com/kingsword09/zcode-cli/issues");
@@ -270,6 +271,7 @@ describe("release package", () => {
       publishConfig: { access: "public", provenance: true },
       dependencies: {
         "@earendil-works/pi-tui": "^0.80.6",
+        "@napi-rs/keyring": "2.1.2",
         "playwright-core": "1.59.1"
       }
     };

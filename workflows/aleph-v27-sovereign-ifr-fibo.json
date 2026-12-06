@@ -1,0 +1,175 @@
+{
+  "id": "aleph-v27-sovereign-ifr-fibo",
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v27-sovereign-ifr-fibo",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "W3-fix-c3-benches",
+        "label": "Repair C3 dist/fmam.wasm reference in scripts/bench_aod.mjs and scripts/bench_aoq1.mjs",
+        "objectType": "Artifact",
+        "targetFile": "scripts/bench_aod.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-run-aleph-court",
+        "label": "Run independent Chicago court tests/aleph_v27_court.mjs (7/7)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-dflss-47ops-capstone",
+        "label": "Execute all 47 DfLSS opcodes + 0x042F canary + 0x043F capstone",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "W3-mcp-parity",
+        "label": "Verify MCP parity via fmam_mcp.mjs (0x041F upper_only)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-00-court-author",
+        "label": "Author Red-Before-Green Chicago court tests/sovereign_ifr_fibo_court.mjs",
+        "objectType": "Artifact",
+        "targetFile": "tests/sovereign_ifr_fibo_court.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-01-sovereign-ifr-wit",
+        "label": "Implement wit/sovereign-ifr.wit (aleph:sovereign-ifr@27.1.1)",
+        "objectType": "Artifact",
+        "targetFile": "wit/sovereign-ifr.wit"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-02-us-eu-ifr-packs",
+        "label": "Implement packs/us_sovereign_ifr.ttl and packs/eu_sovereign_ifr.ttl",
+        "objectType": "Artifact",
+        "targetFile": "packs/us_sovereign_ifr.ttl"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-03-bis-uk-apac-packs",
+        "label": "Implement packs/bis_agora_ifr.ttl and packs/uk_apac_ifr.ttl",
+        "objectType": "Artifact",
+        "targetFile": "packs/bis_agora_ifr.ttl"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-04-fibo-2026q3-actus",
+        "label": "Implement packs/fibo-2026q3-actus.ttl and scripts/compile_fibo_actus_aod.mjs",
+        "objectType": "Artifact",
+        "targetFile": "packs/fibo-2026q3-actus.ttl"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-05-dfcm-10-falsifiers",
+        "label": "Implement scripts/verify_dfcm_10_falsifiers.mjs and ZOE 3-Tier IRS rails in packs/civic-zoe-cindycat.ttl",
+        "objectType": "Artifact",
+        "targetFile": "scripts/verify_dfcm_10_falsifiers.mjs"
+      },
+      {
+        "kind": "activity",
+        "id": "SOV-06-run-courts",
+        "label": "Execute independent Chicago court tests/sovereign_ifr_fibo_court.mjs",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["W3-fix-c3-benches", "W3-run-aleph-court"],
+      ["W3-run-aleph-court", "W3-dflss-47ops-capstone"],
+      ["W3-dflss-47ops-capstone", "W3-mcp-parity"],
+      ["W3-mcp-parity", "SOV-00-court-author"],
+      ["SOV-00-court-author", "SOV-01-sovereign-ifr-wit"],
+      ["SOV-01-sovereign-ifr-wit", "SOV-02-us-eu-ifr-packs"],
+      ["SOV-02-us-eu-ifr-packs", "SOV-03-bis-uk-apac-packs"],
+      ["SOV-03-bis-uk-apac-packs", "SOV-04-fibo-2026q3-actus"],
+      ["SOV-04-fibo-2026q3-actus", "SOV-05-dfcm-10-falsifiers"],
+      ["SOV-05-dfcm-10-falsifiers", "SOV-06-run-courts"]
+    ]
+  },
+  "executors": {
+    "W3-fix-c3-benches": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 12,
+      "repoInstructions": "tests/aleph_v27_court.mjs C3 failed ONLY on line 283 (`assert.match(stripped, /dist\\/fmam\\.wasm/)`) because scripts/bench_aod.mjs and scripts/bench_aoq1.mjs import DEFAULT_WASM_PATH without spelling dist/fmam.wasm in their source. Do NOT edit tests/aleph_v27_court.mjs. Update scripts/bench_aod.mjs and scripts/bench_aoq1.mjs so each explicitly resolves `fileURLToPath(new URL('../dist/fmam.wasm', import.meta.url))` (matching DEFAULT_WASM_PATH), then verify with `node --test tests/aleph_v27_court.mjs` (must pass 7/7). Run ONLY that verification command and finish promptly."
+    },
+    "W3-run-aleph-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/aleph_v27_court.mjs"],
+      "timeoutMs": 120000
+    },
+    "W3-dflss-47ops-capstone": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "node",
+        "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs",
+        "--all",
+        "--out",
+        "/Users/sac/zcode-cli/out/aleph-v27-sovereign-ifr/workbook"
+      ],
+      "timeoutMs": 120000
+    },
+    "W3-mcp-parity": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_dflss_call",
+      "arguments": {
+        "op": 1055,
+        "input": {
+          "data": [5.4, 7.8, 9.5, 10.0, 10.2, 11.1, 12.5],
+          "usl": 1000.0,
+          "spec_mode": "upper_only"
+        }
+      }
+    },
+    "SOV-00-court-author": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 30,
+      "repoInstructions": "Author independent zero-mock Chicago tests in tests/sovereign_ifr_fibo_court.mjs using node:test and node:assert/strict verifying: (1) wit/sovereign-ifr.wit declares package aleph:sovereign-ifr@27.1.1, the 4 jurisdictions (us-genius-sec-fincen, eu-mica-dora-amla-ai-cra, bis-agora-iso20022, uk-fca-mas-sfc), 5 approval roles (maker, checker, commercial-bank-breakpoint, central-bank-breakpoint, compliance-officer-sar), 5 exports (mount-jurisdiction-packs, verify-reserve-standing, admit-iso20022-pvp, project-supervisory-stream, admit-cross-border), and ifr-receipt with violated-statute-iri: option<string>; (2) packs/us_sovereign_ifr.ttl, packs/eu_sovereign_ifr.ttl, packs/bis_agora_ifr.ttl, and packs/uk_apac_ifr.ttl exist, use public namespaces only (no forbidden private namespaces), and pass 0x0102 LogicDialectSniff on real dist/fmam.wasm; (3) packs/fibo-2026q3-actus.ttl encodes all 11 FIBO 2026Q3 domains (including FND = Foundations, CIV inside SEC) and 8 ACTUS contract types (PAM, ANN, LAM, NAM, SWAPS, OPTNS, FUTUR, CLM), and scripts/compile_fibo_actus_aod.mjs emits a real 0x9F1AC401 .aod witness verified with fmam_verify == 0x0000 and refused with 0xE503 on a 1-bit flip; (4) scripts/verify_dfcm_10_falsifiers.mjs exits 0 with JSON standing === 'ALIVE' covering all 10 DfCM falsifiers and 4 hard regulatory refusal laws; (5) packs/civic-zoe-cindycat.ttl encodes the 3-Tier Tither VIP IRS rails and passes 0x0102 LogicDialectSniff. RED-BEFORE-GREEN: verify ONLY with `node --check tests/sovereign_ifr_fibo_court.mjs`. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-01-sovereign-ifr-wit": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 24,
+      "repoInstructions": "Read wit/fmam.wit and tests/sovereign_ifr_fibo_court.mjs first. Author wit/sovereign-ifr.wit (`package aleph:sovereign-ifr@27.1.1;`) declaring the 4 jurisdictions (us-genius-sec-fincen, eu-mica-dora-amla-ai-cra, bis-agora-iso20022, uk-fca-mas-sfc), 5 approval roles (maker, checker, commercial-bank-breakpoint, central-bank-breakpoint, compliance-officer-sar), `ifr-receipt` record with `violated-statute-iri: option<string>`, and the 5 sync/async exports (`mount-jurisdiction-packs`, `verify-reserve-standing`, `admit-iso20022-pvp`, `project-supervisory-stream`, `admit-cross-border`). Keep wit/fmam.wit and wit/aleph.wit untouched. Verify with `test -s wit/sovereign-ifr.wit`. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-02-us-eu-ifr-packs": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 30,
+      "repoInstructions": "Inspect packs/holdco-treasury-kudzu.ttl and gates/000_forbid_private_namespaces.rq first so you strictly use public/standard IRIs. Author packs/us_sovereign_ifr.ttl (GENIUS 1:1 reserves / 5% immediate liquidity / 40% concentration cap, SEC Reg D/S/144 pre-trade, FinCEN zero-leakage sanctions, and the 4 Hard Regulatory Refusal Laws) and packs/eu_sovereign_ifr.ttl (single 0x0404 OCEL v2 base projecting DORA 4h/24h/72h + multi-cloud concentration guard, MiCA, AMLA Jul 10 2027, EU AI Act Art. 12, CRA Dec 11 2027 Art. 14). Verify both parse via `dist/fmam.wasm` op `0x0102` (LogicDialectSniff) using hosts/js/fmam_host.mjs. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-03-bis-uk-apac-packs": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 30,
+      "repoInstructions": "Inspect packs/us_sovereign_ifr.ttl and gates/000_forbid_private_namespaces.rq first. Author packs/bis_agora_ifr.ttl (ISO 20022 pacs.008, pacs.009, camt.053 atomic PvP + hardware maker-checker & commercial-bank-breakpoint / central-bank-breakpoint) and packs/uk_apac_ifr.ttl (FCA Gateway Feb 28 2027 / MAS / SFC / ADGM cross-border intersection), strictly public namespaces. Verify both parse via `dist/fmam.wasm` op `0x0102` using hosts/js/fmam_host.mjs. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-04-fibo-2026q3-actus": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 32,
+      "repoInstructions": "Read tests/sovereign_ifr_fibo_court.mjs and hosts/js/fmam_host.mjs first. Author packs/fibo-2026q3-actus.ttl encoding all 11 FIBO 2026Q3 domains (FBC, LOAN, DER, SEC incl. CIV, CAE, BP, MD, IND, BE, FND=Foundations) and all 8 ACTUS contract types (PAM, ANN, LAM, NAM, SWAPS, OPTNS, FUTUR, CLM), plus scripts/compile_fibo_actus_aod.mjs compiling the ordinal table into a real 0x0505 CryptoAodSeal (0x9F1AC401) .aod witness on dist/fmam.wasm verified with fmam_verify == 0x0000 and 1-bit flip == 0xE503. Verify with `node scripts/compile_fibo_actus_aod.mjs`. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-05-dfcm-10-falsifiers": {
+      "kind": "zcode",
+      "workspaceDir": "/Users/sac/fmam",
+      "maxTurns": 36,
+      "repoInstructions": "Read docs/reference/aleph-v27-canonical-spec.md, tests/sovereign_ifr_fibo_court.mjs, and packs/civic-zoe-cindycat.ttl first. Implement scripts/verify_dfcm_10_falsifiers.mjs exercising all 10 DfCM Moat-Killing pre-fixed falsifiers (5 Hyperscaler + 5 Crypto) and 4 Hard Regulatory Refusal Laws against real dist/fmam.wasm (zero mocks, emitting JSON with standing:'ALIVE'), and update packs/civic-zoe-cindycat.ttl cleanly to include the 3-Tier Tither VIP IRS tax rails (IRC 170(f)(8)(B)(iii), Rev. Proc. 90-12/92-49/2025-32, IRC 6115, IRC 512(b)(3) catering block, IRC 513(i)) using public namespaces only. Verify with `node scripts/verify_dfcm_10_falsifiers.mjs`. Run ONLY your targeted verification command and finish promptly. Never touch docs/dflss-case-study/ or unrelated dirty files."
+    },
+    "SOV-06-run-courts": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/sovereign_ifr_fibo_court.mjs"],
+      "timeoutMs": 120000
+    }
+  }
+}

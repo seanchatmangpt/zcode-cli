@@ -1,0 +1,37 @@
+{
+  "schema": "aleph.v27.survey/1",
+  "repos": {
+    "fmam": {
+      "path": "/Users/sac/fmam",
+      "head": "94e2ae282d7ce097e9e07730bc45f0f225b04d6b"
+    },
+    "arcus": {
+      "path": "/Users/sac/arcus",
+      "head": "9fbc18ea15005c1b4b9efa1e5e712669e79774f5"
+    },
+    "smalt": {
+      "path": "/Users/sac/smalt",
+      "head": "f2f41ccbb20f40933319df37da267403bdd3fae7"
+    },
+    "xaas": {
+      "path": "/Users/sac/xaas",
+      "head": "1da9d4f00cc088e9109321c5e8c2836184e77525"
+    }
+  },
+  "wafer": {
+    "wasm_exists": true,
+    "wasm_bytes": 92362276,
+    "wasm_sha256": "a4212f357c6c652c43d5a3f3ffe7ab740de3cd2cc983f1eb2fbb94a98e073f1d",
+    "br_exists": true,
+    "br_bytes": 15316366
+  },
+  "artifacts": {
+    "wit_fmam_exists": true,
+    "wit_aleph_exists": false,
+    "doctor_rs_exists": true,
+    "browser_shell_exists": true,
+    "workbook_runner_exists": true,
+    "xaas_ocel_validate_exists": true,
+    "xaas_work_orders_exists": true
+  }
+}

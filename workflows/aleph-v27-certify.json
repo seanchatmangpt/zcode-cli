@@ -1,0 +1,90 @@
+{
+  "id": "aleph-v27-certify",
+  "powl": {
+    "kind": "partial_order",
+    "id": "aleph-v27-certify",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "cert-01-aleph-v27-court",
+        "label": "Run independent Chicago court tests/aleph_v27_court.mjs",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "cert-02-sovereign-ifr-fibo-court",
+        "label": "Run Sovereign IFR + FIBO + ACTUS + DfCM 10-Falsifier court tests/sovereign_ifr_fibo_court.mjs",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "cert-03-dflss-47ops-capstone",
+        "label": "Execute all 47 DfLSS opcodes + 0x042F canary + 0x043F capstone",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "cert-04-mcp-parity",
+        "label": "Verify MCP parity via fmam_mcp.mjs (0x041F upper_only)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "cert-05-doctor-sgi",
+        "label": "Generate 1-page executive doctor --sgi receipt",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["cert-01-aleph-v27-court", "cert-02-sovereign-ifr-fibo-court"],
+      ["cert-02-sovereign-ifr-fibo-court", "cert-03-dflss-47ops-capstone"],
+      ["cert-03-dflss-47ops-capstone", "cert-04-mcp-parity"],
+      ["cert-04-mcp-parity", "cert-05-doctor-sgi"]
+    ]
+  },
+  "executors": {
+    "cert-01-aleph-v27-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/aleph_v27_court.mjs"],
+      "timeoutMs": 120000
+    },
+    "cert-02-sovereign-ifr-fibo-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "--test", "/Users/sac/fmam/tests/sovereign_ifr_fibo_court.mjs"],
+      "timeoutMs": 120000
+    },
+    "cert-03-dflss-47ops-capstone": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": [
+        "node",
+        "/Users/sac/fmam/docs/dflss-workbook/run_workbook.mjs",
+        "--all",
+        "--out",
+        "/Users/sac/zcode-cli/out/aleph-v27-certify/workbook"
+      ],
+      "timeoutMs": 120000
+    },
+    "cert-04-mcp-parity": {
+      "kind": "mcp",
+      "command": ["node", "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs"],
+      "tool": "fmam_dflss_call",
+      "arguments": {
+        "op": 1055,
+        "input": {
+          "data": [5.4, 7.8, 9.5, 10.0, 10.2, 11.1, 12.5],
+          "usl": 1000.0,
+          "spec_mode": "upper_only"
+        }
+      }
+    },
+    "cert-05-doctor-sgi": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "command": ["node", "/Users/sac/fmam/wrappers/cli/fmam.mjs", "doctor", "--sgi"],
+      "timeoutMs": 60000
+    }
+  }
+}

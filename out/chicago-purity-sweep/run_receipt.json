@@ -1,0 +1,14 @@
+{
+  "schema": "zcode.powl.run_receipt/1",
+  "workflowId": "chicago-purity-sweep",
+  "standing": "ALIVE",
+  "exitCode": 0,
+  "fitness": 1,
+  "soundTermination": true,
+  "equilibriumWip": 10,
+  "ocelSha256": "c11452fd3a45676da067ba26d2acef941c848c5aafd07a5e8fcf8a6dc1767e75",
+  "ocelPath": "/Users/sac/zcode-cli/out/chicago-purity-sweep/ocel/workflow.ocel.json",
+  "xaasOcelPath": "/Users/sac/zcode-cli/out/chicago-purity-sweep/ocel/workflow.xaas-ocel2.json",
+  "mermaidPath": "/Users/sac/zcode-cli/out/chicago-purity-sweep/ocel/workflow.ocel.mmd",
+  "outDir": "/Users/sac/zcode-cli/out/chicago-purity-sweep"
+}

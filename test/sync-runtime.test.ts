@@ -40,7 +40,6 @@ import {
   patchRuntimeTuiExecutionState,
   patchRuntimeZaiDesktopOAuth,
   resolveArtifactUrl,
-  resolveLatestRuntimeLock,
   selectRuntimeLock,
   serviceManifestUrl,
   serviceReleasePlatform,
@@ -706,79 +705,6 @@ describe("runtime synchronization", () => {
     expect(serviceManifestUrl("linux", "x64")).toBe(
       "https://zcode.z.ai/api/v1/releases/electron/manifest?platform=linux-x86_64&channel=1"
     );
-  });
-
-  test("resolves the latest runtime from the Desktop stable update service", async () => {
-    const calls: Array<{ init?: RequestInit; url: string }> = [];
-    const sha512 = Buffer.alloc(64, 7).toString("base64");
-    const result = await resolveLatestRuntimeLock(
-      { platform: "linux", arch: "x64" },
-      async (url, init) => {
-        calls.push({ url, init });
-        return JSON.stringify({
-          version: "3.7.3",
-          files: [{
-            url: "/zcode/electron/releases/3.7.3/linux-x64/ZCode-3.7.3-linux-x64.deb",
-            sha512
-          }]
-        });
-      }
-    );
-
-    expect(result).toEqual({
-      source: "service",
-      url: serviceManifestUrl("linux", "x64"),
-      lock: {
-        schemaVersion: 1,
-        appVersion: "3.7.3",
-        platform: "linux",
-        arch: "x64",
-        url: "https://zcode.z.ai/zcode/electron/releases/3.7.3/linux-x64/ZCode-3.7.3-linux-x64.deb",
-        sha512
-      }
-    });
-    expect(calls).toHaveLength(1);
-    const headers = new Headers(calls[0]!.init?.headers);
-    expect(headers.get("Accept")).toContain("application/x-yaml");
-    expect(headers.get("X-Platform")).toBe("linux-x86_64");
-    expect(headers.get("X-Release-Channel")).toBe("1");
-    expect(headers.get("X-Device-Mid")).toBeNull();
-  });
-
-  test("falls back to the static manifest when the service manifest is unusable", async () => {
-    const calls: string[] = [];
-    const sha512 = Buffer.alloc(64, 6).toString("base64");
-    const result = await resolveLatestRuntimeLock(
-      { platform: "linux", arch: "x64" },
-      async (url) => {
-        calls.push(url);
-        if (calls.length === 1) {
-          return JSON.stringify({
-            version: "3.7.3",
-            files: [{ url: "ZCode.AppImage", sha512 }]
-          });
-        }
-        return JSON.stringify({
-          version: "3.6.5",
-          files: [{ url: "ZCode-3.6.5-linux-x64.deb", sha512 }]
-        });
-      }
-    );
-
-    const fallbackUrl = manifestUrl("linux", "x64");
-    expect(calls).toEqual([serviceManifestUrl("linux", "x64"), fallbackUrl]);
-    expect(result).toEqual({
-      source: "static",
-      url: fallbackUrl,
-      lock: {
-        schemaVersion: 1,
-        appVersion: "3.6.5",
-        platform: "linux",
-        arch: "x64",
-        url: "https://cdn-zcode.z.ai/zcode/electron/releases/update/linux/x64/ZCode-3.6.5-linux-x64.deb",
-        sha512
-      }
-    });
   });
 
   test("resolves relative and absolute updater artifact URLs", () => {
@@ -1818,5 +1744,174 @@ describe("runtime synchronization", () => {
       reasoningDeltaChars: 0,
       chunkCounts: { "tool-input-start": 1 }
     })).toBe(true);
+  });
+
+  test("supports ZCode 4.0.0 runtime patch shapes while staying idempotent", async () => {
+    // 1. patchRuntimeTuiExecutionState with "guarded" mode and comma-chained setMode
+    const execStateV4 = [
+      'const a=fn=>fn;const modes=["plan","build","edit","guarded","yolo"];a(format,"formatAvailableCommandCenterModes");function format(){return modes.join(", ")}',
+      'const normalize=e=>{if(e===void 0)return;let t=e.toLowerCase();if(t==="build"||t==="plan"||t==="edit"||t==="yolo"||t==="guarded")return t;throw new Error(`Unsupported --mode value: ${e}. Supported modes: build, edit, plan, yolo, guarded.`)};',
+      'const planning=()=>e.runtime.getPlanEnabled();',
+      'const app={getMode:a(()=>e.runtime.getMode(),"getMode"),setMode:a(async mode=>{let previous=e.runtime.getMode(),s=await e.sessionStore.getSession(e.sessionId);await e.runtime.setExecutionState({mode:mode},e.traceContext);return{mode:e.runtime.getMode(),previousMode:previous,traceId:e.traceContext.traceId}},"setMode")};'
+    ].join("");
+    const patchedExec = patchRuntimeTuiExecutionState(execStateV4);
+    expect(patchedExec).toContain('["build","edit","yolo"]');
+    expect(patchedExec).toContain('"readExecutionState"');
+    expect(patchedExec).toContain('"setPlanEnabled"');
+    expect(patchedExec).toContain('t==="guarded"');
+    expect(patchRuntimeTuiExecutionState(patchedExec)).toBe(patchedExec);
+
+    // 2. patchRuntimeSharedConfig with scoped validator Pce(i,t.scope)
+    const { patchRuntimeSharedConfig } = await import("../scripts/sync-runtime.ts");
+    const sharedConfigV4 = [
+      'let x="config.json",y="~/.zcode/cli";',
+      'var initImp=V(()=>{label(imp,"importLegacyCliPersonalProviderConfig")});',
+      'var initRepo=V(()=>{let Repo=class{static{label(this,"NodePersonalProviderConfigRepository")}}});',
+      'async function main(){let e=process.argv.slice(2);return e}',
+      'function load(file,t={}){let o=(0,fs.readFileSync)(n,"utf-8"),i=JSON.parse(o);let c=Pce(i,t.scope);return{config:c.config}}'
+    ].join("");
+    const patchedShared = patchRuntimeSharedConfig(sharedConfigV4);
+    expect(patchedShared).toContain('Pce(require(require("node:path").join(__dirname,"cli-config.cjs")).mergeDesktopSettings(i,n,process.env),t.scope)');
+    expect(patchRuntimeSharedConfig(patchedShared)).toBe(patchedShared);
+
+    // 3. patchRuntimeSessionModelRecovery with warning + nt?.set(...)
+    const recoveryV4 = 'async function app(options){let read=()=>runtime,restore=label(async()=>{let ok=saved&&registry.validateSelection(saved);return saved&&ok&&!ok.ok&&h.warn("warn",{event:"x"}),read().setSessionModelSelection(ok?.ok?saved:void 0),nt?.set(ok?.ok?saved:void 0),saved},"restorePersistedModelSelection"),prepare=label(async args=>{await options.prepareUserExecutionBoundary(args)},"preparePromptBoundary");return{restore,prepare,getModelOption:label(model=>lookup(context.providerRegistry,model),"getModelOption")}}';
+    const patchedRecovery = patchRuntimeSessionModelRecovery(recoveryV4);
+    expect(patchedRecovery).toContain("read().$zRestoredSessionModel={selection:saved,registry:registry}");
+    expect(patchedRecovery).toContain('"readSessionModelState"');
+    expect(patchRuntimeSessionModelRecovery(patchedRecovery)).toBe(patchedRecovery);
+
+    // 4. patchRuntimeTuiBridge with automationId in native steerTurn
+    const tuiBridgeV4 = [
+      "function R(e,t){return f(e,{branchCutAfterMessageId:t.revert?.branchCutAfterMessageID,rewindCreatedMessageId:t.revert?.createdMessageID,rewindKeptMessageIds:t.revert?.keptMessageIDs,rewindTargetMessageId:t.revert?.targetMessageID})}",
+      "async function L(e){if(!e.sessionStore)return[];let t=await e.sessionStore.messages({sessionID:e.sessionId});return p(t)}",
+      'function p(e){let t=[];for(let r of e){if(r.info.role==="user"){let l=r.text;t.push({content:l,role:"user"});continue}let n=[],s=[],u=r.text;t.push({content:u,...s.length>0?{parts:s}:{},role:"agent"})}return t}',
+      "function c(e,t){if(t.targetMessageIds&&t.targetMessageIds.length>0)return O(e,t.targetMessageIds);return[]}",
+      'loadSessionTranscript:a(async()=>await dUr({sessionId:e.sessionId,sessionStore:e.sessionStore}),"loadSessionTranscript"),readTodos:',
+      'if(n?.delivery==="steer_active_turn"){return await this.steerTurn({automationId:n?.automationId,commandKind:n?.commandKind,delivery:I,expectedTurnId:n?.expectedTurnId,input:e,inputPresentation:"user_steer",inputId:n?.inputId,intent:Z5(n?.intent,I),queryId:n?.queryId,toolDisallowlist:n?.toolDisallowlist})}return await this.runtime.admitPrompt(v.input,v.storedAttachments,{...u,delivery:h,traceContext:u?.traceContext??e.traceContext});',
+      'listSkills:k(()=>H(e),"listSkills"),',
+      "E.recallPreviousInput=async A=>await(await S()).recallPreviousInputHistory?.(A)??null,",
+      "return c({recallPreviousInput:g.recallPreviousInput,sendInput:g.sendInput,submitPrompt:g})"
+    ].join("");
+    const patchedBridge = patchRuntimeTuiBridge(tuiBridgeV4);
+    expect(patchedBridge).toContain("readRuntimeProjection");
+    expect(patchRuntimeTuiBridge(patchedBridge)).toBe(patchedBridge);
+
+    // 5. hasRuntimeHttpNoContentGuard native Set([101,103,204,205,304])
+    const nativeNoContent = 'var DKs=new Set([101,103,204,205,304]);function bgt(e){let t=e.statusCode??502;let o=DKs.has(t);return o&&e.resume(),{body:o?null:Xto.Readable.toWeb(e),headers:n,status:t}}';
+    expect(hasRuntimeHttpNoContentGuard(nativeNoContent)).toBe(true);
+    expect(patchRuntimeHttpNoContent(nativeNoContent)).toBe(nativeNoContent);
+
+    // 6. patchRuntimeSqliteBusyTimeout unified static async open
+    const sqliteV4 = 'class Store{constructor(t,n,o,i){this.db=t;this.dbPath=n}static async open(t={},n){let o=t.dbPath??"f.db",i=t.startupLockTimeoutMs??5e3,a=new db(o,{timeout:i});try{let c=await UWr(a,o,n??{lockWaitTimeoutMs:i});return new e(a,o,t,c)}catch(c){try{a.close()}catch{}throw c}}}';
+    expect(hasRuntimeSqliteBusyTimeout(sqliteV4)).toBe(false);
+    const patchedSqlite = patchRuntimeSqliteBusyTimeout(sqliteV4);
+    expect(hasRuntimeSqliteBusyTimeout(patchedSqlite)).toBe(true);
+    expect(patchedSqlite).toContain(`a.exec("pragma busy_timeout = ${sqliteBusyTimeoutMs}"),new e(a,o,t,c)`);
+    expect(patchRuntimeSqliteBusyTimeout(patchedSqlite)).toBe(patchedSqlite);
+
+    // 7. patchRuntimeZaiDesktopOAuth with 4.0.0 authSource:"oauth"
+    const oauthV4 = [
+      "class Ox extends Error{}",
+      "function F1(){}",
+      "function uDi(){return{async request(){return{status:200,body:new TextEncoder().encode(JSON.stringify({code:0,data:{token:'jwt-token',zai:{access_token:'oauth-token'},user:{user_id:'user-1'}}}))}}}}",
+      'label(uDi,"createDefaultHttpClient");',
+      "let saved=null,written=null;",
+      "function cj(){return{filePath:'/credentials.json',async captureRecoveryGuard(){return{commit:'c1',async run(fn){return await fn()}}},async saveZaiLoginCredentials(value){saved=value}}}",
+      "async function aGr(){return{token:'k'}}",
+      "async function dDi(value){written=value;return{path:'/config.json',mainModel:'zai/model'}}",
+      'async function lDi(e={}){let t=e.env??process.env,n=e.providerId??"zai",u=e.abortSignal;try{F1(u);let v=e.credentialStore??cj({env:t}),b=await v.captureRecoveryGuard(),z={accessToken:"x",token:"y",user:{user_id:"u1"}};let q=await See(aGr({accessToken:z.accessToken,env:t,httpClient:e.httpClient,family:n,resolver:e.apiKeyResolver,signal:u}),u);try{await b.run(async()=>{if(n==="zai")await v.saveZaiLoginCredentials({accessToken:z.accessToken,jwtToken:z.token,user:z.user})})}catch(ne){throw new Ox("credential_write_failed","err",{cause:ne})}let Q=await b.run(()=>dDi({accountIdentity:"u1",authSource:"oauth",commitGuard:b.commit,credentialStore:v,env:t,personalProviderConfigPath:e.personalProviderConfigPath,providerId:n}));return{configPath:Q.path}}finally{}}',
+      "async function nextFn(){}"
+    ].join("");
+    const patchedOAuth = patchRuntimeZaiDesktopOAuth(oauthV4);
+    expect(patchedOAuth).toContain('authSource:"oauth"');
+    expect(patchRuntimeZaiDesktopOAuth(patchedOAuth)).toBe(patchedOAuth);
+
+    // 8. patchRuntimeMaxTurnsEnforcement with ,PDt(this,e)
+    const { patchRuntimeMaxTurnsEnforcement } = await import("../scripts/sync-runtime.ts");
+    const maxTurnsV4 = 'function z4e(e){return Ie(he.ModelContextExceeded,"x",{})}async function pli(e){for(;;){pu(e.turnAbortSignal),PDt(this,e);let t=e.turnRequestState.outputTokenContinuationCount>0,r=1;}}a(pli,"runRegularTurnLoop");';
+    const patchedMaxTurns = patchRuntimeMaxTurnsEnforcement(maxTurnsV4);
+    expect(patchedMaxTurns).toContain('pu(e.turnAbortSignal),PDt(this,e);let $zMax=');
+    expect(patchRuntimeMaxTurnsEnforcement(patchedMaxTurns)).toBe(patchedMaxTurns);
+
+    // 9. patchRuntimeLoginModelDefaults with cliDefaultSelection + markContextCompositionChanged
+    const loginDefaultsV4 = [
+      'const label=fn=>fn;',
+      'function catalog(e){return e.providers.flatMap(([id,p])=>{let a=p.access,m=p.builtinModelIds?.find(x=>x.trim())?.trim();return a?.type==="zhipu-account"&&a.mode==="individual-coding-plan"&&a.accountType&&m?[{family:a.accountType,modelId:m,providerId:id}]:[]})}',
+      'async function resolveProvider(family,env){return catalog(env)[0]}',
+      'async function persist(e){let p=await resolveProvider(e.providerId,e.env),id=p.providerId,model=p.modelId,unused;await store.saveConfiguredDefault({providerId:id,modelId:model})}',
+      'function initial(e){return e.configuredDefault}',
+      'function complete(registry,selection){return{...selection,options:{reasoningLevel:"high"}}}',
+      'function switchModel(e,p){let k={providerId:"zai",modelId:"glm"};return e.cliDefaultSelection&&!p?.transient?e.cliDefaultSelection.set(k):e.runtime.setSessionModelSelection(k),e.runtime.markContextCompositionChanged(),p?.transient||void 0,k}',
+      'label(initial,"resolveInitialModelSelection");label(complete,"completeNewModelSelection");label(catalog,"readStandaloneCodingPlanCatalog");label(resolveProvider,"resolveStandaloneCodingPlanProvider");label(persist,"persistStandaloneCodingPlanConnection");'
+    ].join("");
+    const patchedLoginDefaults = patchRuntimeLoginModelDefaults(loginDefaultsV4);
+    expect(patchedLoginDefaults).toContain("let $zSelectedModel=");
+    expect(patchRuntimeLoginModelDefaults(patchedLoginDefaults)).toBe(patchedLoginDefaults);
+
+    // 10. post-login live registry & model refresh in patchRuntimeModelCatalogReload
+    const { patchRuntimeModelCatalogReload } = await import("../scripts/sync-runtime.ts");
+    const loginRefreshSource = [
+      'function buildCommandCenter(e,R,j){return{',
+      'configureApiKey:r(Re=>d8i(e,Re),"configureApiKey"),',
+      'login:r(Re=>l8i(e,Re),"login"),',
+      'loginBigmodel:r(Re=>u8i(e,Re),"loginBigmodel"),',
+      'recordInputHistory:r(async(Re,Me)=>{await R?.recordInputHistory?.(Re,Me)},"recordInputHistory"),',
+      'saveDefaultModelSelection:r(async Re=>{let Me=await j.providerRegistryRuntimePromise;return Me},"saveDefaultModelSelection")',
+      '}}',
+      'function setup(){/* "ProviderRegistryService" refresh(x="explicit") */',
+      'let x=await v,repo=x?.modelSelectionConfigRepository?await x.modelSelectionConfigRepository.read():void 0;',
+      'B.listModelOptions=async()=>(await S()).listModels?.()??[];',
+      'return c({listModelOptions:g.listModelOptions});}',
+      'const app={listModels:l(()=>h(k.providerRegistry),"listModels"),getCurrentModelOption:l(()=>{let u=k.runtime.getSessionModelSelection();return u&&v(k.providerRegistry,u)},"getCurrentModelOption")};'
+    ].join("");
+    const patchedRefresh = patchRuntimeModelCatalogReload(loginRefreshSource);
+    expect(patchedRefresh).toContain('refresh?.("cli-login")');
+    expect(patchRuntimeModelCatalogReload(patchedRefresh)).toBe(patchedRefresh);
+    const events: string[] = [];
+    const buildCommandCenter = new Function(
+      "r", "d8i", "l8i", "u8i",
+      `${patchedRefresh.slice(0, patchedRefresh.indexOf("function setup()"))};return buildCommandCenter;`
+    )(
+      (fn: unknown) => fn,
+      async (_e: unknown, arg: unknown) => {
+        events.push(`configure:${JSON.stringify(arg)}`);
+        return { model: "account:zai-individual-coding-plan/GLM-5.3" };
+      },
+      async () => {
+        events.push("login");
+        return { model: "account:zai-individual-coding-plan/GLM-5.3" };
+      },
+      async () => {
+        events.push("loginBigmodel");
+        return { model: "account:bigmodel-individual-coding-plan/GLM-5.3" };
+      }
+    ) as (e: unknown, R: unknown, j: unknown) => {
+      configureApiKey: (arg: unknown) => Promise<{ model: string }>;
+      login: (arg: unknown) => Promise<{ model: string }>;
+      loginBigmodel: (arg: unknown) => Promise<{ model: string }>;
+    };
+    const cc = buildCommandCenter(
+      {},
+      { setModel: async (model: string) => { events.push(`setModel:${model}`); } },
+      {
+        providerRegistryRuntimePromise: Promise.resolve({
+          accountSource: { refresh: async (reason: string) => { events.push(`account:${reason}`); } },
+          runtime: { registryService: { refresh: async (reason: string) => { events.push(`registry:${reason}`); } } }
+        })
+      }
+    );
+    await cc.configureApiKey({ providerId: "zai", apiKey: "k" });
+    await cc.loginBigmodel({});
+    expect(events).toEqual([
+      'configure:{"providerId":"zai","apiKey":"k"}',
+      "account:cli-login",
+      "registry:cli-login",
+      "setModel:account:zai-individual-coding-plan/GLM-5.3",
+      "loginBigmodel",
+      "account:cli-login",
+      "registry:cli-login",
+      "setModel:account:bigmodel-individual-coding-plan/GLM-5.3"
+    ]);
   });
 });

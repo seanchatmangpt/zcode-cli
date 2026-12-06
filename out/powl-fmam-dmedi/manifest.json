@@ -1,0 +1,109 @@
+{
+  "standing": "REFUSED",
+  "subject": {
+    "wasm": "/Users/sac/fmam/dist/fmam.wasm",
+    "bytes": 76379906
+  },
+  "wrappers": {
+    "mcp": "/Users/sac/fmam/wrappers/mcp/fmam_mcp.mjs",
+    "cli": "/Users/sac/fmam/wrappers/cli/fmam.mjs",
+    "hostLayer": "/Users/sac/fmam/hosts/js/fmam_host.mjs"
+  },
+  "phases": [
+    {
+      "phase": "define",
+      "completed": true
+    },
+    {
+      "phase": "measure",
+      "completed": true
+    },
+    {
+      "phase": "explore",
+      "completed": true
+    },
+    {
+      "phase": "develop",
+      "completed": true
+    },
+    {
+      "phase": "implement",
+      "completed": false
+    }
+  ],
+  "receipts": [
+    {
+      "phase": "define",
+      "op": "0x0410",
+      "verify": "0x0000",
+      "blake3": "a846cd670d24883747aa102c56e977581b119c9a841765bb4b5f9f5d8b189e3f"
+    },
+    {
+      "phase": "measure",
+      "op": "0x041F",
+      "verify": "0x0000",
+      "blake3": "09400ae57ad8bdc5a7ef39e157937ad8ac6eb20d8189e658bec62478d7369721"
+    },
+    {
+      "phase": "measure",
+      "op": "0x041C",
+      "verify": "0x0000",
+      "blake3": "e1cf2bad385c76916d4b2a4934162699746508e6e251775316fd0634a1b93dbc"
+    },
+    {
+      "phase": "explore",
+      "op": "0x0425",
+      "verify": "0x0000",
+      "blake3": "d8ed561976480c2968ea4414fbcec3d22bedc3e1a55ee5beeb96cedf05168118"
+    },
+    {
+      "phase": "explore",
+      "op": "0x042D",
+      "verify": "0x0000",
+      "blake3": "b3e6505d6fe10d3158181dfcf09b6556a2df5b7c637dc9dab28dfb49b189b08e"
+    },
+    {
+      "phase": "develop",
+      "op": "0x0432",
+      "verify": "0x0000",
+      "blake3": "cb398a08240fe581c78322a6117824ecc3455672e4ad24fbd294e057a1aa21a4"
+    },
+    {
+      "phase": "develop",
+      "op": "0x0435",
+      "verify": "0x0000",
+      "blake3": "3882e9449206d5880b98395075e7b42aa037d336bbad8b84ca0971312b160a27"
+    },
+    {
+      "phase": "develop",
+      "op": "0x0439",
+      "verify": "0x0000",
+      "blake3": "0e64b15f3bd254ad4aa2fccce8954cd611339a5fdc238a10172944c9ef0f35e7"
+    },
+    {
+      "phase": "implement",
+      "op": "0x043E",
+      "verify": "0x0000",
+      "blake3": "a79367fa6599a2e1f4c60fcc9959202d485c1af880021c57a5ef9e75514e9b49"
+    }
+  ],
+  "refusals": [
+    "implement: REFUSED op=0x043F status=0xE508 {\"ok\":false,\"error\":\"phase measure: ctq_pass is not true\"}"
+  ],
+  "replay": {
+    "produced": 14,
+    "consumed": 13,
+    "missing": 0,
+    "remaining": 1,
+    "fitness": 0.9642857142857143,
+    "soundTermination": false
+  },
+  "fitness": 0.9642857142857143,
+  "refusalCode": null,
+  "ocel": {
+    "path": "/Users/sac/zcode-cli/out/powl-fmam-dmedi/workflow.ocel.json",
+    "sha256": "629b130b233a734fba8600d14be5d993a0b96ecf2c50303b26987a9733668552",
+    "ocel2Valid": true,
+    "hashChainIntact": true
+  }
+}

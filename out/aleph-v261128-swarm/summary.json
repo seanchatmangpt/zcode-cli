@@ -1,0 +1,91 @@
+{
+  "total": 12,
+  "passed": 6,
+  "failed": 6,
+  "agents": [
+    {
+      "id": "A01-otp-1269",
+      "pid": 65082,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A01-otp-1269.log"
+    },
+    {
+      "id": "A02-swarm-lock-dryrun",
+      "pid": 65083,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A02-swarm-lock-dryrun.log"
+    },
+    {
+      "id": "A03-manifest-ifr-seal",
+      "pid": 65084,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A03-manifest-ifr-seal.log"
+    },
+    {
+      "id": "A04-aoq1-single-audit",
+      "pid": 65085,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A04-aoq1-single-audit.log"
+    },
+    {
+      "id": "A05-aod-scan-ratchet",
+      "pid": 65086,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A05-aod-scan-ratchet.log"
+    },
+    {
+      "id": "A06-dflss-ttest-tail",
+      "pid": 65087,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A06-dflss-ttest-tail.log"
+    },
+    {
+      "id": "A07-full-bit-mutation-court",
+      "pid": 65088,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A07-full-bit-mutation-court.log"
+    },
+    {
+      "id": "A08-pqc-0408-hardening",
+      "pid": 65089,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A08-pqc-0408-hardening.log"
+    },
+    {
+      "id": "A09-js-ts-containment",
+      "pid": 65090,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A09-js-ts-containment.log"
+    },
+    {
+      "id": "A10-cli-doctor-sgi",
+      "pid": 65091,
+      "exit_code": 0,
+      "ok": true,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A10-cli-doctor-sgi.log"
+    },
+    {
+      "id": "A11-prd-ard-doc",
+      "pid": 65092,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A11-prd-ard-doc.log"
+    },
+    {
+      "id": "A12-fleet-drift-hygiene-auditor",
+      "pid": 65093,
+      "exit_code": 1,
+      "ok": false,
+      "log_path": "/Users/sac/zcode-cli/out/aleph-v261128-swarm/logs/agent-A12-fleet-drift-hygiene-auditor.log"
+    }
+  ]
+}

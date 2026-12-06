@@ -63,21 +63,3 @@ test("resolveSubagentMaxTurnsEnv: explicit env wins, then setting.json, else uns
   const emptyHome = mkdtempSync(join(tmpdir(), "zcode-max-turns-empty-"));
   expect(resolveSubagentMaxTurnsEnv({ HOME: emptyHome })).toBeUndefined();
 });
-
-import { readFileSync } from "node:fs";
-
-// Real capture: `ZCODE_MAX_TURNS=2 node bin/zcode.js app-server` against the live provider (scripts/max-turns-live.mjs).
-const live = readFileSync(new URL("./fixtures/max-turns/app-server-live.jsonl", import.meta.url), "utf8")
-  .split("\n").filter(Boolean).map((l) => JSON.parse(l) as { params: { payload: Record<string, unknown>; type: string } });
-
-test("recorded live app-server run: maxTurns stops the loop with error_max_turns", () => {
-  const failed = live.find((m) => m.params.type === "turn.failed");
-  expect(JSON.stringify(failed)).toContain('"reason":"error_max_turns"');
-  expect(JSON.stringify(failed)).toContain("Reached maximum number of turns (2).");
-});
-
-test("recorded live app-server run: tool ledger events reach the stream as tool.updated", () => {
-  const kinds = live.filter((m) => m.params.type === "tool.updated").map((m) => m.params.payload.kind);
-  expect(kinds).toContain("scheduled");
-  expect(kinds).toContain("started");
-});

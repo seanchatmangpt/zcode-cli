@@ -290,47 +290,6 @@ export function writeLocalProviderConfig(
   return path;
 }
 
-export async function withLocalLlmServer<T>(
-  ws: IsolatedWorkspace,
-  fn: (ctx: { baseUrl: string; providerConfigPath: string }) => Promise<T>,
-  opts: { replyText?: string; providerId?: string; modelId?: string } = {},
-): Promise<T> {
-  const replyText = opts.replyText ?? "OK";
-  const server = Bun.serve({
-    hostname: "127.0.0.1",
-    port: 0,
-    async fetch(req) {
-      const body = (await req.json().catch(() => ({}))) as { stream?: boolean };
-      if (!body.stream) {
-        return Response.json({
-          id: "chatcmpl-e2e",
-          object: "chat.completion",
-          choices: [
-            {
-              index: 0,
-              message: { role: "assistant", content: replyText },
-              finish_reason: "stop",
-            },
-          ],
-          usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 },
-        });
-      }
-      const sse =
-        `data: ${JSON.stringify({ id: "chatcmpl-e2e", object: "chat.completion.chunk", choices: [{ index: 0, delta: { role: "assistant", content: replyText }, finish_reason: null }] })}\n\n` +
-        `data: ${JSON.stringify({ id: "chatcmpl-e2e", object: "chat.completion.chunk", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n` +
-        `data: [DONE]\n\n`;
-      return new Response(sse, { headers: { "content-type": "text/event-stream" } });
-    },
-  });
-  try {
-    const baseUrl = `${server.url.origin}/v1`;
-    const providerConfigPath = writeLocalProviderConfig(ws, baseUrl, opts);
-    return await fn({ baseUrl, providerConfigPath });
-  } finally {
-    server.stop(true);
-  }
-}
-
 export function runBunScript(
   scriptRelPath: string,
   args: string[],

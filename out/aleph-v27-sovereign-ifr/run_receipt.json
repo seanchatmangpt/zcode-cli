@@ -1,0 +1,13 @@
+{
+  "schema": "zcode.powl.run_receipt/1",
+  "workflowId": "aleph-v27-sovereign-ifr-fibo",
+  "standing": "REFUSED",
+  "exitCode": 1,
+  "fitness": 0.984375,
+  "soundTermination": false,
+  "equilibriumWip": 1,
+  "ocelSha256": "4bf7e85b4a3d753653c1030a8ca41c99e5b067af59df61c729237e0b0509e4e9",
+  "ocelPath": "/Users/sac/zcode-cli/out/aleph-v27-sovereign-ifr/ocel/workflow.ocel.json",
+  "mermaidPath": "/Users/sac/zcode-cli/out/aleph-v27-sovereign-ifr/ocel/workflow.ocel.mmd",
+  "outDir": "/Users/sac/zcode-cli/out/aleph-v27-sovereign-ifr"
+}

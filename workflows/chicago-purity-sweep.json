@@ -1,0 +1,176 @@
+{
+  "id": "chicago-purity-sweep",
+  "orchestrator": {
+    "initialWip": 10,
+    "maxWip": 12,
+    "maxRetriesPerSignature": 4,
+    "backpressureCooldownMs": 1000
+  },
+  "powl": {
+    "kind": "partial_order",
+    "id": "chicago-purity-sweep",
+    "children": [
+      {
+        "kind": "activity",
+        "id": "audit-otp-test",
+        "label": "SWEEP-AUDIT otp/test/ (Elixir/OTP boundaries)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-hosts",
+        "label": "SWEEP-AUDIT hosts/ (JS/Browser containment)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-wrappers",
+        "label": "SWEEP-AUDIT wrappers/ (TS/CLI wrappers)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-tests",
+        "label": "SWEEP-AUDIT tests/ (Playwright & Kanban POWL 2.0)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-crates-tests",
+        "label": "SWEEP-AUDIT crates/*/tests/ (Rust/Wasm integration & math)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-scripts-test",
+        "label": "SWEEP-AUDIT scripts/test_*.py (Python verifiers)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "audit-packs",
+        "label": "SWEEP-AUDIT packs/ (POWL & P-PLAN compensatedBy)",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "chicago-ratchet-selftest",
+        "label": "CHICAGO-RATCHET verify_chicago_test_purity.py --self-test",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "chicago-ratchet-live",
+        "label": "CHICAGO-RATCHET verify_chicago_test_purity.py live CI gate",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "chicago-ratchet-unit-court",
+        "label": "Run test_verify_chicago_test_purity.py external mutant court",
+        "objectType": "Artifact"
+      },
+      {
+        "kind": "activity",
+        "id": "emit-sweep-ledger",
+        "label": "Emit SWEEP-AUDIT Markdown & JSON disjoint-lane ledger",
+        "objectType": "Artifact"
+      }
+    ],
+    "order": [
+      ["audit-otp-test", "chicago-ratchet-selftest"],
+      ["audit-hosts", "chicago-ratchet-selftest"],
+      ["audit-wrappers", "chicago-ratchet-selftest"],
+      ["audit-tests", "chicago-ratchet-selftest"],
+      ["audit-crates-tests", "chicago-ratchet-selftest"],
+      ["audit-scripts-test", "chicago-ratchet-selftest"],
+      ["audit-packs", "chicago-ratchet-selftest"],
+      ["chicago-ratchet-selftest", "chicago-ratchet-live"],
+      ["chicago-ratchet-live", "chicago-ratchet-unit-court"],
+      ["chicago-ratchet-unit-court", "emit-sweep-ledger"]
+    ]
+  },
+  "executors": {
+    "audit-otp-test": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "otp/test", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-hosts": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "hosts", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-wrappers": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "wrappers", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-tests": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "tests", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-crates-tests": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "crates", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-scripts-test": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "scripts", "--json"],
+      "timeoutMs": 60000
+    },
+    "audit-packs": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/chicago_sweep_audit.py", "--scope", "packs", "--json"],
+      "timeoutMs": 60000
+    },
+    "chicago-ratchet-selftest": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_chicago_test_purity.py", "--self-test"],
+      "timeoutMs": 60000
+    },
+    "chicago-ratchet-live": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/verify_chicago_test_purity.py", "--json"],
+      "timeoutMs": 60000
+    },
+    "chicago-ratchet-unit-court": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "readOnly": true,
+      "command": ["python3", "scripts/test_verify_chicago_test_purity.py"],
+      "timeoutMs": 60000
+    },
+    "emit-sweep-ledger": {
+      "kind": "cmd",
+      "cwd": "/Users/sac/fmam",
+      "writeScope": ["/Users/sac/zcode-cli/out/chicago-purity-sweep"],
+      "command": [
+        "bash",
+        "-c",
+        "mkdir -p /Users/sac/zcode-cli/out/chicago-purity-sweep && python3 scripts/chicago_sweep_audit.py --json > /Users/sac/zcode-cli/out/chicago-purity-sweep/sweep-audit.json && python3 scripts/chicago_sweep_audit.py > /Users/sac/zcode-cli/out/chicago-purity-sweep/sweep-audit.md"
+      ],
+      "timeoutMs": 60000
+    }
+  }
+}

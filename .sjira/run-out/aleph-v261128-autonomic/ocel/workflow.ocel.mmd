@@ -1,0 +1,86 @@
+%% aleph-v261128-autonomic
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v261128_autonomic["wf:aleph-v261128-autonomic (Workflow: REFUSED)"]
+    obj_art_manifest_unit["art:manifest-unit (Artifact: ALIVE)"]
+    obj_art_rtmd_hygiene["art:rtmd-hygiene (Artifact: REFUSED)"]
+    obj_art_docs_align["art:docs-align (Artifact: ALIVE)"]
+    obj_art_sovereign_ifr["art:sovereign-ifr (Artifact: ALIVE)"]
+    obj_art_pplan_parity["art:pplan-parity (Artifact: ALIVE)"]
+    obj_art_serde_ratchet["art:serde-ratchet (Artifact: ALIVE)"]
+    obj_art_js_ts_containment["art:js-ts-containment (Artifact: ALIVE)"]
+    obj_art_doctor_sgi["art:doctor-sgi (Artifact: ALIVE)"]
+    obj_art_gate_lock_court["art:gate-lock-court (Artifact: ALIVE)"]
+    obj_art_gate_lock_live_probe["art:gate-lock-live-probe (Artifact: REFUSED)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_fired"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_fired"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_fired"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_fired"])
+    ev_e_00009(["transition_completed"])
+    ev_e_00010(["transition_completed"])
+    ev_e_00011(["transition_completed"])
+    ev_e_00012(["transition_fired"])
+    ev_e_00013(["transition_completed"])
+    ev_e_00014(["transition_completed"])
+    ev_e_00015(["transition_completed"])
+    ev_e_00016(["transition_completed"])
+    ev_e_00017(["transition_fired"])
+    ev_e_00018(["transition_refused"])
+    ev_e_00019(["transition_refused"])
+    ev_e_00020(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00016 --> ev_e_00017
+  ev_e_00017 --> ev_e_00018
+  ev_e_00018 --> ev_e_00019
+  ev_e_00019 --> ev_e_00020
+  ev_e_00001 -. "produces" .-> obj_art_manifest_unit
+  ev_e_00002 -. "produces" .-> obj_art_rtmd_hygiene
+  ev_e_00003 -. "produces" .-> obj_art_docs_align
+  ev_e_00004 -. "produces" .-> obj_art_sovereign_ifr
+  ev_e_00005 -. "produces" .-> obj_art_pplan_parity
+  ev_e_00006 -. "produces" .-> obj_art_serde_ratchet
+  ev_e_00007 -. "produces" .-> obj_art_js_ts_containment
+  ev_e_00008 -. "produces" .-> obj_art_doctor_sgi
+  ev_e_00009 -. "verifies" .-> obj_art_pplan_parity
+  ev_e_00010 -. "verifies" .-> obj_art_doctor_sgi
+  ev_e_00011 -. "verifies" .-> obj_art_serde_ratchet
+  ev_e_00012 -. "produces" .-> obj_art_gate_lock_court
+  ev_e_00013 -. "verifies" .-> obj_art_docs_align
+  ev_e_00014 -. "verifies" .-> obj_art_sovereign_ifr
+  ev_e_00015 -. "verifies" .-> obj_art_manifest_unit
+  ev_e_00016 -. "verifies" .-> obj_art_gate_lock_court
+  ev_e_00017 -. "produces" .-> obj_art_gate_lock_live_probe
+  ev_e_00018 -. "blocks" .-> obj_art_gate_lock_live_probe
+  ev_e_00019 -. "blocks" .-> obj_art_rtmd_hygiene
+  ev_e_00020 -. "verifies" .-> obj_art_js_ts_containment
+  obj_art_manifest_unit ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_rtmd_hygiene ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_docs_align ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_sovereign_ifr ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_pplan_parity ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_serde_ratchet ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_js_ts_containment ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_doctor_sgi ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_gate_lock_court ==>|"part_of"| obj_wf_aleph_v261128_autonomic
+  obj_art_gate_lock_live_probe ==>|"part_of"| obj_wf_aleph_v261128_autonomic

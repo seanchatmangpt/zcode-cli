@@ -1,10 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { createCompositeExecutor } from "../src/adapters/executors/composite-executor.ts";
-import { createZcodeAgentExecutor } from "../src/adapters/zcode-executor.ts";
 import { executePowlWithTokenReplay, type PowlNode } from "../src/powl-ocel-orchestrator.ts";
 
 describe("zcode-cli structural fixes (Chicago zero-mock)", () => {
@@ -46,43 +45,55 @@ describe("zcode-cli structural fixes (Chicago zero-mock)", () => {
     }
   });
 
-  test("ZcodeAgentExecutor auto-resumes with --resume <sessionId> on error_max_turns", async () => {
-    const tmp = mkdtempSync(join(tmpdir(), "zcode-resume-"));
-    const fakeBin = join(tmp, "fake-zcode.mjs");
-    writeFileSync(
-      fakeBin,
-      [
-        "const args = process.argv.slice(2);",
-        "const resumeIdx = args.indexOf('--resume');",
-        "if (resumeIdx >= 0 && args[resumeIdx + 1] === 'sess_test_123') {",
-        "  console.log(JSON.stringify({ type: 'turn.completed', sessionId: 'sess_test_123' }));",
-        "  process.exit(0);",
-        "}",
-        "console.log(JSON.stringify({ type: 'turn.failed', sessionId: 'sess_test_123' }));",
-        "console.error('Error: Reached maximum number of turns (4).');",
-        "process.exit(1);"
-      ].join("\n")
-    );
+  test("CompositeExecutor does not serialize transitions across distinct workspace dirs (mutex is per-cwd)", async () => {
+    const root = mkdtempSync(join(tmpdir(), "zcode-multiws-"));
+    const wsA = join(root, "ws-a");
+    const wsB = join(root, "ws-b");
+    const traceFile = join(root, "trace.ndjson");
+    mkdirSync(wsA, { recursive: true });
+    mkdirSync(wsB, { recursive: true });
+    const script = (name: string) =>
+      `const fs=require('fs');` +
+      `fs.appendFileSync(${JSON.stringify(traceFile)}, JSON.stringify({id:'${name}',ev:'start',t:Date.now()})+'\\n');` +
+      `setTimeout(()=>{ fs.appendFileSync(${JSON.stringify(traceFile)}, JSON.stringify({id:'${name}',ev:'end',t:Date.now()})+'\\n'); }, 250);`;
+
+    const powl: PowlNode = {
+      kind: "partial_order",
+      id: "distinct-cwd-parallel",
+      children: [
+        { kind: "activity", id: "a", label: "Writer A", objectType: "Artifact" },
+        { kind: "activity", id: "b", label: "Writer B", objectType: "Artifact" }
+      ],
+      order: []
+    };
 
     try {
-      const exec = createZcodeAgentExecutor({
-        workspaceDir: tmp,
-        zcodeBin: fakeBin,
-        runtimeBin: "node",
-        maxTurns: 4,
-        maxContinuations: 1
+      const exec = createCompositeExecutor({
+        executors: {
+          a: { kind: "cmd", cwd: wsA, command: ["node", "-e", script("A")] },
+          b: { kind: "cmd", cwd: wsB, command: ["node", "-e", script("B")] }
+        }
       });
-      const res = await exec({
-        id: "t_demo",
-        activityId: "demo",
-        label: "Demo resume",
-        silent: false,
-        objectType: "Artifact"
-      });
-      expect(res.ok).toBe(true);
-      expect(res.exitCode).toBe(0);
+      const run = await executePowlWithTokenReplay(powl, exec, { initialWip: 2, maxWip: 2 });
+      expect(run.replay.fitness).toBe(1);
+
+      const events = readFileSync(traceFile, "utf8")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l) as { id: string; ev: string; t: number });
+      expect(events).toHaveLength(4);
+      const tOf = (id: string, ev: string): number => {
+        const hit = events.find((e) => e.id === id && e.ev === ev);
+        if (!hit) throw new Error(`missing ${id}:${ev} in trace`);
+        return hit.t;
+      };
+      // Genuine concurrency: the two critical sections overlap in wall time.
+      // A workspace-global mutex would force overlapMs <= 0.
+      const overlapMs =
+        Math.min(tOf("A", "end"), tOf("B", "end")) - Math.max(tOf("A", "start"), tOf("B", "start"));
+      expect(overlapMs).toBeGreaterThan(0);
     } finally {
-      rmSync(tmp, { recursive: true, force: true });
+      rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 });

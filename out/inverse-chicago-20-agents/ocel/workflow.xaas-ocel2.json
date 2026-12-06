@@ -1,0 +1,1265 @@
+{
+  "ocel:objectTypes": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Artifact"
+    },
+    {
+      "name": "ControlSurface"
+    },
+    {
+      "name": "ProvisionalVoucher"
+    },
+    {
+      "name": "CureObligationDebt"
+    },
+    {
+      "name": "workspace_snapshot"
+    }
+  ],
+  "ocel:eventTypes": [
+    {
+      "name": "transition_fired"
+    },
+    {
+      "name": "transition_completed"
+    },
+    {
+      "name": "transition_refused"
+    },
+    {
+      "name": "wip_backoff"
+    },
+    {
+      "name": "workspace_rolled_back"
+    },
+    {
+      "name": "retry_budget_exhausted"
+    },
+    {
+      "name": "control_surface_escalation"
+    },
+    {
+      "name": "control_surface_resolved"
+    },
+    {
+      "name": "voucher_issued"
+    },
+    {
+      "name": "cure_obligation_discharged"
+    },
+    {
+      "name": "cure_obligation_unsettled"
+    }
+  ],
+  "ocel:objects": [
+    {
+      "id": "wf:inverse-chicago-20-agents",
+      "type": "Workflow",
+      "attributes": {
+        "standing": "ALIVE"
+      }
+    },
+    {
+      "id": "art:inv-01-wire-crypto",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-02-sql-rdf",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-03-dflss-nan",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-04-cli-mcp",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-05-beam-atoms",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-06-codec-quarantine",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-07-powl-graph",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-08-schema-ratchet",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-09-ash-policy",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-10-a2a-tenancy",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-11-pplan-saga",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-12-seat-dowall",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-13-mailbox-flood",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-14-sup-isolation",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-15-wasm-chaos",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-16-orthogonal-fault",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-17-webmcp-boundary",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-18-egress-opfs",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-19-kanban-race",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:inv-20-wcag-prf",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
+      "id": "art:chicago-purity-ratchet",
+      "type": "Artifact",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "part_of"
+        }
+      ]
+    }
+  ],
+  "ocel:events": [
+    {
+      "id": "e_00001",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.973Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-01-wire-crypto_7",
+        "label": "inv_01 Rust Core Wire & Crypto Bitflip Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-01-wire-crypto",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00002",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.975Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-02-sql-rdf_10",
+        "label": "inv_02 Rust Core SQL/RDF Smuggling Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-02-sql-rdf",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00003",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.976Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-03-dflss-nan_13",
+        "label": "inv_03 Rust Core DFLSS Numerical Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-03-dflss-nan",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00004",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.976Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-04-cli-mcp_16",
+        "label": "inv_04 Rust Core CLI & MCP Binary Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-04-cli-mcp",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.977Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-05-beam-atoms_19",
+        "label": "inv_05 Jose Valim BEAM Atom Exhaustion Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-05-beam-atoms",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.978Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-06-codec-quarantine_22",
+        "label": "inv_06 Jose Valim Codec & Quarantine AST Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-06-codec-quarantine",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.979Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-07-powl-graph_25",
+        "label": "inv_07 Jose Valim POWL 2.0 State Graph Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-07-powl-graph",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.980Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-08-schema-ratchet_28",
+        "label": "inv_08 Jose Valim Schema & Purity Ratchet Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-08-schema-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00009",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.981Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-09-ash-policy_31",
+        "label": "inv_09 Zach Daniel Ash Auth & Ceiling Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-09-ash-policy",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:43:55.981Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-10-a2a-tenancy_34",
+        "label": "inv_10 Zach Daniel A2A Tenancy & WebMCP Saboteur",
+        "wip": "10"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-10-a2a-tenancy",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00011",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:43:56.837Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-01-wire-crypto_7",
+        "service_ms": "864",
+        "wip": "11",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0000",
+        "rho": "0.9167",
+        "lambda_alive": "11.4151"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-01-wire-crypto",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00012",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:43:57.132Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-08-schema-ratchet_28",
+        "service_ms": "1152",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0408",
+        "rho": "91.6364",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-08-schema-ratchet",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00013",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:43:57.649Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-05-beam-atoms_19",
+        "service_ms": "1672",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.1110",
+        "rho": "111.7576",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-05-beam-atoms",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00014",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:43:59.173Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-06-codec-quarantine_22",
+        "service_ms": "3195",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.3640",
+        "rho": "156.4318",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-06-codec-quarantine",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00015",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:00.576Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-02-sql-rdf_10",
+        "service_ms": "4601",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.4677",
+        "rho": "167.0400",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-02-sql-rdf",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00016",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:00.692Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-07-powl-graph_25",
+        "service_ms": "4713",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.4044",
+        "rho": "204.5076",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-07-powl-graph",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00017",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:00.792Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-03-dflss-nan_13",
+        "service_ms": "4816",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.3435",
+        "rho": "233.9109",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-03-dflss-nan",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00018",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:02.420Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-09-ash-policy_31",
+        "service_ms": "6439",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.3508",
+        "rho": "272.9602",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-09-ash-policy",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00019",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:03.962Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-10-a2a-tenancy_34",
+        "service_ms": "7981",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.3815",
+        "rho": "313.1705",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-10-a2a-tenancy",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00020",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:38.835Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-04-cli-mcp_16",
+        "service_ms": "42859",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "2.5572",
+        "rho": "622.7773",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-04-cli-mcp",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00021",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.836Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-11-pplan-saga_41",
+        "label": "inv_11 Zach Daniel PPlan Compensation Saga Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-11-pplan-saga",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00022",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.837Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-12-seat-dowall_44",
+        "label": "inv_12 Zach Daniel Seat AS-01 & DO-Wall Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-12-seat-dowall",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00023",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.837Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-13-mailbox-flood_47",
+        "label": "inv_13 Joe Armstrong Bounded Mailbox Flood Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-13-mailbox-flood",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00024",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.838Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-14-sup-isolation_50",
+        "label": "inv_14 Joe Armstrong Supervisor Crash Isolation Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-14-sup-isolation",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00025",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.838Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-15-wasm-chaos_53",
+        "label": "inv_15 Joe Armstrong Wasm 50-Cycle Memory & Trap Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-15-wasm-chaos",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00026",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.839Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-16-orthogonal-fault_56",
+        "label": "inv_16 Joe Armstrong Orthogonal Fault Separation Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-16-orthogonal-fault",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00027",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.840Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-17-webmcp-boundary_59",
+        "label": "inv_17 Chris McCord WebMCP document.modelContext Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-17-webmcp-boundary",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00028",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.841Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-18-egress-opfs_62",
+        "label": "inv_18 Chris McCord Zero Egress, WebGPU & OPFS Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-18-egress-opfs",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00029",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.842Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-19-kanban-race_65",
+        "label": "inv_19 Chris McCord Optimistic UI Race & Rollback Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-19-kanban-race",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00030",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:44:38.844Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-20-wcag-prf_68",
+        "label": "inv_20 Chris McCord WCAG 2.2 AA & PRF Modal Saboteur",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-20-wcag-prf",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00031",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:39.159Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-18-egress-opfs_62",
+        "service_ms": "318",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "2.8628",
+        "rho": "577.4839",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-18-egress-opfs",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00032",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:39.257Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-17-webmcp-boundary_59",
+        "service_ms": "416",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "3.1517",
+        "rho": "538.8136",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-17-webmcp-boundary",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00033",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:39.395Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-16-orthogonal-fault_56",
+        "service_ms": "555",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "3.4182",
+        "rho": "505.9186",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-16-orthogonal-fault",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00034",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:39.434Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-20-wcag-prf_68",
+        "service_ms": "590",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "3.6723",
+        "rho": "440.5000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-20-wcag-prf",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00035",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:39.970Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-19-kanban-race_65",
+        "service_ms": "1128",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "3.8547",
+        "rho": "422.3325",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-19-kanban-race",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00036",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:41.692Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-12-seat-dowall_44",
+        "service_ms": "2854",
+        "wip": "11",
+        "aimd_reason": "saturated_hold",
+        "cs2": "3.8353",
+        "rho": "414.3898",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-12-seat-dowall",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00037",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:43.450Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-11-pplan-saga_41",
+        "service_ms": "4614",
+        "wip": "11",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "3.6490",
+        "rho": "0.1550",
+        "lambda_alive": "0.3265"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-11-pplan-saga",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00038",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:45.098Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-13-mailbox-flood_47",
+        "service_ms": "6261",
+        "wip": "11",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "3.3618",
+        "rho": "0.1567",
+        "lambda_alive": "0.3265"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-13-mailbox-flood",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00039",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:44:47.077Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-14-sup-isolation_50",
+        "service_ms": "8239",
+        "wip": "11",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "3.0112",
+        "rho": "0.1729",
+        "lambda_alive": "0.3498"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-14-sup-isolation",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00040",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:45:01.180Z",
+      "attributes": {
+        "transition": "__powl_t_act_inv-15-wasm-chaos_53",
+        "service_ms": "22342",
+        "wip": "11",
+        "aimd_reason": "heavy_tail_protected_ai",
+        "cs2": "2.4988",
+        "rho": "0.1998",
+        "lambda_alive": "0.3498"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:inv-15-wasm-chaos",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00041",
+      "type": "transition_fired",
+      "time": "2026-11-28T22:45:01.181Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-purity-ratchet_73",
+        "label": "Enforce scripts/verify_chicago_test_purity.py --json (26/26 self-test + 0 violations)",
+        "wip": "11"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-purity-ratchet",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00042",
+      "type": "transition_completed",
+      "time": "2026-11-28T22:45:01.735Z",
+      "attributes": {
+        "transition": "__powl_t_act_chicago-purity-ratchet_73",
+        "service_ms": "554",
+        "wip": "11",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "2.6375",
+        "rho": "0.1340",
+        "lambda_alive": "0.2454"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:inverse-chicago-20-agents",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:chicago-purity-ratchet",
+          "qualifier": "verifies"
+        }
+      ]
+    }
+  ]
+}

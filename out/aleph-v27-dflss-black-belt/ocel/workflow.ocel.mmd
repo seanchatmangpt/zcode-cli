@@ -1,0 +1,102 @@
+%% aleph-v27-dflss-black-belt
+flowchart LR
+  subgraph Objects["OCEL 2.0 Objects"]
+    obj_wf_aleph_v27_dflss_black_belt["wf:aleph-v27-dflss-black-belt (Workflow: ALIVE)"]
+    obj_art_preflight_fmam_mcp["art:preflight-fmam-mcp (Artifact: ALIVE)"]
+    obj_art_day01_define["art:day01-define (Artifact: ALIVE)"]
+    obj_art_day02_measure_qfd["art:day02-measure-qfd (Artifact: ALIVE)"]
+    obj_art_day03_measure_spc_msa["art:day03-measure-spc-msa (Artifact: ALIVE)"]
+    obj_art_day04_explore_triz_mc["art:day04-explore-triz-mc (Artifact: ALIVE)"]
+    obj_art_day05_explore_infer_fmea["art:day05-explore-infer-fmea (Artifact: ALIVE)"]
+    obj_art_day06_develop_doe["art:day06-develop-doe (Artifact: ALIVE)"]
+    obj_art_day07_develop_catapult["art:day07-develop-catapult (Artifact: ALIVE)"]
+    obj_art_day08_develop_lean_mix["art:day08-develop-lean-mix (Artifact: ALIVE)"]
+    obj_art_day09_develop_rsm_heli["art:day09-develop-rsm-heli (Artifact: ALIVE)"]
+    obj_art_day10_implement_capstone["art:day10-implement-capstone (Artifact: ALIVE)"]
+    obj_art_verify_mcp_parity["art:verify-mcp-parity (Artifact: ALIVE)"]
+  end
+  subgraph Events["OCEL 2.0 Events"]
+    ev_e_00001(["transition_fired"])
+    ev_e_00002(["transition_completed"])
+    ev_e_00003(["transition_fired"])
+    ev_e_00004(["transition_completed"])
+    ev_e_00005(["transition_fired"])
+    ev_e_00006(["transition_completed"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["transition_completed"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_completed"])
+    ev_e_00011(["transition_fired"])
+    ev_e_00012(["transition_completed"])
+    ev_e_00013(["transition_fired"])
+    ev_e_00014(["transition_completed"])
+    ev_e_00015(["transition_fired"])
+    ev_e_00016(["transition_completed"])
+    ev_e_00017(["transition_fired"])
+    ev_e_00018(["transition_completed"])
+    ev_e_00019(["transition_fired"])
+    ev_e_00020(["transition_completed"])
+    ev_e_00021(["transition_fired"])
+    ev_e_00022(["transition_completed"])
+    ev_e_00023(["transition_fired"])
+    ev_e_00024(["transition_completed"])
+  end
+  ev_e_00001 --> ev_e_00002
+  ev_e_00002 --> ev_e_00003
+  ev_e_00003 --> ev_e_00004
+  ev_e_00004 --> ev_e_00005
+  ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
+  ev_e_00010 --> ev_e_00011
+  ev_e_00011 --> ev_e_00012
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00016 --> ev_e_00017
+  ev_e_00017 --> ev_e_00018
+  ev_e_00018 --> ev_e_00019
+  ev_e_00019 --> ev_e_00020
+  ev_e_00020 --> ev_e_00021
+  ev_e_00021 --> ev_e_00022
+  ev_e_00022 --> ev_e_00023
+  ev_e_00023 --> ev_e_00024
+  ev_e_00001 -. "produces" .-> obj_art_preflight_fmam_mcp
+  ev_e_00002 -. "verifies" .-> obj_art_preflight_fmam_mcp
+  ev_e_00003 -. "produces" .-> obj_art_day01_define
+  ev_e_00004 -. "verifies" .-> obj_art_day01_define
+  ev_e_00005 -. "produces" .-> obj_art_day02_measure_qfd
+  ev_e_00006 -. "verifies" .-> obj_art_day02_measure_qfd
+  ev_e_00007 -. "produces" .-> obj_art_day03_measure_spc_msa
+  ev_e_00008 -. "verifies" .-> obj_art_day03_measure_spc_msa
+  ev_e_00009 -. "produces" .-> obj_art_day04_explore_triz_mc
+  ev_e_00010 -. "verifies" .-> obj_art_day04_explore_triz_mc
+  ev_e_00011 -. "produces" .-> obj_art_day05_explore_infer_fmea
+  ev_e_00012 -. "verifies" .-> obj_art_day05_explore_infer_fmea
+  ev_e_00013 -. "produces" .-> obj_art_day06_develop_doe
+  ev_e_00014 -. "verifies" .-> obj_art_day06_develop_doe
+  ev_e_00015 -. "produces" .-> obj_art_day07_develop_catapult
+  ev_e_00016 -. "verifies" .-> obj_art_day07_develop_catapult
+  ev_e_00017 -. "produces" .-> obj_art_day08_develop_lean_mix
+  ev_e_00018 -. "verifies" .-> obj_art_day08_develop_lean_mix
+  ev_e_00019 -. "produces" .-> obj_art_day09_develop_rsm_heli
+  ev_e_00020 -. "verifies" .-> obj_art_day09_develop_rsm_heli
+  ev_e_00021 -. "produces" .-> obj_art_day10_implement_capstone
+  ev_e_00022 -. "verifies" .-> obj_art_day10_implement_capstone
+  ev_e_00023 -. "produces" .-> obj_art_verify_mcp_parity
+  ev_e_00024 -. "verifies" .-> obj_art_verify_mcp_parity
+  obj_art_preflight_fmam_mcp ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day01_define ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day02_measure_qfd ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day03_measure_spc_msa ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day04_explore_triz_mc ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day05_explore_infer_fmea ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day06_develop_doe ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day07_develop_catapult ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day08_develop_lean_mix ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day09_develop_rsm_heli ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_day10_implement_capstone ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt
+  obj_art_verify_mcp_parity ==>|"part_of"| obj_wf_aleph_v27_dflss_black_belt

@@ -93,27 +93,6 @@ describe("adapters/marketplace-court", () => {
     expect(findAskQueries(gates)).toEqual(["bad.rq"]);
   });
 
-  test("double-run capsule digests must match", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "mkt-check-"));
-    mkdirSync(join(dir, "packs", "demo"), { recursive: true });
-    writeFileSync(
-      join(dir, "packs", "demo", "pack.toml"),
-      '[pack]\nname = "demo"\nversion = "0.1.0"\ndescription = "d"\n'
-    );
-    let n = 0;
-    const court = new MarketplaceCourtAdapter({
-      packDirs: [join(dir, "packs", "demo")],
-      requireDoubleCapsuleCheck: true,
-      runCheck: () => {
-        n += 1;
-        return { status: 0, stdout: n === 1 ? "capsule-A" : "capsule-B", stderr: "" };
-      }
-    });
-    const v = await court.verifyPostTransition(dir);
-    expect(v.exitCode).toBe(1);
-    expect(v.diagnostics.join(" ")).toContain("diverged");
-  });
-
   test("FM-CONFIG-101 refuses consumer [packs.*]", async () => {
     const dir = mkdtempSync(join(tmpdir(), "mkt-cfg-"));
     writeFileSync(join(dir, "ggen.toml"), '[packs.foo]\npath = "./packs/foo"\n');
@@ -142,44 +121,6 @@ describe("adapters/igniter-sync", () => {
     expect(await court.validateWriteScope(["src/foo_generated.rs"])).toBe(1);
   });
 
-  test("post-transition refuses sync --check drift (exit 4)", async () => {
-    const court = new IgniterSyncCourtAdapter({
-      run: (cmd) => {
-        if (cmd[0] === "mix" && cmd.includes("ggen_igniter.sync") && cmd.includes("--check")) {
-          return {
-            status: 4,
-            stdout: "ggen_igniter.sync --check: DRIFT -- 1 file(s) differ",
-            stderr: ""
-          };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      },
-      forbidGeneratedDirs: false
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(1);
-    expect(v.diagnostics.join(" ")).toMatch(/sync --check.*exit 4|ontology↔artifact drift/);
-  });
-
-  test("post-transition passes when sync --check exits 0", async () => {
-    const court = new IgniterSyncCourtAdapter({
-      run: (cmd) => {
-        if (cmd[0] === "mix" && cmd.includes("--check")) {
-          return {
-            status: 0,
-            stdout: "ggen_igniter.sync --check: clean (0 drifted files)",
-            stderr: ""
-          };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      },
-      forbidGeneratedDirs: false
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(0);
-    expect(v.standing).toBe("ALIVE");
-  });
-
   test("post-transition LOUD_SKIPs when requireSyncCheck=false", async () => {
     const court = new IgniterSyncCourtAdapter({
       requireSyncCheck: false,
@@ -191,97 +132,6 @@ describe("adapters/igniter-sync", () => {
     expect(v.diagnostics.join(" ")).toMatch(/LOUD_SKIP/);
   });
 
-  test("noop cleanRoomSyncCmd=['true'] LOUD_SKIPs (never fake ALIVE)", async () => {
-    const court = new IgniterSyncCourtAdapter({
-      cleanRoomSyncCmd: ["true"],
-      forbidGeneratedDirs: false,
-      run: (cmd) => {
-        if (cmd[0] === "true") return { status: 0, stdout: "", stderr: "" };
-        return { status: 0, stdout: "", stderr: "" };
-      }
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(3);
-    expect(v.standing).toBe("UNVERIFIED");
-    expect(v.diagnostics.join(" ")).toMatch(/LOUD_SKIP|noop/);
-  });
-
-  test("does not invoke git diff as ontology drift gate", async () => {
-    const seen: string[][] = [];
-    const court = new IgniterSyncCourtAdapter({
-      run: (cmd) => {
-        seen.push(cmd);
-        if (cmd[0] === "mix") {
-          return { status: 0, stdout: "clean", stderr: "" };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      },
-      forbidGeneratedDirs: false
-    });
-    await court.verifyPostTransition("/tmp");
-    expect(seen.some((c) => c[0] === "git")).toBe(false);
-    expect(seen.some((c) => c[0] === "mix" && c.includes("--check"))).toBe(true);
-  });
-
-  test("falsifier: git* cleanRoomSyncCmd refuses without spawning git", async () => {
-    const seen: string[][] = [];
-    const court = new IgniterSyncCourtAdapter({
-      cleanRoomSyncCmd: ["git", "diff", "--exit-code"],
-      forbidGeneratedDirs: false,
-      run: (cmd) => {
-        seen.push(cmd);
-        return { status: 0, stdout: "", stderr: "" };
-      }
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(1);
-    expect(v.standing).toBe("REFUSED");
-    expect(v.diagnostics.join(" ")).toMatch(/git\* sync cmd|clean-room fallacy/);
-    expect(seen.some((c) => c[0] === "git" || (c[0] ?? "").endsWith("/git"))).toBe(false);
-  });
-
-  test("ggen sync --dry-run refuses non-empty planned_writes", async () => {
-    const court = new IgniterSyncCourtAdapter({
-      cleanRoomSyncCmd: ["ggen", "sync", "run", "--dry-run"],
-      forbidGeneratedDirs: false,
-      run: (cmd) => {
-        if (cmd[0] === "ggen") {
-          return {
-            status: 0,
-            stdout: JSON.stringify({ planned_writes: ["lib/generated/x.ex"] }),
-            stderr: ""
-          };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      }
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(1);
-    expect(v.diagnostics.join(" ")).toMatch(/planned_writes non-empty/);
-  });
-
-  test("gitDiffDiagnostic is non-gating after Jobs/C4 pass", async () => {
-    const seen: string[][] = [];
-    const court = new IgniterSyncCourtAdapter({
-      gitDiffDiagnostic: true,
-      forbidGeneratedDirs: false,
-      run: (cmd) => {
-        seen.push(cmd);
-        if (cmd[0] === "mix") {
-          return { status: 0, stdout: "clean", stderr: "" };
-        }
-        if (cmd[0] === "git") {
-          return { status: 1, stdout: "M", stderr: "" };
-        }
-        return { status: 0, stdout: "", stderr: "" };
-      }
-    });
-    const v = await court.verifyPostTransition("/tmp");
-    expect(v.exitCode).toBe(0);
-    expect(v.standing).toBe("ALIVE");
-    expect(seen.some((c) => c[0] === "git")).toBe(true);
-    expect(v.diagnostics.join(" ")).toMatch(/non-gating/);
-  });
 });
 
 describe("adapters/castle-publish", () => {

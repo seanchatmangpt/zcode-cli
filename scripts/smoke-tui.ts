@@ -37,7 +37,7 @@ const command = process.argv[2]
   ? [resolve(process.argv[2])]
   : [node, join(root, "bin", "zcode.js")];
 const terminal = new Bun.Terminal({
-  cols: 100,
+  cols: 120,
   rows: 32,
   name: "xterm-256color",
   data(_terminal, data) {

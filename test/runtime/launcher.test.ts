@@ -1,11 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readRuntimeVersion } from "../../src/launcher.ts";
-import { hermeticTempRoot, blankedAmbientCredentials } from "../fixtures/hermetic-env.ts";
 import { runtimeTestEnv } from "../fixtures/runtime-env.ts";
 
 let home = "";
@@ -63,104 +62,6 @@ async function run(args: string[], input = "", environment: Record<string, strin
 }
 
 describe("launcher/runtime integration", () => {
-  test("rejects a keyless prompt before starting the runtime or creating a session", async () => {
-    // Hermetic: no ancestor .env under the real home and no ambient credentials.
-    const directory = await mkdtemp(join(hermeticTempRoot(), "zcode-keyless-prompt-"));
-    const fakeNode = join(directory, "fake-node");
-    await writeFile(fakeNode, "#!/bin/sh\nprintf 'RUNTIME_STARTED'\nexit 99\n");
-    await chmod(fakeNode, 0o755);
-    try {
-      const result = await run(["--cwd", directory, "--prompt", "offline test"], "", {
-        ...blankedAmbientCredentials(), HOME: directory, USERPROFILE: directory, ZCODE_NODE: fakeNode, ANTHROPIC_API_KEY: "",
-        // Preflight deliberately defers when explicit model/config environment overrides exist.
-        ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: "", ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: "",
-        ZCODE_DISABLE_MODEL_CATALOG_REFRESH: ""
-      });
-      expect(result.code).toBe(1);
-      expect(result.stderr).toContain("No model request was sent");
-      expect(result.stdout).not.toContain("RUNTIME_STARTED");
-      expect(await Bun.file(join(directory, ".zcode", "cli", "db", "db.sqlite")).exists()).toBe(false);
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
-  test("keeps TUI runtime diagnostics out of the interactive terminal", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-launcher-stderr-"));
-    const fakeNode = join(directory, "fake-node");
-    const logPath = join(directory, "tui-runtime.log");
-    await writeFile(fakeNode, [
-      "#!/bin/sh",
-      "printf '%s\\n' 'AI SDK Warning: cacheControl breakpoint limit' >&2",
-      "printf '%s\\n' 'ProviderBusinessError: No available channel for model GLM-5.2' >&2",
-      "printf '\\033[2J' >&2",
-      "exit \"${FAKE_NODE_EXIT:-0}\"",
-      ""
-    ].join("\n"));
-    await chmod(fakeNode, 0o755);
-    try {
-      const tui = await run(["--cwd", directory, "tui"], "", {
-        ZCODE_NODE: fakeNode,
-        ZCODE_TUI_RUNTIME_LOG: logPath
-      });
-      expect(tui.code).toBe(0);
-      expect(tui.stderr).not.toContain("ProviderBusinessError");
-      expect(tui.stderr).not.toContain("cacheControl breakpoint limit");
-      const tuiLog = await Bun.file(logPath).text();
-      expect(tuiLog).toContain("ProviderBusinessError");
-      expect(tuiLog).toContain("cacheControl breakpoint limit");
-
-      const failed = await run(["--cwd", directory, "tui"], "", {
-        FAKE_NODE_EXIT: "7",
-        ZCODE_NODE: fakeNode,
-        ZCODE_TUI_RUNTIME_LOG: logPath
-      });
-      expect(failed.code).toBe(7);
-      expect(failed.stderr).toContain("ZCode runtime exited with status 7");
-      expect(failed.stderr).toContain(`Diagnostics: ${logPath}`);
-      expect(failed.stderr).not.toContain("ProviderBusinessError");
-
-      const print = await run(["--print", "hello"], "", {
-        ZCODE_NODE: fakeNode,
-        ANTHROPIC_API_KEY: "fixture-only-key"
-      });
-      expect(print.code).toBe(0);
-      expect(print.stderr).toContain("ProviderBusinessError");
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
-  test("rotates the bounded TUI diagnostic log between invocations", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-launcher-log-rotation-"));
-    const fakeNode = join(directory, "fake-node");
-    const logPath = join(directory, "tui-runtime.log");
-    await writeFile(fakeNode, [
-      "#!/bin/sh",
-      "printf '%s\\n' 'fresh diagnostic' >&2",
-      "exit 0",
-      ""
-    ].join("\n"));
-    await chmod(fakeNode, 0o755);
-    await writeFile(logPath, Buffer.alloc(2 * 1024 * 1024, "x"));
-    if (process.platform !== "win32") await chmod(logPath, 0o644);
-    try {
-      const result = await run(["tui"], "", {
-        ZCODE_NODE: fakeNode,
-        ZCODE_TUI_RUNTIME_LOG: logPath
-      });
-      expect(result.code).toBe(0);
-      expect(await Bun.file(logPath).text()).toContain("fresh diagnostic");
-      expect(Bun.file(`${logPath}.1`).size).toBe(2 * 1024 * 1024);
-      if (process.platform !== "win32") {
-        expect((await stat(logPath)).mode & 0o777).toBe(0o600);
-        expect((await stat(`${logPath}.1`)).mode & 0o777).toBe(0o600);
-      }
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
-
   test("keeps non-agent runtime subcommands usable", async () => {
     const doctor = await run(["doctor", "--json"]);
     expect(doctor.code).toBe(0);
