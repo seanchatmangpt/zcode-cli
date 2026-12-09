@@ -198,14 +198,20 @@ function parseBasicString(cur: TomlCursor): string {
         case "u": {
           const hex = cur.src.slice(cur.pos, cur.pos + 4);
           if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw tomlError(cur, "invalid \\uXXXX escape");
-          out += String.fromCharCode(Number.parseInt(hex, 16));
+          const cp = Number.parseInt(hex, 16);
+          if (cp >= 0xd800 && cp <= 0xdfff) throw tomlError(cur, "invalid \\uXXXX surrogate escape");
+          out += String.fromCharCode(cp);
           cur.pos += 4;
           break;
         }
         case "U": {
           const hex = cur.src.slice(cur.pos, cur.pos + 8);
           if (!/^[0-9a-fA-F]{8}$/.test(hex)) throw tomlError(cur, "invalid \\UXXXXXXXX escape");
-          out += String.fromCodePoint(Number.parseInt(hex, 16));
+          const cp = Number.parseInt(hex, 16);
+          if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+            throw tomlError(cur, "invalid \\UXXXXXXXX escape (not a Unicode scalar value)");
+          }
+          out += String.fromCodePoint(cp);
           cur.pos += 8;
           break;
         }
@@ -263,10 +269,13 @@ function parseKeyPath(cur: TomlCursor): string[] {
       break;
     }
   }
+  if (path.length > MAX_TOML_KEY_DEPTH) {
+    throw tomlError(cur, `key path depth exceeds maximum (${MAX_TOML_KEY_DEPTH})`);
+  }
   return path;
 }
 
-function parseTomlValue(cur: TomlCursor): unknown {
+function parseTomlValue(cur: TomlCursor, depth = 0): unknown {
   skipWhitespaceAndComments(cur, true);
   if (cur.pos >= cur.src.length) throw tomlError(cur, "expected value");
   const ch = cur.src[cur.pos]!;
@@ -275,6 +284,9 @@ function parseTomlValue(cur: TomlCursor): unknown {
   if (ch === "'") return parseLiteralString(cur);
 
   if (ch === "[") {
+    if (depth >= MAX_TOML_ARRAY_DEPTH) {
+      throw tomlError(cur, `array nesting exceeds maximum depth (${MAX_TOML_ARRAY_DEPTH})`);
+    }
     cur.pos++; // consume '['
     const items: unknown[] = [];
     while (true) {
@@ -284,7 +296,7 @@ function parseTomlValue(cur: TomlCursor): unknown {
         cur.pos++;
         return items;
       }
-      items.push(parseTomlValue(cur));
+      items.push(parseTomlValue(cur, depth + 1));
       skipWhitespaceAndComments(cur, false);
       if (cur.pos >= cur.src.length) throw tomlError(cur, "unterminated array");
       const sep = cur.src[cur.pos]!;
@@ -350,6 +362,17 @@ function expectEndOfLine(cur: TomlCursor): void {
 
 const FORBIDDEN_TOML_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+/** Fail-closed recursion bound: adversarial deep nesting must be a typed refusal, never a raw RangeError. */
+const MAX_TOML_ARRAY_DEPTH = 64;
+
+/**
+ * Key-path depth twin of MAX_TOML_ARRAY_DEPTH: table headers and dotted keys are
+ * loop-built, so the parser itself never stack-overflows, but the resulting record
+ * tree is unbounded without this bound — same adversarial class, same stated law.
+ * Real configs (all parseTomlDocument consumers) use paths of depth <= 3.
+ */
+const MAX_TOML_KEY_DEPTH = 64;
+
 function assertSafeTomlKeySegment(seg: string, cur: TomlCursor): void {
   if (FORBIDDEN_TOML_KEYS.has(seg)) {
     throw tomlError(cur, `forbidden TOML key segment '${seg}'`);
@@ -398,7 +421,11 @@ export function parseTomlDocument(text: string): Record<string, unknown> {
       if (cur.src[cur.pos] !== "]") throw tomlError(cur, "expected ']' closing table header");
       cur.pos++;
       expectEndOfLine(cur);
-      const headerKey = path.join("\u0000");
+      // Injective dedup key: quoted key segments may legally decode NUL (\u0000), so a
+      // flat join("\u0000") collides `["a\u0000b"]` with `[a.b]` — a false duplicate-header
+      // refusal of two distinct tables (witnessed A06 probe 2026-12-09). JSON encoding of
+      // the segment array is collision-free by construction.
+      const headerKey = JSON.stringify(path);
       if (definedTables.has(headerKey)) {
         throw tomlError(cur, `duplicate table header '[${path.join(".")}]'`);
       }

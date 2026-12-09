@@ -1,0 +1,92 @@
+# Synthesized by Wave 1 (F01-F40) & Wave 2 (S01-S20) of sub5s-p999-iteration-court
+# Strict read-only empirical baseline from APFS CoW snapshot (/tmp/sub5s-court/zcode-cli/snapshot)
+
+schema = "zcode.build-physics-lock/1"
+repo = "/Users/sac/zcode-cli"
+platform = "darwin-arm64"
+budget_ms = 5000.0
+refusal_code = "0xE532"
+refusal_name = "GATE_P999_EXCEEDED"
+
+[baseline]
+total_ts_modules = 247
+god_modules_over_500_loc = 42
+total_unit_test_files = 179
+tests_with_subproc_or_timer = 42
+build_all_ms = 518.57
+build_launcher_ms = 180.33
+build_tui_ms = 503.90
+gen_ocel_check_ms = 1172.94
+ocel_verify_ms = 39.69
+slowest_sampled_test_file = "test/autonomic-swarm-orchestrator.test.ts"
+slowest_sampled_test_ms = 2777.91
+second_slowest_sampled_test_file = "test/eu-ai-act-ontology.test.ts"
+second_slowest_sampled_test_ms = 2003.77
+
+[invariants]
+no_test_weakening = true
+no_mocks = true
+no_rm_rf = true
+justfile_sole_interface = true
+cow_isolation_strategy = "cp -cR"
+no_json_configs = true
+
+[[interventions]]
+rank = 1
+id = "INT-01"
+target = "scripts/gen-ocel.ts:89-100"
+owner_wave3 = "E07-E09"
+mechanism = "Write-if-changed BLAKE3/SHA-256 byte guard (copyIfChanged) in relocate() so unchanged projections never touch destination inodes/mtimes"
+eliminated_trap = "Trap 1: Unconditional File Overwrites in Code Projectors"
+expected_delta_p999_ms = -1140.0
+
+[[interventions]]
+rank = 2
+id = "INT-02"
+target = "scripts/gen-ocel.ts:50-53"
+owner_wave3 = "E16-E18"
+mechanism = "Memoize supportsSkipEaAdmission() per process to eliminate redundant ggen sync run --help subprocess spawns"
+eliminated_trap = "Trap 4: Subprocess Spawning Overhead"
+expected_delta_p999_ms = -45.0
+
+[[interventions]]
+rank = 3
+id = "INT-03"
+target = "Justfile + scripts/p999_build_court.py"
+owner_wave3 = "E19-E20"
+mechanism = "Fail-closed OS monotonic clock watchdog (time.perf_counter_ns() <= 5,000,000,000 ns) with typed 0xE532 refusal and 8-lane APFS CoW perturbation court"
+eliminated_trap = "Trap 3 & 5: Unbounded profile/target contention and missing p99.9 ceiling enforcement"
+expected_delta_p999_ms = -850.0
+
+[[interventions]]
+rank = 4
+id = "INT-04"
+target = "Justfile (fast-loop, frozen-gate)"
+owner_wave3 = "E13-E15"
+mechanism = "Decouple sub-second launcher/unit fast-loop (tsdown --filter launcher + real-collaborator tests ~420ms) from slow cold-boot external test suites"
+eliminated_trap = "Trap 2 & 3: Monolithic test/bundle linking on inner loop"
+expected_delta_p999_ms = -1900.0
+
+[[worst_case_perturbation_matrix]]
+cohort = "leaf-kernel-edits"
+samples = 250
+target_files = ["src/config-paths.ts", "src/builtin-provider-families.ts"]
+risk = "Regression in launcher rebuild + targeted unit suite > 5000 ms"
+
+[[worst_case_perturbation_matrix]]
+cohort = "shared-abi-header-edits"
+samples = 250
+target_files = ["src/ocel-tap.ts"]
+risk = "High fan-in module edits cascading across bundle + OCEL verification"
+
+[[worst_case_perturbation_matrix]]
+cohort = "ontology-projector-overwrites"
+samples = 250
+target_files = ["ontology/zcode-loop.ttl", "scripts/gen-ocel.ts"]
+risk = "Unconditional cpSync overwrites busting mtimes on all src/generated/* consumers"
+
+[[worst_case_perturbation_matrix]]
+cohort = "mode-switch-contention"
+samples = 250
+target_files = ["Justfile", "bin/zcode.ts", "test/fixtures/zcode-ocel/turn-list.jsonocel"]
+risk = "Alternating build:launcher -> fast-loop -> frozen-gate -> ocel:verify cache thrash"

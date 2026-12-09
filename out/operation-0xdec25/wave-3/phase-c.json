@@ -1,10 +1,10 @@
 {
   "ok": false,
-  "elapsedMs": 7678,
+  "elapsedMs": 32167,
   "genOcelPass1Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "genOcelPass2Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "projectionZeroByteDiff": true,
-  "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
+  "fixedPointSha256": "6e0fcea10c330d059bf6918b59c7d5bde1eaa47a31734fd44ae21cf27cb4a964",
   "checks": [
     {
       "name": "gen-ocel-pass-1",
@@ -14,7 +14,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 1464,
+      "elapsedMs": 4751,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -26,7 +26,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 1234,
+      "elapsedMs": 4394,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -38,7 +38,7 @@
         "typecheck"
       ],
       "exitCode": 0,
-      "elapsedMs": 383,
+      "elapsedMs": 2594,
       "ok": true,
       "outputTail": "$ tsc --noEmit"
     },
@@ -50,9 +50,9 @@
         "build"
       ],
       "exitCode": 0,
-      "elapsedMs": 584,
+      "elapsedMs": 2276,
       "ok": true,
-      "outputTail": "]\u001b[39m tsconfig: \u001b[38;2;100;134;180mtsconfig.json\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m entry: \u001b[38;2;143;100;180mbin/zcode.ts\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m target: \u001b[38;2;143;100;180mnode22.19\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m tsconfig: \u001b[38;2;143;100;180mtsconfig.json\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m entry: \u001b[38;2;180;111;100mpackages/zcode-tui/src/index.ts\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m target: \u001b[38;2;180;111;100mnode22.19\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m tsconfig: \u001b[38;2;180;111;100mtsconfig.json\u001b[39m\n\u001b[34mℹ\u001b[39m Build start\n\u001b[34mℹ\u001b[39m Cleaning 1 files\n\u001b[34mℹ\u001b[39m \u001b[38;2;100;134;180m[runtime-config]\u001b[39m \u001b[33m[CJS]\u001b[39m \u001b[2mbin/\u001b[22m\u001b[1mruntime-config.cjs\u001b[22m  \u001b[2m11.19 kB\u001b[22m \u001b[2m│ gzip: 3.66 kB\u001b[22m\n\u001b[34mℹ\u001b[39m \u001b[38;2;100;134;180m[runtime-config]\u001b[39m \u001b[33m[CJS]\u001b[39m 1 files, total: 11.19 kB\n\u001b[32m✔\u001b[39m \u001b[38;2;100;134;180m[runtime-config]\u001b[39m Build complete in \u001b[32m53ms\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m \u001b[34m[ESM]\u001b[39m Granting execute permission to \u001b[4mbin/zcode.js\u001b[24m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m \u001b[34m[ESM]\u001b[39m \u001b[2mbin/\u001b[22m\u001b[1mzcode.js\u001b[22m  \u001b[2m1.02 MB\u001b[22m\n\u001b[34mℹ\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m \u001b[34m[ESM]\u001b[39m 1 files, total: 1.02 MB\n\u001b[32m✔\u001b[39m \u001b[38;2;143;100;180m[launcher]\u001b[39m Build complete in \u001b[32m86ms\u001b[39m\n\u001b[34mℹ\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m \u001b[34m[ESM]\u001b[39m \u001b[2mpackages/zcode-tui/dist/\u001b[22m\u001b[1mindex.js\u001b[22m  \u001b[2m4.98 MB\u001b[22m\n\u001b[34mℹ\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m \u001b[34m[ESM]\u001b[39m 1 files, total: 4.98 MB\n\u001b[32m✔\u001b[39m \u001b[38;2;180;111;100m[tui]\u001b[39m Build complete in \u001b[32m397ms\u001b[39m\n\n$ node node_modules/.bin/tsdown\n\n\u001b[43m WARN \u001b[49m We recommend using the ESM format instead of CommonJS.\nThe ESM format is compatible with modern platforms and runtimes, and most new libraries are now distributed only in ESM format.\nLearn more at https://nodejs.org/en/learn/modules/publishing-a-package#how-did-we-get-here"
+      "outputTail": "ℹ tsdown v0.22.7 powered by rolldown v1.1.5\nℹ config file: /Users/sac/zcode-cli/tsdown.config.ts \nℹ [runtime-config] entry: src/runtime-config-bridge.ts\nℹ [runtime-config] target: node22.19\nℹ [runtime-config] tsconfig: tsconfig.json\nℹ [launcher] entry: bin/zcode.ts\nℹ [launcher] target: node22.19\nℹ [launcher] tsconfig: tsconfig.json\nℹ [tui] entry: packages/zcode-tui/src/index.ts\nℹ [tui] target: node22.19\nℹ [tui] tsconfig: tsconfig.json\nℹ Build start\nℹ Cleaning 1 files\nℹ [runtime-config] [CJS] bin/runtime-config.cjs  11.19 kB │ gzip: 3.66 kB\nℹ [runtime-config] [CJS] 1 files, total: 11.19 kB\n✔ [runtime-config] Build complete in 310ms\nℹ [launcher] [ESM] Granting execute permission to bin/zcode.js\nℹ [launcher] [ESM] bin/zcode.js  1.05 MB\nℹ [launcher] [ESM] 1 files, total: 1.05 MB\n✔ [launcher] Build complete in 422ms\nℹ [tui] [ESM] packages/zcode-tui/dist/index.js  4.98 MB\nℹ [tui] [ESM] 1 files, total: 4.98 MB\n✔ [tui] Build complete in 1589ms\n\n$ node node_modules/.bin/tsdown\n\n WARN  We recommend using the ESM format instead of CommonJS.\nThe ESM format is compatible with modern platforms and runtimes, and most new libraries are now distributed only in ESM format.\nLearn more at https://nodejs.org/en/learn/modules/publishing-a-package#how-did-we-get-here"
     },
     {
       "name": "chicago-gate-suite",
@@ -73,20 +73,13 @@
         "test/handwritten-residue.test.ts",
         "test/operation-0xdec25-cybernetics.test.ts"
       ],
-      "exitCode": 0,
-      "elapsedMs": 3987,
-      "ok": true,
-      "outputTail": "1 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > fail-closed validation rejects malformed and unreachable WF-nets [0.11ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > wires A* alignment and completionHeuristic into executePowlWithTokenReplay & replay-conformance.json [1.71ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > regression F11: normalizeWorkflowNet rejects disconnected islands, dead-end traps, and AND-split traps while accepting sound XOR/Loop/PO nets [0.41ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC CREATE: marking-equation LP heuristic handles activity multiplicity and enforces cost admissibility guards [0.16ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC RAISE: tau*-closure Align-ETC captures silent-gated XOR branches and keeps precision orthogonal to fitness [0.14ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC REDUCE: computeAlignmentConformance deduplicates trace variants while preserving per-case eventIds [0.12ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC ELIMINATE: missing explicit objectType returns empty 0-case report instead of __full_log__ fallback [0.04ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: multi-arc preset requires full token multiplicity and never produces negative markings [0.13ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [1.18ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.16ms]\n\n 141 pass\n 0 fail\n 1891 expect() calls\nRan 141 tests across 13 files. [3.98s]"
+      "exitCode": 1,
+      "elapsedMs": 18030,
+      "ok": false,
+      "outputTail": "Precision (Chicago) > wires A* alignment and completionHeuristic into executePowlWithTokenReplay & replay-conformance.json [10.95ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > regression F11: normalizeWorkflowNet rejects disconnected islands, dead-end traps, and AND-split traps while accepting sound XOR/Loop/PO nets [2.12ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC CREATE: marking-equation LP heuristic handles activity multiplicity and enforces cost admissibility guards [0.82ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC RAISE: tau*-closure Align-ETC captures silent-gated XOR branches and keeps precision orthogonal to fitness [0.65ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC REDUCE: computeAlignmentConformance deduplicates trace variants while preserving per-case eventIds [0.58ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC ELIMINATE: missing explicit objectType returns empty 0-case report instead of __full_log__ fallback [0.18ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: multi-arc preset requires full token multiplicity and never produces negative markings [0.74ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [3.40ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.77ms]\n\n1 tests failed:\n(fail) Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks) > leased falsifier files are themselves free of mock APIs, vacuous assertions, and skip gates [12.72ms]\n\n 256 pass\n 1 fail\n 5129 expect() calls\nRan 257 tests across 13 files. [18.00s]"
     }
   ],
   "newJunkFiles": [
-    "M src/adapters/igniter-sync.ts",
-    "M src/adapters/marketplace-court.ts",
-    "M src/adapters/types.ts",
-    "M src/compliance/conformance.ts",
-    "M src/compliance/ocel2.ts",
-    "M src/foundry-cli.ts",
-    "?? scripts/cybernetics-self-kick.ts",
-    "?? test/cybernetics-self-kick.test.ts"
+    "M src/compliance/disclosure.ts"
   ]
 }

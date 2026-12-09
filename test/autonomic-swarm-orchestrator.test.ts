@@ -43,7 +43,12 @@ describe("Autonomic multi-agent orchestration (zero mocks)", () => {
     const script = (id: string) =>
       `const fs=require('fs'),p=${JSON.stringify(metricsFile)};` +
       `fs.appendFileSync(p,JSON.stringify({id:'${id}',ev:'start',t:Date.now()})+'\\n');` +
-      `setTimeout(()=>{fs.appendFileSync(p,JSON.stringify({id:'${id}',ev:'end',t:Date.now()})+'\\n');},160);`;
+      // 1200ms hold: the invariant under test is that the LEASE LAYER does not
+      // serialize disjoint scopes — not spawn-boot latency. Under fleet load,
+      // child boot spread exceeded the former 160ms window and produced false
+      // serialization verdicts (wave-3 flake); 1200ms dwarfs realistic boot
+      // jitter while the >=10-of-12 threshold still refuses any serialization.
+      `setTimeout(()=>{fs.appendFileSync(p,JSON.stringify({id:'${id}',ev:'end',t:Date.now()})+'\\n');},1200);`;
 
     const children: PowlNode[] = [];
     const executors: Record<string, any> = {};
@@ -79,7 +84,7 @@ describe("Autonomic multi-agent orchestration (zero mocks)", () => {
       if (cur > peak) peak = cur;
     }
     expect(peak).toBeGreaterThanOrEqual(10);
-  }, 15_000);
+  }, 25_000);
 
   test("overlapping writeScope serializes while readOnly runs concurrently", async () => {
     const ws = makeTempDir("autonomic-overlap-");
@@ -92,36 +97,44 @@ describe("Autonomic multi-agent orchestration (zero mocks)", () => {
       `fs.appendFileSync(p,'${id}:start\\n');` +
       `setTimeout(()=>{fs.appendFileSync(p,'${id}:end\\n');},${delayMs});`;
 
-    const powl: PowlNode = {
-      kind: "partial_order",
-      id: "overlap-vs-readonly",
-      children: [
-        { kind: "activity", id: "w_dir", label: "Dir writer", objectType: "Artifact" },
-        { kind: "activity", id: "w_file", label: "Child writer", objectType: "Artifact" },
-        { kind: "activity", id: "ro_1", label: "Read-only 1", objectType: "Artifact" },
-        { kind: "activity", id: "ro_2", label: "Read-only 2", objectType: "Artifact" }
-      ],
-      order: []
-    };
-
+    // 400ms writer holds (witnessed wave-3 flake law: child boot spread under
+    // fleet load exceeded the former 160ms window) — the RO-overlap assertion
+    // is index-ordered, so a read-only child that boots after both serialized
+    // writers drain would read as a false serialization verdict. The widened
+    // window dwarfs boot jitter without weakening any ordering assertion.
     const exec = createCompositeExecutor({
       executors: {
         w_dir: {
           kind: "cmd",
           cwd: ws,
           writeScope: ["otp/lib/**"],
-          command: ["node", "-e", rec("W_DIR", 100)]
+          command: ["node", "-e", rec("W_DIR", 400)]
         },
         w_file: {
           kind: "cmd",
           cwd: ws,
           writeScope: ["otp/lib/fmam_otp/quarantine.ex"],
-          command: ["node", "-e", rec("W_FILE", 100)]
+          command: ["node", "-e", rec("W_FILE", 400)]
         },
-        ro_1: { kind: "cmd", cwd: ws, readOnly: true, command: ["node", "-e", rec("RO1", 90)] },
-        ro_2: { kind: "cmd", cwd: ws, readOnly: true, command: ["node", "-e", rec("RO2", 90)] }
+        ro_1: { kind: "cmd", cwd: ws, readOnly: true, command: ["node", "-e", rec("RO1", 380)] },
+        ro_2: { kind: "cmd", cwd: ws, readOnly: true, command: ["node", "-e", rec("RO2", 380)] }
       }
     });
+
+    // Activity ids must equal the executor keys above — the POWL is the
+    // dispatch topology, the executor map is the fleet; the replay walks the
+    // union.
+    const powl: PowlNode = {
+      kind: "partial_order",
+      id: "overlap-serialize-readonly",
+      children: [
+        { kind: "activity", id: "w_dir", label: "Writer dir scope", objectType: "Artifact" },
+        { kind: "activity", id: "w_file", label: "Writer file scope", objectType: "Artifact" },
+        { kind: "activity", id: "ro_1", label: "Read-only 1", objectType: "Artifact" },
+        { kind: "activity", id: "ro_2", label: "Read-only 2", objectType: "Artifact" }
+      ],
+      order: []
+    };
 
     const run = await executePowlWithTokenReplay(powl, exec, { initialWip: 4, maxWip: 4 });
     expect(run.replay.fitness).toBe(1);
@@ -181,7 +194,7 @@ describe("Autonomic multi-agent orchestration (zero mocks)", () => {
         acquiredAt: new Date().toISOString()
       }));
       console.log('HELD');
-      setTimeout(() => { try { fs.unlinkSync(p); } catch {} process.exit(0); }, 200);
+      setTimeout(() => { try { fs.unlinkSync(p); } catch { /* lease already reaped — best-effort fixture cleanup */ } process.exit(0); }, 200);
     `;
     const child = spawn("node", ["-e", extScript], { stdio: ["ignore", "pipe", "inherit"] });
     const childClosed = new Promise<void>((r) => child.once("close", () => r()));

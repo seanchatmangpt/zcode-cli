@@ -99,18 +99,41 @@ export function capacityFromBody(body: unknown): CapacitySignal | false {
   const error = (body as { error?: unknown }).error;
   if (typeof error === "object" && error !== null) {
     const code = (error as { code?: unknown }).code;
-    if (code === 1302 || code === "1302" || code === 429 || code === "429") {
-      const message = (error as { message?: unknown }).message
-        ?? (body as { message?: unknown }).message
-        ?? code;
+    const message = (error as { message?: unknown }).message
+      ?? (body as { message?: unknown }).message
+      ?? code;
+    // 429-shaped codes are the transport class echoed in a body; 1302 is the
+    // provider business code. Keeping them distinct preserves the seam signal
+    // (lastCapacityCode) -- collapse here defeats the classification law.
+    if (code === 1302 || code === "1302") {
       return { code: "provider_1302", message: String(message) };
+    }
+    if (code === 429 || code === "429") {
+      return { code: "http_429", message: String(message) };
     }
   }
   if (typeof body === "object" && typeof (body as { code?: unknown }).code !== "undefined") {
     const code = (body as { code?: unknown }).code;
-    if (code === 1302 || code === "1302" || code === 429 || code === "429") {
+    if (code === 1302 || code === "1302") {
       return { code: "provider_1302", message: String((body as { message?: unknown }).message ?? code) };
     }
+    if (code === 429 || code === "429") {
+      return { code: "http_429", message: String((body as { message?: unknown }).message ?? code) };
+    }
+  }
+  // Message-text fallback for parseable envelopes: the same capacity
+  // vocabulary the raw-string fallback applies, checked on string-valued
+  // error/message fields after the typed fields miss. Without this branch a
+  // parseable envelope like {"error":"High concurrency usage (1302)"} — the
+  // second documented shape in this module's header — falls through as a
+  // generic tool error and seals a failure receipt instead of retrying.
+  const errorText = typeof error === "string" ? error : undefined;
+  const messageText = typeof (body as { message?: unknown }).message === "string"
+    ? (body as { message: string }).message
+    : undefined;
+  const text = errorText ?? messageText;
+  if (text !== undefined && /1302|rate limit/iu.test(text)) {
+    return { code: "provider_1302", message: text.slice(0, 200) };
   }
   return false;
 }

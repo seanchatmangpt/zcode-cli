@@ -183,10 +183,16 @@ export class KingmanScheduler {
     const finiteMax = Number.isFinite(this.maxWip)
       ? Math.max(2, this.maxWip)
       : Math.max(2, finiteWip * 2 + 1);
+    // Zero-arrival-evidence fallback must never synthesize a congestion signal:
+    // rho is clamped strictly below 0.5. The unbounded branch (finiteWip*2+1)
+    // guarantees that structurally; the bounded branch hits finiteWip/finiteMax
+    // = 0.5 exactly (maxWip<=2) up to 1.0 at full cap (wip == maxWip), so the
+    // clamp enforces the invariant: no inter-arrival evidence => no congestion
+    // signal, no false saturated=true.
     const rho =
       arrStats.count >= 1 && arrStats.meanMs > 0
         ? meanSvc / (arrStats.meanMs * finiteWip)
-        : Math.min(0.95, finiteWip / finiteMax);
+        : Math.min(0.49, finiteWip / finiteMax);
     return computeKingmanQueueEstimate(
       rho,
       ca2,

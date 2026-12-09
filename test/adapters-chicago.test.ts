@@ -22,6 +22,10 @@ import {
   isSelectOnlySparql,
   structuralPrivateNamespaceScan
 } from "../src/adapters/marketplace-court.ts";
+import {
+  DEFAULT_FORBID_DOMAIN_WALL_CLOCK,
+  findDomainWallClock
+} from "../src/adapters/igniter-sync.ts";
 import { aggregateStanding, exitCodeForStanding } from "../src/adapters/receipt-sink.ts";
 
 const FIXTURE = join(import.meta.dir, "fixtures/sjira/candidates.jsonl");
@@ -301,5 +305,156 @@ describe("Chicago Gall foundry loop (zero-mock)", () => {
         ]
       })
     ).toThrow(/R_missing_identity/);
+  });
+
+  test("FM-CONFIG-101: consumer ggen.toml bare inline-table and top-level dotted packs forms refuse (no header/dotted evasion)", async () => {
+    const root = initWorkspace();
+    const mkCourt = () =>
+      new MarketplaceCourtAdapter({
+        packDirs: [join(root, "packs", "demo")],
+        requireDoubleCapsuleCheck: false
+      });
+
+    // Control: dotted key under a declared table is lawful (tool.packs.local)
+    writeFileSync(join(root, "ggen.toml"), "[tool]\npacks.local = 1\n");
+    const control = await mkCourt().verifyPostTransition(root);
+    expect(control.exitCode).toBe(0);
+    expect(control.standing).toBe("ALIVE");
+
+    // Bare inline table: TOML defines `packs = { … }` as the same table as a
+    // [packs.x] header — must refuse, not slip the header-only scan.
+    writeFileSync(join(root, "ggen.toml"), 'packs = { local = "../packs" }\n');
+    const inline = await mkCourt().verifyPostTransition(root);
+    expect(inline.exitCode).toBe(1);
+    expect(inline.standing).toBe("REFUSED");
+    expect(inline.diagnostics.join("\n")).toContain("FM-CONFIG-101");
+
+    // Top-level dotted key: packs.local = "…" implicitly declares [packs.local]
+    writeFileSync(join(root, "ggen.toml"), 'packs.local = "../packs"\n');
+    const dotted = await mkCourt().verifyPostTransition(root);
+    expect(dotted.exitCode).toBe(1);
+    expect(dotted.diagnostics.join("\n")).toContain("FM-CONFIG-101");
+  });
+
+  test("private-namespace scan fails closed on non-http absolute schemes (@base file:, bare tag:)", () => {
+    const packDir = mkdtempSync(join(tmpdir(), "chicago-scheme-"));
+    const ontDir = join(packDir, "ontology");
+    mkdirSync(ontDir, { recursive: true });
+    const rqPath = join(packDir, "gates", "000_forbid_private_namespaces.rq");
+
+    writeFileSync(
+      join(ontDir, "scheme.ttl"),
+      "@base <file:///private/ont/> .\n" +
+        "<Widget> a <tag:corp.example,2026:Class> .\n"
+    );
+    const res = structuralPrivateNamespaceScan(packDir, rqPath);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("file:///private/ont/");
+    expect(res.stderr).toContain("tag:corp.example,2026:Class");
+  });
+
+  test("private-namespace scan decodes numeric IRI escapes (\\uXXXX) before the allowlist check", () => {
+    const packDir = mkdtempSync(join(tmpdir(), "chicago-esc-"));
+    const ontDir = join(packDir, "ontology");
+    mkdirSync(ontDir, { recursive: true });
+    const rqPath = join(packDir, "gates", "000_forbid_private_namespaces.rq");
+
+    // 1. Control: escape-decoded PUBLIC IRI stays lawful (no false positive)
+    writeFileSync(
+      join(ontDir, "public.ttl"),
+      "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n" +
+        "<urn:uuid:22222222-2222-2222-2222-222222222222> a <http://www.w3.org/1999/02/22\\u002Drdf-syntax-ns#Class> .\n"
+    );
+    expect(structuralPrivateNamespaceScan(packDir, rqPath).status).toBe(0);
+
+    // 2. Escape-hidden private IRI in body: <\u0068ttp://evil.example/> decodes to
+    //    http://evil.example/ — raw text starts with `\` so the scheme-grammar scan
+    //    alone never sees it; must refuse.
+    writeFileSync(
+      join(ontDir, "esc-body.ttl"),
+      "<\\u0068ttp://evil.example/#Widget> a <urn:uuid:33333333-3333-3333-3333-333333333333> .\n"
+    );
+    const body = structuralPrivateNamespaceScan(packDir, rqPath);
+    expect(body.status).toBe(1);
+    expect(body.stderr).toContain("evil.example");
+
+    // 3. Escape-hidden private @prefix declaration fails closed
+    const prefixPack = mkdtempSync(join(tmpdir(), "chicago-esc-prefix-"));
+    mkdirSync(join(prefixPack, "ontology"), { recursive: true });
+    writeFileSync(
+      join(prefixPack, "ontology", "esc-prefix.ttl"),
+      "@prefix corp: <\\u0068ttp://corp.example/ont#> .\n"
+    );
+    const prefixRes = structuralPrivateNamespaceScan(prefixPack, rqPath);
+    expect(prefixRes.status).toBe(1);
+    expect(prefixRes.stderr).toContain("corp.example");
+
+    // 4. Escape-hidden private @base fails closed
+    const basePack = mkdtempSync(join(tmpdir(), "chicago-esc-base-"));
+    mkdirSync(join(basePack, "ontology"), { recursive: true });
+    writeFileSync(
+      join(basePack, "ontology", "esc-base.ttl"),
+      "@base <\\u0068ttp://private.example/> .\n" +
+        "<Widget> a <urn:uuid:44444444-4444-4444-4444-444444444444> .\n"
+    );
+    const baseRes = structuralPrivateNamespaceScan(basePack, rqPath);
+    expect(baseRes.status).toBe(1);
+    expect(baseRes.stderr).toContain("private.example");
+
+    // 5. Malformed residual escape decodes to null = unprovable = fail-closed
+    const badPack = mkdtempSync(join(tmpdir(), "chicago-esc-bad-"));
+    mkdirSync(join(badPack, "ontology"), { recursive: true });
+    writeFileSync(
+      join(badPack, "ontology", "esc-bad.ttl"),
+      "<\\uZZZZbad.example/x> a <urn:uuid:55555555-5555-5555-5555-555555555555> .\n"
+    );
+    expect(structuralPrivateNamespaceScan(badPack, rqPath).status).toBe(1);
+  });
+
+  test("domain wall-clock gate catches the argument-form constructor (new Date(0))", () => {
+    const root = mkdtempSync(join(tmpdir(), "chicago-clock-"));
+    mkdirSync(join(root, "src"), { recursive: true });
+    writeFileSync(join(root, "src", "clock.ts"), "export const t = new Date(0);\n");
+    const hits = findDomainWallClock(root, DEFAULT_FORBID_DOMAIN_WALL_CLOCK);
+    expect(hits).toContain(`src/clock.ts:new Date(`);
+  });
+
+  test("private-namespace scan refuses scheme-relative IRIs (<//host/…>) — authority override without @base", () => {
+    const packDir = mkdtempSync(join(tmpdir(), "chicago-netpath-"));
+    const ontDir = join(packDir, "ontology");
+    mkdirSync(ontDir, { recursive: true });
+    const rqPath = join(packDir, "gates", "000_forbid_private_namespaces.rq");
+
+    // 1. Network-path IRIREF: no scheme match (`/` not [A-Za-z]), no escape, no
+    //    @base — every prior scan passed it silently; must refuse.
+    writeFileSync(
+      join(ontDir, "netpath.ttl"),
+      "<//evil.example/Widget> a <urn:uuid:66666666-6666-6666-6666-666666666666> .\n"
+    );
+    const res = structuralPrivateNamespaceScan(packDir, rqPath);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("evil.example");
+
+    // 2. Escape-encoded network path (<\u002F\u002F…>) decodes to //… and is
+    //    refused by the escape scan, not silently by accident.
+    const escPack = mkdtempSync(join(tmpdir(), "chicago-netpath-esc-"));
+    mkdirSync(join(escPack, "ontology"), { recursive: true });
+    writeFileSync(
+      join(escPack, "ontology", "esc-netpath.ttl"),
+      "<\\u002F\\u002Fevil.example/Widget> a <urn:uuid:77777777-7777-7777-7777-777777777777> .\n"
+    );
+    const escRes = structuralPrivateNamespaceScan(escPack, rqPath);
+    expect(escRes.status).toBe(1);
+    expect(escRes.stderr).toContain("evil.example");
+
+    // 3. Control: document-local relatives (<#x>, <Widget>) stay lawful per the
+    //    recorded pure-path base law — no foreign authority is introduced.
+    const localPack = mkdtempSync(join(tmpdir(), "chicago-localref-"));
+    mkdirSync(join(localPack, "ontology"), { recursive: true });
+    writeFileSync(
+      join(localPack, "ontology", "local.ttl"),
+      "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n<#Widget> a <Widget> .\n"
+    );
+    expect(structuralPrivateNamespaceScan(localPack, rqPath).status).toBe(0);
   });
 });

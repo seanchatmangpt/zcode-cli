@@ -45,34 +45,52 @@ function basenameOf(bin: string): string {
 }
 
 function unwrapEnvCmd(cmd: string[]): string[] {
-  if (cmd.length === 0) return cmd;
-  if (basenameOf(cmd[0]!) !== "env") return cmd;
-  let i = 1;
-  while (i < cmd.length) {
-    const tok = cmd[i]!;
-    if (tok === "--") {
-      i += 1;
+  // Repeatedly strip `env` wrappers: `env env git diff` (and `env FOO=1 env git …`)
+  // must hit the git crosswalk, not fall through to a misdiagnosed unadmitted refusal.
+  // i >= 1 per pass ⇒ each pass strictly shortens the argv ⇒ terminates.
+  let cur = cmd;
+  while (cur.length > 0 && basenameOf(cur[0]!) === "env") {
+    let i = 1;
+    while (i < cur.length) {
+      const tok = cur[i]!;
+      if (tok === "--") {
+        i += 1;
+        break;
+      }
+      if (tok.startsWith("-") || tok.includes("=")) {
+        i += 1;
+        continue;
+      }
       break;
     }
-    if (tok.startsWith("-") || tok.includes("=")) {
-      i += 1;
-      continue;
-    }
-    break;
+    const next = cur.slice(i);
+    if (next.length === 0 || basenameOf(next[0]!) !== "env") return next;
+    cur = next;
   }
-  return cmd.slice(i);
+  return cur;
 }
 
-function extractShellScript(cmd: string[]): string | null {
+function findShellScript(cmd: string[]): { script: string; hasTrailingArgv: boolean } | null {
   if (cmd.length < 3) return null;
   const base = basenameOf(cmd[0]!);
   if (base !== "sh" && base !== "bash" && base !== "zsh" && base !== "dash") return null;
   for (let i = 1; i < cmd.length - 1; i++) {
-    if (cmd[i] === "-c" || cmd[i] === "-lc") {
-      return cmd[i + 1] ?? null;
+    const tok = cmd[i]!;
+    // Combined short-flag clusters carrying `-c` (e.g. `-ec`, `-lc`, `-xc`) still take
+    // the next argument as the inline script — must not escape the crosswalk scan.
+    if (/^-[a-zA-Z]*c[a-zA-Z]*$/.test(tok)) {
+      const script = cmd[i + 1] ?? "";
+      // Tokens after the script are inert positional parameters ($0, $1, …) that
+      // fabricate a real argv form — the script is the last executed token only when
+      // it is also the final argv token.
+      return { script, hasTrailingArgv: i + 1 < cmd.length - 1 };
     }
   }
   return null;
+}
+
+function extractShellScript(cmd: string[]): string | null {
+  return findShellScript(cmd)?.script ?? null;
 }
 
 /** Historical Chicago identity stub — not a Jobs/C4 check. */
@@ -82,11 +100,16 @@ export function isNoopCleanRoomCmd(cmd: string[] | undefined | null): boolean {
   if (unwrapped.length === 0) return true;
   const base = basenameOf(unwrapped[0]!);
   if (base === "true" || base === ":") return true;
-  const script = extractShellScript(unwrapped);
-  if (script !== null) {
-    const trimmed = script.trim();
-    if (trimmed === "true" || trimmed === ":" || trimmed === "/bin/true" || trimmed === "/usr/bin/true") {
-      return true;
+  const found = findShellScript(unwrapped);
+  if (found !== null) {
+    // Honest identity stub ONLY when the inline script is the final argv token. A
+    // shell-wrapped noop with trailing argv fabricates a real argv form (witnessed
+    // bypass) — such shapes must fall through to refusal, never loud_skip.
+    if (!found.hasTrailingArgv) {
+      const trimmed = found.script.trim();
+      if (trimmed === "true" || trimmed === ":" || trimmed === "/bin/true" || trimmed === "/usr/bin/true") {
+        return true;
+      }
     }
   }
   return false;
@@ -100,10 +123,17 @@ export function isGitSyncCmd(cmd: string[] | undefined | null): boolean {
   if (!cmd || cmd.length === 0) return false;
   const unwrapped = unwrapEnvCmd(cmd);
   if (unwrapped.length === 0) return false;
-  const base = basenameOf(unwrapped[0]!);
-  if (base === "git" || base.startsWith("git")) return true;
+  const base = basenameOf(unwrapped[0]!).toLowerCase();
+  if (base.startsWith("git")) return true;
   const script = extractShellScript(unwrapped);
-  if (script !== null && /(^|[;&|(\s])(?:\/[^\s]*\/)?git(?:\s|$)/.test(script)) {
+  // Boundary class includes backtick: `git …` command substitution must not evade the gate.
+  // Quote chars and `}` (shell expansion) are boundaries too: 'git', "git", ${v}git must not evade.
+  // Path prefix before git is any non-space run ending in '/': /usr/bin/git, bin/git,
+  // ./bin/git, ~/git — a repo-local git shim must hit the fallacy crosswalk, not the
+  // generic unadmitted refusal. gitignore/git-like stay unmatched via the boundary-after class.
+  // Case-insensitive: `GIT`/`Git` on a case-insensitive filesystem is still real git and
+  // must hit the fallacy crosswalk, not a misdiagnosed unadmitted refusal (witnessed A06 probe).
+  if (script !== null && /(^|[;&|(`'"}`\s])(?:[^\s]*\/)?git(?:[\s;&|)'"`}]|$)/i.test(script)) {
     return true;
   }
   return false;
@@ -111,16 +141,42 @@ export function isGitSyncCmd(cmd: string[] | undefined | null): boolean {
 
 export function isIgniterCheckCmd(cmd: string[]): boolean {
   if (!cmd.includes("--check")) return false;
-  return cmd.some((c) => c === "mix" || c.includes("ggen_igniter"));
+  // Shell-wrapped shapes never self-admit: the argv tail after `-c <script>` is inert
+  // positional parameters ($0, $1, …), so `sh -c "<payload>" mix ggen_igniter.sync
+  // --check` executes only the payload while the `mix …` tokens fabricate a real argv
+  // form (witnessed bypass: that shape previously evaluated to kind:"pass"). Only
+  // argv-direct / env-wrapped argv-direct checks admit; every wrapper stays refused.
+  if (extractShellScript(cmd) !== null) return false;
+  // Admission grammar = `mix ggen_igniter.sync --check` (Jobs/C4 primary): bin must
+  // actually be mix and the igniter task must sit at argv[1]. Bare `mix --check`, a
+  // task-only argv, or `mix other.task ggen_igniter.sync --check` (task demoted to an
+  // inert argument) previously self-admitted and fabricated a clean verdict
+  // (witnessed admission-vacuity bypass).
+  // EXACT grammar, not a token scan: the check has no proof payload (exit-0 alone is
+  // the clean verdict), so any argv superset (extra flag, positional scope like
+  // `--check lib/`, extra task argument) could alter or scope the check while still
+  // fabricating a whole-repo clean (witnessed A06 probe 2026-12-09). env/path wrappers
+  // unwrap away; nothing else is admitted. The dry-run side is deliberately looser —
+  // its pass is bound to the planned_writes proof payload, not the bare exit code.
+  const unwrapped = unwrapEnvCmd(cmd);
+  if (unwrapped.length !== 3 || basenameOf(unwrapped[0]!) !== "mix") return false;
+  if (!unwrapped[1]!.includes("ggen_igniter")) return false;
+  return unwrapped[2] === "--check";
 }
 
 /** `ggen sync run --dry-run` (planned_writes JSON contract). */
 export function isGgenDryRunCmd(cmd: string[]): boolean {
-  if (cmd.length < 2) return false;
-  if (cmd[0] !== "ggen") return false;
-  const hasSync = cmd.includes("sync");
-  const hasDry = cmd.includes("--dry-run") || cmd.includes("dry-run");
-  return hasSync && hasDry;
+  // Symmetric with the git crosswalk: env-wrapped and path'd binaries are unwrapped /
+  // basename-matched so the admitted secondary check is not false-refused as
+  // "unadmitted" (witnessed: `env GGEN_HOME=… ggen sync run --dry-run`). The `sync`
+  // subcommand must sit at argv[1] — `ggen other sync --dry-run` is not the admitted
+  // grammar, and the default-deny tail refuses it.
+  const unwrapped = unwrapEnvCmd(cmd);
+  if (unwrapped.length < 2) return false;
+  if (basenameOf(unwrapped[0]!) !== "ggen") return false;
+  if (unwrapped[1] !== "sync") return false;
+  const hasDry = unwrapped.includes("--dry-run") || unwrapped.includes("dry-run");
+  return hasDry;
 }
 
 /**

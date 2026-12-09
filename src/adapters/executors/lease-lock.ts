@@ -7,10 +7,12 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   closeSync,
   existsSync,
+  linkSync,
   mkdirSync,
   openSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   statSync,
   unlinkSync,
@@ -45,6 +47,13 @@ interface WorkspaceLeaseState {
 
 const workspaceStates = new Map<string, WorkspaceLeaseState>();
 
+// Case-insensitive default filesystems (darwin APFS, win32 NTFS): "Src/x" and
+// "src/x" alias the same physical file, so case-sensitive scope comparison is
+// fail-open overlap resolution. Fold once at normalization (canonical form
+// stored in lease records, consistent across processes on the same host) and
+// again at comparison (defense for direct callers of scopesOverlap).
+const CASE_FOLD = process.platform === "darwin" || process.platform === "win32";
+
 function getWorkspaceState(wsRoot: string): WorkspaceLeaseState {
   let state = workspaceStates.get(wsRoot);
   if (!state) {
@@ -75,6 +84,15 @@ function normalizeSingleScope(wsRoot: string, rawScope: string): string {
     return "*";
   }
   rel = posix.normalize(rel).replace(/^\.\//u, "").replace(/\/+$/u, "");
+  if (rel.includes("*")) {
+    // Interior glob (e.g. src/*/tmp): overlap resolution below is literal
+    // prefix-only, so an unexpanded glob silently under-overlaps (fail-open).
+    // Widen to the wildcard so unsupported glob shapes serialize instead.
+    return "*";
+  }
+  if (CASE_FOLD) {
+    rel = rel.toLowerCase();
+  }
   return rel || "*";
 }
 
@@ -94,7 +112,38 @@ export function normalizeWriteScope(workspaceDir: string, scopes?: readonly stri
 }
 
 export function scopesOverlap(a: string, b: string): boolean {
-  if (a === "*" || b === "*" || a === b) {
+  if (CASE_FOLD) {
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+  }
+  // Direct callers (e.g. the wave dispatcher's CHIMNEY_LEASE_OVERLAP guard)
+  // may pass raw glob-suffixed scopes that never went through
+  // normalizeWriteScope: strip trailing `/**`/`/*` so a directory glob overlaps
+  // its own children (`otp/lib/**` vs `otp/lib/f.ex` read as disjoint without
+  // this — fail-open). An interior `*` left after the strip is an unresolvable
+  // raw glob: fail closed to global overlap. Normalized scopes never contain
+  // `*` except the `*` sentinel, so this is a no-op for internal callers.
+  const stripGlob = (s: string): string => s.replace(/\/\*\*$/u, "").replace(/\/\*$/u, "");
+  // Mirror normalizeSingleScope's escape rules so the raw-caller defense agrees
+  // with runtime law: "" / "." / "/" / ".." / "../x" all denote (or escape to)
+  // the whole tree and normalizeSingleScope maps each to the `*` sentinel, but
+  // bare stripGlob left them as concrete zero-length or parent paths that
+  // matched no prefix rule — a raw `/*` scope overlapped NOTHING (fail-open:
+  // the guard admits a roster the lease layer would serialize). Backslash
+  // separators and `./` segments fold too (`src\x` and `./src/x` alias `src/x`
+  // on the same physical file).
+  const foldRaw = (s: string): string => {
+    const norm = posix.normalize(stripGlob(s.replaceAll("\\", "/")));
+    return !norm || norm === "." || norm === "/" || norm === ".." || norm.startsWith("../")
+      ? "*"
+      : norm;
+  };
+  a = foldRaw(a);
+  b = foldRaw(b);
+  if (a === "*" || b === "*" || a.includes("*") || b.includes("*")) {
+    return true;
+  }
+  if (a === b) {
     return true;
   }
   return a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
@@ -109,9 +158,33 @@ export function anyScopeOverlaps(a: readonly string[], b: readonly string[]): bo
   return false;
 }
 
+// Case-insensitive aliasing applies to the workspace root itself, not only
+// scopes: two spellings of the same checkout ("src" vs "Src" in cwd, or a
+// differently-cased absolute workspaceDir) are one physical tree on APFS/NTFS.
+// So are symlink spellings of one root (/var/... vs /private/var/... on
+// darwin, $TMPDIR vs its realpath): the in-process state key and the
+// cross-process lease-dir hash must fold both alias families the same way or
+// the spellings coordinate disjoint lease namespaces — fail-open overlap
+// resolution. realpath folds symlinks for existing trees (falling back to the
+// literal spelling when the root does not exist yet); case folding applies on
+// case-insensitive hosts. Linux keeps case-sensitive keys (differently cased
+// paths are genuinely distinct directories there).
+export function workspaceKey(wsRoot: string): string {
+  let physical = wsRoot;
+  try {
+    physical = realpathSync(wsRoot);
+  } catch {
+    // root does not exist (or is unreachable) — fold the literal spelling
+  }
+  return CASE_FOLD ? physical.toLowerCase() : physical;
+}
+
 export function resolveLeaseDir(workspaceDir: string): string {
   const baseDir = process.env.ZCODE_LEASE_DIR?.trim() || join(homedir(), ".zcode", "leases");
-  const repoHash = createHash("sha256").update(resolve(workspaceDir)).digest("hex").slice(0, 16);
+  const repoHash = createHash("sha256")
+    .update(workspaceKey(resolve(workspaceDir)))
+    .digest("hex")
+    .slice(0, 16);
   return join(baseDir, repoHash);
 }
 
@@ -128,7 +201,8 @@ function isPidAlive(pid: number): boolean {
 
 function readExternalLiveLeases(
   leaseDir: string,
-  ownProcessId: number
+  ownProcessId: number,
+  ownActiveIds: ReadonlySet<string>
 ): WriteLeaseRecord[] {
   if (!existsSync(leaseDir)) return [];
   const records: WriteLeaseRecord[] = [];
@@ -145,16 +219,33 @@ function readExternalLiveLeases(
     try {
       const raw = readFileSync(filePath, "utf8");
       const rec = JSON.parse(raw) as WriteLeaseRecord;
-      if (typeof rec.pid !== "number" || !Array.isArray(rec.scopes)) {
-        unlinkSafe(filePath);
-        continue;
-      }
-      if (rec.pid !== ownProcessId && !isPidAlive(rec.pid)) {
+      // Scope elements must be strings too: a corrupt record like scopes:[null]
+      // would otherwise throw TypeError inside scopesOverlap (a.startsWith) and
+      // crash the acquirer instead of being reaped like any other malformed
+      // lease file.
+      if (
+        typeof rec.pid !== "number" ||
+        !Array.isArray(rec.scopes) ||
+        !rec.scopes.every((s) => typeof s === "string")
+      ) {
         unlinkSafe(filePath);
         continue;
       }
       if (rec.pid !== ownProcessId) {
+        if (!isPidAlive(rec.pid)) {
+          unlinkSafe(filePath);
+          continue;
+        }
         records.push(rec);
+        continue;
+      }
+      // Own pid but the id is not registered in this process's active set:
+      // live leases are registered in state.active BEFORE their file exists
+      // (set-then-write, both under the dir mutex), so this is residue from a
+      // pid-reuse predecessor. Every OTHER process sees a live pid here and
+      // would block on these scopes until its deadline — reap it.
+      if (!ownActiveIds.has(rec.id)) {
+        unlinkSafe(filePath);
       }
     } catch {
       // Ignore concurrent atomic replacement or remove corrupted stale lease
@@ -181,10 +272,37 @@ async function acquireDirMutex(leaseDir: string, deadlineMs: number): Promise<()
   mkdirSync(leaseDir, { recursive: true });
   const mutexPath = join(leaseDir, ".acquire.lock");
   while (true) {
+    // Atomic publish: the holder pid is written to a unique staged file BEFORE
+    // the mutex exists, then link(2) publishes it in one atomic step. A
+    // competing acquirer therefore always observes either no mutex or a
+    // complete pid body — the O_EXCL create-then-write window (empty body =>
+    // mtime-based reap of a creator preempted >5s between create and write =>
+    // two processes in the critical section) is structurally unreachable.
+    // Staged files reuse the `.tmp` suffix so a crashed stager's residue is
+    // reaped by the next mutex holder.
+    const stagedPath = join(leaseDir, `.acquire-${process.pid}-${randomUUID().slice(0, 8)}.tmp`);
+    writeFileSync(stagedPath, `${process.pid}\n`);
+    let published = false;
     try {
-      const fd = openSync(mutexPath, "wx");
-      writeFileSync(fd, `${process.pid}\n`);
-      closeSync(fd);
+      linkSync(stagedPath, mutexPath);
+      published = true;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException | undefined)?.code;
+      if (code === "ENOENT") {
+        // Our staged file was reaped by the mutex holder mid-acquisition —
+        // restage and retry. Deadline-guarded: this is the only iteration path
+        // that never reaches the timeout check below, so a pathological reaper
+        // racing every restage would otherwise livelock past the deadline.
+        if (Date.now() >= deadlineMs) {
+          throw new Error(`Timed out waiting for lease mutex at ${mutexPath}`);
+        }
+        continue;
+      }
+      if (code !== "EEXIST") throw err;
+    } finally {
+      unlinkSafe(stagedPath);
+    }
+    if (published) {
       // Ownership-checked release: if our stale mutex was already reaped and
       // another process acquired, never unlink the new holder's mutex file.
       return () => {
@@ -196,36 +314,33 @@ async function acquireDirMutex(leaseDir: string, deadlineMs: number): Promise<()
           // mutex already gone — nothing to release
         }
       };
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException | undefined)?.code;
-      if (code !== "EEXIST") throw err;
-      try {
-        const raw = readFileSync(mutexPath, "utf8").trim();
-        const holderPid = Number(raw);
-        const st = statSync(mutexPath);
-        // Liveness-based reaping only for a parsed positive pid: an empty or
-        // unparseable body means the O_EXCL creator was preempted between
-        // create and write — fall through to mtime staleness instead of
-        // unlinking a live holder's mutex. A parsed ALIVE holder is never
-        // reaped (mtime alone must not break a live holder's mutex, or two
-        // processes enter the critical section and overlapping writers race).
-        const holderParsed = Number.isInteger(holderPid) && holderPid > 0;
-        const reapable = holderParsed
-          ? !isPidAlive(holderPid)
-          : Date.now() - st.mtimeMs > 5000;
-        if (reapable) {
-          unlinkSafe(mutexPath);
-          continue;
-        }
-      } catch {
-        // Lock was just released
+    }
+    try {
+      const raw = readFileSync(mutexPath, "utf8").trim();
+      const holderPid = Number(raw);
+      const st = statSync(mutexPath);
+      // Liveness-based reaping for a parsed positive pid (the only body shape
+      // this code publishes). An empty or unparseable body can only be a
+      // legacy artifact: fall back to mtime staleness rather than unlinking a
+      // live holder's mutex. A parsed ALIVE holder is never reaped (mtime
+      // alone must not break a live holder's mutex, or two processes enter
+      // the critical section and overlapping writers race).
+      const holderParsed = Number.isInteger(holderPid) && holderPid > 0;
+      const reapable = holderParsed
+        ? !isPidAlive(holderPid)
+        : Date.now() - st.mtimeMs > 5000;
+      if (reapable) {
+        unlinkSafe(mutexPath);
         continue;
       }
-      if (Date.now() >= deadlineMs) {
-        throw new Error(`Timed out waiting for lease mutex at ${mutexPath}`);
-      }
-      await new Promise((r) => setTimeout(r, 10));
+    } catch {
+      // Lock was just released
+      continue;
     }
+    if (Date.now() >= deadlineMs) {
+      throw new Error(`Timed out waiting for lease mutex at ${mutexPath}`);
+    }
+    await new Promise((r) => setTimeout(r, 10));
   }
 }
 
@@ -251,6 +366,7 @@ export async function withWriteScopeLeases<T>(
   opts: WriteLeaseOptions = {}
 ): Promise<T> {
   const wsRoot = resolve(workspaceDir);
+  const wsKey = workspaceKey(wsRoot);
   const reqScopes = normalizeWriteScope(wsRoot, scopes);
   const leaseTimeoutMs = opts.leaseTimeoutMs ?? 300_000;
   const crossProcess = opts.crossProcess ?? true;
@@ -258,13 +374,13 @@ export async function withWriteScopeLeases<T>(
   // Re-fetched at the top of every iteration: a woken waiter must rejoin the
   // CURRENT workspace state, never a snapshot orphaned by the cleanup in the
   // release path below (same-process overlap otherwise becomes unobservable).
-  let state = getWorkspaceState(wsRoot);
+  let state = getWorkspaceState(wsKey);
   const leaseId = `${process.pid}-${randomUUID().slice(0, 8)}`;
   const leaseDir = resolveLeaseDir(wsRoot);
   let leaseFilePath: string | null = null;
 
   while (true) {
-    state = getWorkspaceState(wsRoot);
+    state = getWorkspaceState(wsKey);
     let inProcConflict = false;
     for (const active of state.active.values()) {
       if (anyScopeOverlaps(active.scopes, reqScopes)) {
@@ -294,6 +410,16 @@ export async function withWriteScopeLeases<T>(
 
     if (crossProcess) {
       const releaseMutex = await acquireDirMutex(leaseDir, deadlineMs);
+      // Re-join the CURRENT workspace state while holding the dir mutex: the
+      // pre-mutex snapshot (top of loop) can be orphaned by a concurrent
+      // releaser's cleanup (active.size===0 && waiters.length===0) during the
+      // await above, and a lease registered into an orphaned object is
+      // invisible to every later same-process acquirer — which then reaps its
+      // live lease FILE as own-pid-unregistered residue and runs an overlapping
+      // writer concurrently. Registration under the mutex lands in the live map
+      // entry, and eviction cannot orphan it afterward (eviction requires
+      // active.size===0; our lease stays in it until the release below).
+      state = getWorkspaceState(wsKey);
       let externalConflict = false;
       try {
         // Re-check in-process after acquiring cross-process dir mutex
@@ -304,7 +430,11 @@ export async function withWriteScopeLeases<T>(
           }
         }
         if (!externalConflict) {
-          const extLeases = readExternalLiveLeases(leaseDir, process.pid);
+          // Snapshot under the dir mutex: same-process acquirers can only
+          // mutate state.active while holding it, so this set is stable for
+          // the synchronous scan below.
+          const ownActiveIds = new Set(state.active.keys());
+          const extLeases = readExternalLiveLeases(leaseDir, process.pid, ownActiveIds);
           for (const ext of extLeases) {
             if (anyScopeOverlaps(ext.scopes, reqScopes)) {
               externalConflict = true;
@@ -361,7 +491,7 @@ export async function withWriteScopeLeases<T>(
     state.active.delete(leaseId);
     wakeWaiters(state);
     if (state.active.size === 0 && state.waiters.length === 0) {
-      workspaceStates.delete(wsRoot);
+      workspaceStates.delete(wsKey);
     }
   }
 }

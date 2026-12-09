@@ -10,6 +10,8 @@ import {
   redactComplianceData,
   redactComplianceText
 } from "../src/compliance/redactor.ts";
+import { ReceiptSink, isDfcmStubNonAdmit } from "../src/adapters/receipt-sink.ts";
+import type { Standing } from "../src/adapters/types.ts";
 
 const SCRIPT = resolve(import.meta.dir, "../scripts/capability-snapshot.sh");
 const tempDirs: string[] = [];
@@ -561,5 +563,110 @@ describe("F04 unified redactor & capability-snapshot alignment (zero-mock Chicag
       expect(out).toBe(expected);
       expect(containsUnredactedSecretsOrPii(out, { redactPii: false })).toBe(false);
     }
+  });
+
+  test("Suite 10: secret-key compound shapes at all quote depths, TOML bare, and detection parity", () => {
+    // Quoted JSON value wipe (previously missed: "secret_key" matched neither
+    // the `secret` nor `secret-key` alternatives at full-string anchor).
+    const quoted = '{"secret_key":"sk_v1"}';
+    expect(containsUnredactedSecretsOrPii(quoted, { redactPii: false })).toBe(true);
+    expect(redactComplianceText(quoted, { redactPii: false })).toBe('{"secret_key":"REDACTED"}');
+
+    // Escaped nested JSON (1 level) structural wipe via isSensitiveKey
+    const nested = JSON.stringify({ content: JSON.stringify({ secret_key: "sk_deep_1" }) });
+    expect(redactComplianceData(nested, { redactPii: false })).toContain("REDACTED");
+    expect(redactComplianceData(nested, { redactPii: false })).not.toContain("sk_deep_1");
+
+    // Compound prefixed key at all three quote depths
+    const triple = JSON.stringify(JSON.stringify(JSON.stringify({ client_secret_key: "csk_9999" })));
+    const redactedTriple = redactComplianceText(triple, { redactPii: false });
+    expect(redactedTriple).not.toContain("csk_9999");
+    expect(redactedTriple).toContain("REDACTED");
+    expect(containsUnredactedSecretsOrPii(redactedTriple, { redactPii: false })).toBe(false);
+
+    // TOML bare assignment
+    const tomlBare = "client_secret_key = csk_bare_1\n";
+    expect(containsUnredactedSecretsOrPii(tomlBare, { redactPii: false })).toBe(true);
+    expect(redactComplianceText(tomlBare, { redactPii: false })).toBe("client_secret_key = REDACTED\n");
+
+    // Idempotence: already-redacted values are preserved on re-run
+    const once = redactComplianceText(quoted, { redactPii: false });
+    expect(redactComplianceText(once, { redactPii: false })).toBe(once);
+  });
+
+  test("Suite 10b: ReceiptSink ingest-redaction + flag-standing parity across ledger/loop_receipt/DFCM stub", () => {
+    const home = makeTempDir("receipt-sink-parity-");
+    const sink = new ReceiptSink({
+      ledgerPath: join(home, "ledger.jsonl"),
+      outDir: home,
+      dfcmReceiptPath: join(home, "dfcm-stub.json"),
+      cwd: resolve(import.meta.dir, "..")
+    });
+    const digestA = "d".repeat(64);
+    const digestB = "e".repeat(64);
+    const res = sink.closeCycle({
+      cycleId: "cycle Authorization: Basic dXNlcjpwYXNz",
+      startedAt: "2026-12-07T00:00:00.000Z",
+      finishedAt: "2026-12-07T00:00:00.000Z",
+      blocked: true,
+      receipts: [
+        {
+          cycleId: "cycle-10b",
+          workOrderId: "work bearer sk-live-9ce8af97",
+          outcome: "ok authorization: sk-live-9ce8af97" as unknown as Standing,
+          standing: "ALIVE",
+          sha256Receipt: "a".repeat(64),
+          baseSha: "b".repeat(40),
+          artifactDigests: { api_key: digestA, "src/app.ts": digestB }
+        }
+      ]
+    });
+
+    // Flag honesty: caller-claimed ALIVE is BLOCKED everywhere under blocked=true
+    expect(res.aggregateStanding).toBe("BLOCKED");
+    expect(res.exitCode).toBe(2);
+
+    const ledgerLine = JSON.parse(readFileSync(join(home, "ledger.jsonl"), "utf8").trim()) as {
+      standing: string;
+      workOrderId: string;
+      cycleId: string;
+    };
+    expect(ledgerLine.standing).toBe("BLOCKED");
+    expect(ledgerLine.workOrderId).not.toContain("sk-live-9ce8af97");
+    expect(ledgerLine.cycleId).not.toContain("dXNlcjpwYXNz");
+
+    const loop = JSON.parse(readFileSync(join(home, "loop_receipt.json"), "utf8")) as {
+      outcomes: Array<{ standing: string }>;
+      cycleId: string;
+    };
+    expect(loop.outcomes[0]!.standing).toBe("BLOCKED");
+    expect(loop.cycleId).not.toContain("dXNlcjpwYXNz");
+
+    const stub = JSON.parse(readFileSync(join(home, "dfcm-stub.json"), "utf8")) as {
+      admit: boolean;
+      non_admit: boolean;
+      standing: string;
+      cycle_id: string;
+      consequence: { outcomes: Array<{ standing: string; work_order_id: string; artifact_digests?: Record<string, string> }> };
+      replay: { commands: string[] };
+    };
+    // Non-admit stub honesty: schema + admit:false + non_admit:true, honest aggregate
+    expect(isDfcmStubNonAdmit(stub)).toBe(true);
+    expect(stub.standing).toBe("BLOCKED");
+    expect(stub.consequence.outcomes[0]!.standing).toBe("BLOCKED");
+    // Replay comment cites the flag-adjusted standing, never the raw ALIVE claim
+    const comment = stub.replay.commands.find((c) => c.startsWith("# transition"))!;
+    expect(comment).toContain("standing=BLOCKED");
+    expect(comment).not.toContain("ALIVE");
+    // Ingest redaction of caller free text in the stub body
+    expect(stub.consequence.outcomes[0]!.work_order_id).not.toContain("sk-live-9ce8af97");
+    expect(stub.cycle_id).not.toContain("dXNlcjpwYXNz");
+    // artifactDigests: secret-shaped key scrubbed at ingest (close succeeds —
+    // no egress-gate kill), lawful 64-hex digest value preserved byte-identical
+    const digests = stub.consequence.outcomes[0]!.artifact_digests!;
+    expect(digests["api_key"]).toBe("REDACTED");
+    expect(digests["src/app.ts"]).toBe(digestB);
+    // Defense-in-depth egress gate agrees: nothing credential-shaped remains
+    expect(containsUnredactedSecretsOrPii(JSON.stringify(stub), { redactPii: false })).toBe(false);
   });
 });

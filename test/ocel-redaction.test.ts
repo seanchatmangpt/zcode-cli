@@ -7,7 +7,8 @@
 // Real recorder, real recorded runtime fixture lines, real files. No mocks.
 // Falsifiers from skeptic 91024e61 closed 2026-11-21 (FAIL→PASS).
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,17 +19,34 @@ import {
 } from "../src/compliance/redactor.ts";
 import { verifyChain } from "../src/generated/ocel.ts";
 import {
+  DUAL_LOG_JOIN_SCHEMA,
   OcelRecorder,
+  buildDualLogJoinManifest,
+  dualLogJoinBasename,
   isSecretfulOcelSeal,
+  joinPathHasParentSegment,
   leaseIdentityObjectIds,
+  parseDualLogJoinManifest,
   prepareOcelDiskWrite,
+  readDualLogJoinManifest,
+  receiptChainSubject,
   redactLeaseIdentityFields,
   redactSecrets,
+  resolveDualLogJoinPaths,
   sanitizeSessionFileId,
   scrubLeaseIdentity,
+  sealSjiraOcel,
   verifyOcelReceipt,
+  writeDualLogJoinManifest,
   type OcelTapReceipt
 } from "../src/ocel-tap.ts";
+import {
+  appendOutcome,
+  appendPending,
+  seal,
+  verify,
+  type Chain
+} from "../src/generated/receipt.ts";
 import { fixtures } from "./support/ocel.ts";
 
 const fakeKey = "FAKEKEY-9ce8af9704914b78a47ecb91ded590c3";
@@ -712,6 +730,203 @@ describe("recorder-level redaction", () => {
       expect(result.events).toBe(0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+// A13 audit 0xDEC25: dual-log join sealing + sjira seal gates. The gates exist
+// in src/ocel-tap.ts; these pins witness each refusal FIRING (a gate with no
+// witnessed refusal carries no bits) and prove the clean path still passes
+// (anti-vacuity: the gates must refuse only the hostile shape).
+describe("dual-log join + sjira seal refusal edges (A13 0xDEC25)", () => {
+  const workOrderIri = "https://w3id.org/chatman/sjira/v26.9.22#ZOCEL-REDACTION-A13";
+  const epochId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+
+  test("joinPathHasParentSegment boundary matrix (both separators, lookalikes, absolute)", () => {
+    expect(joinPathHasParentSegment("../gall.jsonocel")).toBe(true);
+    expect(joinPathHasParentSegment("stream/../../gall.jsonocel")).toBe(true);
+    expect(joinPathHasParentSegment("a\\..\\gall.jsonocel")).toBe(true);
+    expect(joinPathHasParentSegment("gall.jsonocel")).toBe(false);
+    // Lookalike segments are not traversal: `a..b` and `...` stay allowed.
+    expect(joinPathHasParentSegment("a..b/gall.jsonocel")).toBe(false);
+    expect(joinPathHasParentSegment(".../gall.jsonocel")).toBe(false);
+    // Absolute paths are allowed by design (resolveDualLogJoinPaths).
+    expect(joinPathHasParentSegment("/abs/ok.jsonocel")).toBe(false);
+  });
+
+  test("buildDualLogJoinManifest refuses parent-segment traversal on either path", () => {
+    expect(
+      buildDualLogJoinManifest({
+        streamOcel: "../stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId
+      })
+    ).toBeUndefined();
+    expect(
+      buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "..\\gall.jsonocel",
+        workOrderIri,
+        epochId
+      })
+    ).toBeUndefined();
+    // Clean inputs still build (the gate is not a blanket refuse).
+    expect(
+      buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId
+      })
+    ).toBeDefined();
+  });
+
+  test("hostile `..` sidecar on disk parse-refuses and never resolves; clean control resolves", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ocel-join-refuse-"));
+    try {
+      const hostile = {
+        schema: DUAL_LOG_JOIN_SCHEMA,
+        stream_ocel: "../stream.jsonocel",
+        gall_ocel: "gall.jsonocel",
+        work_order_iri: workOrderIri,
+        epoch_id: epochId
+      };
+      // Hand-crafted sidecar on real disk — writers never emit this shape.
+      writeFileSync(join(dir, dualLogJoinBasename(epochId)), JSON.stringify(hostile));
+      expect(readDualLogJoinManifest(dir, epochId)).toBeUndefined();
+      expect(parseDualLogJoinManifest(hostile)).toBeUndefined();
+      // Runtime-crafted manifest that bypassed the parse gate still refuses at
+      // the resolution edge with the typed error (invariant at every reader).
+      expect(() => resolveDualLogJoinPaths(dir, hostile as never)).toThrow(
+        "REFUSED:JOIN_PARENT_SEGMENT"
+      );
+      // Control: the identical manifest without `..` parses and resolves under dir.
+      const parsed = parseDualLogJoinManifest({ ...hostile, stream_ocel: "stream.jsonocel" });
+      expect(parsed).toBeDefined();
+      const resolved = resolveDualLogJoinPaths(dir, parsed!);
+      expect(resolved.streamOcelPath).toBe(join(dir, "stream.jsonocel"));
+      expect(resolved.gallOcelPath).toBe(join(dir, "gall.jsonocel"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // Gates whose refusal firings were previously unwitnessed (A13 0xDEC25):
+  // a gate with no witnessed refusal carries no bits — each refuses the
+  // hostile shape below while the clean control still passes.
+  test("writeDualLogJoinManifest secret gate, session scrub, and receipt subject shape fire (A13 0xDEC25)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ocel-join-gates-"));
+    try {
+      // Gate 1 — a runtime-crafted manifest that bypassed the build gate still
+      // cannot land a secret husk: the write gate throws and writes nothing.
+      const crafted = {
+        schema: DUAL_LOG_JOIN_SCHEMA,
+        stream_ocel: "stream.jsonocel",
+        gall_ocel: "gall.jsonocel",
+        work_order_iri: `urn:sjira:wo Bearer ${fakeKey}`,
+        epoch_id: epochId
+      };
+      expect(() => writeDualLogJoinManifest(dir, crafted as never)).toThrow(
+        /REFUSED:UNREDACTED_SECRETS_OR_PII/
+      );
+      expect(existsSync(join(dir, dualLogJoinBasename(epochId)))).toBe(false);
+
+      // Gate 2 — hostile session ids are redact-or-refuse per field: the
+      // refusing field drops, the clean field survives, no secret lands.
+      const scrubbed = buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId,
+        streamSession: `https://ex/?api_key=${fakeKey}`,
+        gallSession: "gall-sess-clean"
+      });
+      expect(scrubbed).toBeDefined();
+      expect(JSON.stringify(scrubbed).includes(fakeKey)).toBe(false);
+      expect(scrubbed!.sessions).toEqual({ gall: "gall-sess-clean" });
+      // Both hostile → sessions omitted entirely rather than fabricated.
+      const none = buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId,
+        streamSession: `Bearer ${fakeKey}`,
+        gallSession: `Bearer ${fakeKey}`
+      });
+      expect(none).toBeDefined();
+      expect(none!.sessions).toBeUndefined();
+
+      // Gate 3 — verifyOcelReceipt's no-doc branch binds the seal subject to a
+      // real sha-256 objects digest: `|objects=` with an empty or garbage
+      // suffix is a malformed binding, not a witness, and refuses even though
+      // the chain hash-links cleanly (verify is integrity, not authenticity).
+      const forge = (objectsSuffix: string) => {
+        const session = "sess-forge";
+        const headHash = "a".repeat(64);
+        const fileSha = "b".repeat(64);
+        const subject = receiptChainSubject(session, headHash, fileSha, objectsSuffix);
+        const chain: Chain = [];
+        appendPending(chain, "f-e1", subject, "record-ocel");
+        appendOutcome(chain, "f-e2", "alive", subject, "record-ocel");
+        seal(chain, "f-e3", "alive", subject);
+        return {
+          session,
+          head_hash: headHash,
+          ocel_file_sha256: fileSha,
+          chain
+        };
+      };
+      // Control: a well-formed digest suffix passes (shape is the only claim
+      // checkable without a doc; value binding needs ocelText/doc).
+      expect(verify(forge("c".repeat(64)).chain)).toBe(true);
+      expect(verifyOcelReceipt(forge("c".repeat(64)))).toBe(true);
+      // Empty and garbage suffixes refuse.
+      expect(verifyOcelReceipt(forge(""))).toBe(false);
+      expect(verifyOcelReceipt(forge("../../etc/passwd"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("sealSjiraOcel refuses a secret-bearing work-order id with no husk; clean seal still writes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ocel-sjira-refuse-"));
+    try {
+      // Adversarial work-order id smuggling a credential through the one seal
+      // path that originally skipped the assert — must refuse, and the refuse
+      // precedes mkdir/write so no directory or husk is left behind.
+      expect(() =>
+        sealSjiraOcel(dir, "cycle-dirty", [
+          {
+            workOrderId: `urn:sjira:wo Bearer ${fakeKey}`,
+            outcome: "ALIVE",
+            standing: "alive",
+            sha256Receipt: "a".repeat(64)
+          }
+        ])
+      ).toThrow(/REFUSED:UNREDACTED_SECRETS_OR_PII/);
+      // Refuse precedes mkdir/write: no log husk exists (dir may not even exist).
+      expect(existsSync(join(dir, "sjira-cycle-dirty.jsonocel"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+
+    const cleanDir = mkdtempSync(join(tmpdir(), "ocel-sjira-clean-"));
+    try {
+      const { path, sha256 } = sealSjiraOcel(cleanDir, "cycle-clean", [
+        {
+          workOrderId: "urn:sjira:wo-clean",
+          outcome: "ALIVE",
+          standing: "alive",
+          sha256Receipt: "b".repeat(64)
+        }
+      ]);
+      const text = readFileSync(path, "utf8");
+      // Returned digest commits to the exact bytes written (serialize-once law).
+      expect(sha256).toBe(createHash("sha256").update(text, "utf8").digest("hex"));
+      expect(text.includes("wo-clean")).toBe(true);
+    } finally {
+      rmSync(cleanDir, { recursive: true, force: true });
     }
   });
 });

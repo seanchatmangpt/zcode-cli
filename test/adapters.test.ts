@@ -20,6 +20,13 @@ import {
   exitCodeForStanding
 } from "../src/adapters/index.ts";
 import { parseTomlDocument } from "../src/compliance/config.ts";
+import {
+  evaluateCleanRoomDrift,
+  isGgenDryRunCmd,
+  isGitSyncCmd,
+  isIgniterCheckCmd,
+  isNoopCleanRoomCmd
+} from "../src/adapters/clean-room-drift.ts";
 import { minimatch as mm } from "../src/adapters/minimatch-lite.ts";
 import { SjiraAdapterError } from "../src/io/sjira-adapter.ts";
 import { validatePowlTree } from "../src/powl-ocel-orchestrator.ts";
@@ -344,5 +351,143 @@ describe("minimatch-lite", () => {
   test("glob basics", () => {
     expect(mm("ontology/a.ttl", "ontology/**/*.ttl")).toBe(true);
     expect(mm("lib/fnox_x/a.ex", "ontology/**/*.ttl")).toBe(false);
+  });
+});
+
+describe("adapters/clean-room-drift admit-grammar crosswalk (A06 tripwires)", () => {
+  // Law (Jobs/C4, AGENTS.md): the only admitted sync cmds are
+  // `mix ggen_igniter.sync --check` and `ggen sync run --dry-run` — everything else
+  // refuses / loud_skips / blocks. Guards the witnessed admission-vacuity class: the
+  // admit predicate must be exactly the declared grammar, never a loose token scan.
+  test("falsifier: task-less / bin-less igniter shapes never fabricate a clean pass", () => {
+    for (const cmd of [
+      ["mix", "--check"], // no ggen_igniter task anywhere
+      ["ggen_igniter.sync", "--check"], // no mix bin
+      ["mix", "other.task", "ggen_igniter.sync", "--check"] // task demoted to inert argument
+    ]) {
+      expect(isIgniterCheckCmd(cmd)).toBe(false);
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "clean", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.exitCode).toBe(1);
+      expect(v.diagnostics.join(" ")).toMatch(/unadmitted sync cmd/);
+    }
+  });
+
+  test("falsifier: env-wrapped / path'd admitted grammar still admits (non-vacuity)", () => {
+    expect(isIgniterCheckCmd(["mix", "ggen_igniter.sync", "--check"])).toBe(true);
+    expect(isIgniterCheckCmd(["env", "MIX_ENV=prod", "mix", "ggen_igniter.sync", "--check"])).toBe(
+      true
+    );
+    expect(isIgniterCheckCmd(["/usr/local/bin/mix", "ggen_igniter.sync", "--check"])).toBe(true);
+
+    expect(isGgenDryRunCmd(["ggen", "sync", "run", "--dry-run"])).toBe(true);
+    expect(isGgenDryRunCmd(["env", "GGEN_HOME=/x", "ggen", "sync", "run", "--dry-run"])).toBe(true);
+    expect(isGgenDryRunCmd(["/usr/local/bin/ggen", "sync", "run", "--dry-run"])).toBe(true);
+
+    // W3: env-wrapped dry-run was false-refused as "unadmitted" — must now evaluate.
+    const v = evaluateCleanRoomDrift(
+      ["env", "GGEN_HOME=/x", "ggen", "sync", "run", "--dry-run"],
+      { status: 0, stdout: JSON.stringify({ planned_writes: [] }), stderr: "" }
+    );
+    expect(v.kind).toBe("pass");
+    expect(v.exitCode).toBe(0);
+  });
+
+  test("falsifier: igniter admit grammar is EXACT — argv supersets never fabricate clean (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-09: isIgniterCheckCmd admitted any argv superset of
+    // `mix ggen_igniter.sync --check` (extra flag, positional scope `--check lib/`,
+    // extra task arg). The check has no proof payload — exit 0 alone is the clean
+    // verdict — so a scoped/flagged superset could mask drift elsewhere and still
+    // fabricate a whole-repo clean. Admission is now the exact 3-token grammar after
+    // env/path unwrap; the dry-run side stays deliberately looser because its pass is
+    // bound to the planned_writes proof payload, not the bare exit code.
+    for (const cmd of [
+      ["mix", "ggen_igniter.sync", "--check", "--verbose"], // extra flag
+      ["mix", "ggen_igniter.sync", "--check", "lib/"], // extra positional scope
+      ["mix", "ggen_igniter.sync", "extra", "--check"], // extra token before --check
+      ["mix", "ggen_igniter.sync", "--dry-run=false", "--check"] // extra task flag
+    ]) {
+      expect(isIgniterCheckCmd(cmd)).toBe(false);
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "clean", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.exitCode).toBe(1);
+      expect(v.diagnostics.join(" ")).toMatch(/unadmitted sync cmd/);
+    }
+    // Non-vacuity twin: env-wrapped and path'd EXACT grammar still admit.
+    expect(isIgniterCheckCmd(["env", "MIX_ENV=prod", "mix", "ggen_igniter.sync", "--check"])).toBe(
+      true
+    );
+    expect(isIgniterCheckCmd(["/usr/local/bin/mix", "ggen_igniter.sync", "--check"])).toBe(true);
+    // Proof-carrying dry-run superset stays lawful (asymmetry is the law, not drift).
+    expect(isGgenDryRunCmd(["ggen", "sync", "run", "--dry-run", "--format", "json"])).toBe(true);
+  });
+
+  test("falsifier: multi-line / CR-boundary git inside sh -c hits the fallacy crosswalk (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-08: the crosswalk regex's `\s` boundary class must
+    // keep covering \n / \r — git on its own line of a multi-line script, or after a
+    // CR, is real git and deserves the fallacy diagnostic, not a misdiagnosed
+    // unadmitted label. Guards against a refactor replacing `\s` with a literal space.
+    for (const script of ["true\ngit diff", "true\r\ngit status", "git\ndiff --stat"]) {
+      expect(isGitSyncCmd(["sh", "-c", script])).toBe(true);
+      const v = evaluateCleanRoomDrift(["bash", "-c", script], { status: 0, stdout: "", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.diagnostics.join(" ")).toMatch(/git\* sync cmd is the clean-room fallacy/);
+    }
+  });
+
+  test("falsifier: crosswalk miss falls to default-deny refuse, never pass (A06 tripwire)", () => {
+    // Odd-boundary git shapes that escape the specific fallacy regex ({git…}, git<file)
+    // must still refuse via the unadmitted default-deny — the crosswalk is specificity
+    // only; default-deny is what makes the gate fail-closed. And a shell-wrapped shape
+    // can never borrow the admitted igniter grammar (argv tail is inert $0,$1,…).
+    for (const cmd of [
+      ["sh", "-c", "{git status}"],
+      ["sh", "-c", "git<file"],
+      ["sh", "-c", "git log; mix ggen_igniter.sync --check"]
+    ]) {
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "clean", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.exitCode).toBe(1);
+    }
+  });
+
+  test("falsifier: dry-run grammar requires ggen bin + sync subcommand at argv[0:2]", () => {
+    expect(isGgenDryRunCmd(["ggen", "other", "sync", "--dry-run"])).toBe(false);
+    expect(isGgenDryRunCmd(["env", "ggen", "other", "sync", "--dry-run"])).toBe(false);
+    const v = evaluateCleanRoomDrift(["ggen", "other", "sync", "--dry-run"], {
+      status: 0,
+      stdout: JSON.stringify({ planned_writes: [] }),
+      stderr: ""
+    });
+    expect(v.kind).toBe("refuse");
+    expect(v.exitCode).toBe(1);
+  });
+
+  test("falsifier: shell-wrapped noop with trailing argv never loud_skips (witnessed bypass stays closed)", () => {
+    // clean-room-drift.ts:105-108 law: `sh -c "true" mix ggen_igniter.sync --check`
+    // executes only `true` — the argv tail ($0,$1,…) fabricates a real argv form.
+    // Such a shape must fall through to the unadmitted default-deny refuse, never
+    // loud_skip (fake-clean adjacents) and never pass.
+    const cmd = ["sh", "-c", "true", "mix", "ggen_igniter.sync", "--check"];
+    expect(isNoopCleanRoomCmd(cmd)).toBe(false);
+    const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "", stderr: "" });
+    expect(v.kind).toBe("refuse");
+    expect(v.exitCode).toBe(1);
+    expect(v.noopStub).toBeUndefined();
+    expect(v.diagnostics.join(" ")).toMatch(/unadmitted sync cmd/);
+  });
+
+  test("falsifier: env -- stop-token unwrap admits the exact igniter grammar (non-vacuity)", () => {
+    // unwrapEnvCmd's `--` stop token: `env -- mix ggen_igniter.sync --check` must
+    // unwrap to the admitted 3-token grammar (argv-direct equivalence), while the
+    // guards around it (noop/git) stay silent for this lawful shape.
+    const cmd = ["env", "--", "mix", "ggen_igniter.sync", "--check"];
+    expect(isNoopCleanRoomCmd(cmd)).toBe(false);
+    expect(isGitSyncCmd(cmd)).toBe(false);
+    expect(isIgniterCheckCmd(cmd)).toBe(true);
+    const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "", stderr: "" });
+    expect(v.kind).toBe("pass");
+    expect(v.exitCode).toBe(0);
+    expect(v.diagnostics.join(" ")).toMatch(/clean \(Jobs\/C4\)/);
   });
 });

@@ -1,0 +1,61 @@
+# Wave 4 Empirical N=1,000 Perturbation Court Receipt
+schema = "zcode.p999-iteration-receipt/1"
+standing = "ALIVE"
+refusal_code = "NONE"
+platform = "darwin-arm64"
+lanes = 8
+cow_strategy = "cp -cR"
+budget_ms = 5000.0
+total_samples = 1000
+clean_failures = 0
+mutants_killed = 20
+mutants_total = 20
+total_court_wall_ms = 49955.54
+pin_blake3 = "641bd506177bcdf52b3603a6333ba7c82d4c76e5dfa52a453336ea616437897f"
+
+[order_statistics]
+min_ms = 44.065
+p50_ms = 346.037
+p90_ms = 433.652
+p99_ms = 668.777
+p999_ms = 1340.682
+max_ms = 1342.602
+mean_ms = 273.493
+sigma_ms = 162.742
+cs2 = 0.354083
+
+[cohorts."leaf-kernel-perturbations"]
+count = 250
+min_ms = 337.724
+p50_ms = 368.731
+p90_ms = 451.523
+p99_ms = 767.019
+p999_ms = 1340.682
+max_ms = 1340.682
+
+[cohorts."shared-abi-perturbations"]
+count = 250
+min_ms = 339.713
+p50_ms = 368.858
+p90_ms = 448.529
+p99_ms = 764.918
+p999_ms = 1342.602
+max_ms = 1342.602
+
+[cohorts."ontology-projector-perturbations"]
+count = 250
+min_ms = 61.758
+p50_ms = 83.681
+p90_ms = 122.559
+p99_ms = 157.666
+p999_ms = 243.232
+max_ms = 243.232
+
+[cohorts."mode-switch-perturbations"]
+count = 250
+min_ms = 44.065
+p50_ms = 210.473
+p90_ms = 329.877
+p99_ms = 463.177
+p999_ms = 1142.113
+max_ms = 1142.113

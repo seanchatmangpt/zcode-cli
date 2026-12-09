@@ -889,6 +889,10 @@ export interface TransactionalLifecycleResult {
   errorDetail?: string;
   rolledBackCount: number;
   compensatedCount: number;
+  /** Saga unwind completeness: compensations that themselves threw (machine-readable; also in events as status:"failed"). */
+  compensationFailures: number;
+  /** Live-writer refusal: committed steps whose compensations were skipped because the timed-out executor was still running (events as status:"skipped"). */
+  compensationSkippedCount?: number;
   attemptsExecuted: number;
   events: TxOcelEventLike[];
   retryCounts: Record<string, number>;
@@ -1071,6 +1075,8 @@ export async function executeTransactionalLifecycle(
 
   let rolledBackCount = 0;
   let compensatedCount = 0;
+  let compensationFailures = 0;
+  let compensationSkippedCount = 0;
   let attemptsExecuted = 0;
   const stepAttempts = new Map<string, number>();
   const committedSteps: Array<{
@@ -1095,6 +1101,8 @@ export async function executeTransactionalLifecycle(
         errorDetail: msg,
         rolledBackCount: 0,
         compensatedCount: 0,
+        compensationFailures: 0,
+        compensationSkippedCount: 0,
         attemptsExecuted: 0,
         events,
         retryCounts: limiter.getCounts(),
@@ -1115,51 +1123,83 @@ export async function executeTransactionalLifecycle(
     standing: "REFUSED" | "BLOCKED",
     refusalCode: string,
     errorDetail: string,
-    errToThrow?: unknown
+    errToThrow?: unknown,
+    opts?: { skipLiveWriterUnwind?: boolean }
   ): Promise<TransactionalLifecycleResult> => {
-    // Saga-style LIFO compensation of previously committed transitions
-    for (let i = committedSteps.length - 1; i >= 0; i--) {
-      const entry = committedSteps[i]!;
-      if (!entry.compensate) continue;
-      try {
-        await entry.compensate(entry.transition, {
-          attempt: entry.attempt,
-          reason: refusalCode
-        });
-        compensatedCount += 1;
+    if (opts?.skipLiveWriterUnwind) {
+      // Live-writer refusal (ROLLBACK_FAILED from runWithTimeout): the timed-out step
+      // executor is STILL RUNNING. Running compensations or rolling the lifecycle
+      // savepoint now would race the live writer — the exact concurrent-corruption
+      // class runWithTimeout's settle guard refuses. Fail closed: skip the unwind,
+      // record the incompleteness machine-readably, dispose the savepoint untouched.
+      for (let i = committedSteps.length - 1; i >= 0; i--) {
+        const entry = committedSteps[i]!;
+        if (!entry.compensate) continue;
+        compensationSkippedCount += 1;
         pushEvent("transition_compensated", [
           { name: "transition", value: entry.transition.id },
           { name: "attempt", value: String(entry.attempt) },
           { name: "reason", value: refusalCode },
-          { name: "status", value: "ok" }
-        ]);
-      } catch (compErr) {
-        const compMsg = compErr instanceof Error ? compErr.message : String(compErr);
-        pushEvent("transition_compensated", [
-          { name: "transition", value: entry.transition.id },
-          { name: "attempt", value: String(entry.attempt) },
-          { name: "reason", value: refusalCode },
-          { name: "status", value: "failed" },
-          { name: "detail", value: compMsg }
+          { name: "status", value: "skipped" }
         ]);
       }
-    }
-
-    if (lifecycleSnap) {
-      try {
-        const rb = lifecycleSnap.rollback(`lifecycle_${refusalCode.toLowerCase()}`, "__lifecycle__", rollbackOnDirty);
-        rolledBackCount += 1;
-        events.push(rb.event);
-      } catch (rbErr) {
-        const rbMsg = rbErr instanceof Error ? rbErr.message : String(rbErr);
-        pushEvent("transition_refused", [
-          { name: "transition", value: "__lifecycle__" },
-          { name: "reason", value: "ROLLBACK_FAILED" },
-          { name: "detail", value: rbMsg }
+      if (lifecycleSnap) {
+        pushEvent("lifecycle_rollback_skipped", [
+          { name: "reason", value: refusalCode },
+          {
+            name: "detail",
+            value: "lifecycle savepoint disposed without rollback: step executor still running (live writer)"
+          }
         ]);
-      } finally {
         lifecycleSnap.dispose();
         lifecycleSnap = null;
+      }
+    } else {
+      // Saga-style LIFO compensation of previously committed transitions
+      for (let i = committedSteps.length - 1; i >= 0; i--) {
+        const entry = committedSteps[i]!;
+        if (!entry.compensate) continue;
+        try {
+          await entry.compensate(entry.transition, {
+            attempt: entry.attempt,
+            reason: refusalCode
+          });
+          compensatedCount += 1;
+          pushEvent("transition_compensated", [
+            { name: "transition", value: entry.transition.id },
+            { name: "attempt", value: String(entry.attempt) },
+            { name: "reason", value: refusalCode },
+            { name: "status", value: "ok" }
+          ]);
+        } catch (compErr) {
+          const compMsg = compErr instanceof Error ? compErr.message : String(compErr);
+          compensationFailures += 1;
+          pushEvent("transition_compensated", [
+            { name: "transition", value: entry.transition.id },
+            { name: "attempt", value: String(entry.attempt) },
+            { name: "reason", value: refusalCode },
+            { name: "status", value: "failed" },
+            { name: "detail", value: compMsg }
+          ]);
+        }
+      }
+
+      if (lifecycleSnap) {
+        try {
+          const rb = lifecycleSnap.rollback(`lifecycle_${refusalCode.toLowerCase()}`, "__lifecycle__", rollbackOnDirty);
+          rolledBackCount += 1;
+          events.push(rb.event);
+        } catch (rbErr) {
+          const rbMsg = rbErr instanceof Error ? rbErr.message : String(rbErr);
+          pushEvent("transition_refused", [
+            { name: "transition", value: "__lifecycle__" },
+            { name: "reason", value: "ROLLBACK_FAILED" },
+            { name: "detail", value: rbMsg }
+          ]);
+        } finally {
+          lifecycleSnap.dispose();
+          lifecycleSnap = null;
+        }
       }
     }
 
@@ -1173,6 +1213,8 @@ export async function executeTransactionalLifecycle(
       errorDetail,
       rolledBackCount,
       compensatedCount,
+      compensationFailures,
+      compensationSkippedCount,
       attemptsExecuted,
       events,
       retryCounts: limiter.getCounts(),
@@ -1292,7 +1334,9 @@ export async function executeTransactionalLifecycle(
         { name: "reason", value: "ROLLBACK_FAILED" },
         { name: "detail", value: caughtError.message }
       ]);
-      return await failReturn("REFUSED", "ROLLBACK_FAILED", caughtError.message, caughtError);
+      return await failReturn("REFUSED", "ROLLBACK_FAILED", caughtError.message, caughtError, {
+        skipLiveWriterUnwind: true
+      });
     }
 
     // Step failed or timed out -> atomic rollback first (if workspaceDir provided), then check retry cap
@@ -1360,6 +1404,8 @@ export async function executeTransactionalLifecycle(
     standing: "ALIVE",
     rolledBackCount,
     compensatedCount,
+    compensationFailures,
+    compensationSkippedCount,
     attemptsExecuted,
     events,
     retryCounts: limiter.getCounts(),

@@ -888,7 +888,9 @@ export function discoverOcDfg(
     }
   }
 
-  // Oversight bottlenecks (slow > p95 or > 5000ms, and fast rubber stamps < minReviewMs)
+  // Oversight bottlenecks: slow_oversight = latency >= slowOversightMs, or latency >=
+  // max(5000, p95) AND > 2x median (hysteresis so single-sample outliers below the
+  // slowOversightMs ceiling are not flagged); rubber_stamp = latency < minReviewMs.
   const permLatencies: Array<{ id: string; latencyMs: number; decision: string; eventIds: string[] }> = [];
   for (const [permId, rec] of permEventsById.entries()) {
     const lat =

@@ -3,6 +3,7 @@
 //   bun scripts/gen-ocel.ts            regenerate src/generated/
 //   bun scripts/gen-ocel.ts --check    regenerate into a scratch dir and fail if src/generated differs
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -47,9 +48,40 @@ dir = "templates"
 `;
 }
 
+let cachedSkipEaAdmission: boolean | null = null;
+
+// ggen shells out to rustc during sync (FM-CHAIN-018): a shell whose PATH lacks
+// ~/.cargo/bin makes every sync run fail, and a bare PATH may lack the ggen
+// binary itself (~/.local/bin). Augment the child PATH fail-closed — never mask,
+// only extend; PATH segments that already resolve both tools pass through.
+let cachedSpawnEnv: NodeJS.ProcessEnv | null = null;
+function spawnEnv(): NodeJS.ProcessEnv {
+  if (cachedSpawnEnv !== null) return cachedSpawnEnv;
+  const segments = (process.env.PATH ?? "").split(":");
+  const missing = (tool: string): boolean => !segments.some((seg) => existsSync(join(seg, tool)));
+  const home = process.env.HOME ?? "";
+  const prepends = [["ggen", join(home, ".local", "bin")], ["rustc", join(home, ".cargo", "bin")] as const]
+    .filter(([tool, dir]) => missing(tool) && existsSync(join(dir, tool)))
+    .map(([, dir]) => dir);
+  if (prepends.length === 0) return (cachedSpawnEnv = process.env);
+  return (cachedSpawnEnv = { ...process.env, PATH: `${prepends.join(":")}:${process.env.PATH ?? ""}` });
+}
+
 function supportsSkipEaAdmission(): boolean {
-  const help = spawnSync("ggen", ["sync", "run", "--help"], { encoding: "utf8", env: process.env });
-  return `${help.stdout ?? ""}\n${help.stderr ?? ""}`.includes("--skip-ea-admission");
+  if (cachedSkipEaAdmission !== null) return cachedSkipEaAdmission;
+  const help = spawnSync("ggen", ["sync", "run", "--help"], { encoding: "utf8", env: spawnEnv() });
+  cachedSkipEaAdmission = `${help.stdout ?? ""}\n${help.stderr ?? ""}`.includes("--skip-ea-admission");
+  return cachedSkipEaAdmission;
+}
+
+// Fail-closed spawn verdict: spawnSync leaves status/signal/stdout/stderr null in
+// distinct failure modes (spawn error, signal kill, timeout). Surface the real
+// channel — never a TypeError from slicing null.
+function spawnVerdict(run: ReturnType<typeof spawnSync>): { code: number | string; tail: string } {
+  if (run.error) return { code: `spawn-error: ${run.error.message}`, tail: "" };
+  const out = `${run.stderr ?? ""}${run.stdout ?? ""}`.slice(-2000);
+  if (run.signal !== null) return { code: `signal:${run.signal}`, tail: out };
+  return { code: run.status ?? "unknown-null-status", tail: out };
 }
 
 export function generateInto(work: string, ontologyPath = join(root, "ontology", "zcode-loop.ttl")): void {
@@ -57,8 +89,11 @@ export function generateInto(work: string, ontologyPath = join(root, "ontology",
   cpSync(ontologyPath, join(work, "zcode-loop.ttl"));
   writeFileSync(join(work, "ggen.toml"), ggenToml("zcode-loop.ttl"));
   const args = supportsSkipEaAdmission() ? ["sync", "run", "--skip-ea-admission"] : ["sync", "run"];
-  const run = spawnSync("ggen", args, { cwd: work, encoding: "utf8", env: process.env });
-  if (run.status !== 0) throw new Error(`ggen sync run failed (${run.status}): ${(run.stderr || run.stdout).slice(-2000)}`);
+  const run = spawnSync("ggen", args, { cwd: work, encoding: "utf8", env: spawnEnv() });
+  if (run.status !== 0 || run.error || run.signal != null) {
+    const { code, tail } = spawnVerdict(run);
+    throw new Error(`ggen sync run failed (${code}): ${tail}`);
+  }
 }
 
 /** Pack-demo alphabet that must never land in consumer EVENT_TYPES / SOURCES / RULES. */
@@ -86,17 +121,52 @@ export function assertNoPackDemoAlphabet(dest: string): void {
   }
 }
 
-export function relocate(work: string, dest: string): string[] {
-  const written: string[] = [];
+/**
+ * Write-if-changed BLAKE3/SHA-256 byte guard: compares content digest and exact bytes
+ * before writing so unchanged projections never touch destination inodes or mtimes.
+ * Returns true if destination was created or updated, false if preserved untouched.
+ */
+export function copyIfChanged(srcPath: string, destPath: string): boolean {
+  const nextBytes = readFileSync(srcPath);
+  if (existsSync(destPath)) {
+    const prevBytes = readFileSync(destPath);
+    if (prevBytes.length === nextBytes.length) {
+      const prevHash = createHash("sha256").update(prevBytes).digest();
+      const nextHash = createHash("sha256").update(nextBytes).digest();
+      if (Buffer.compare(prevHash, nextHash) === 0 && Buffer.compare(prevBytes, nextBytes) === 0) {
+        return false;
+      }
+    }
+  }
+  mkdirSync(dirname(destPath), { recursive: true });
+  writeFileSync(destPath, nextBytes);
+  return true;
+}
+
+export interface RelocateStats {
+  files: string[];
+  updated: string[];
+  skipped: string[];
+}
+
+export function relocateWithStats(work: string, dest: string): RelocateStats {
+  const files: string[] = [];
+  const updated: string[] = [];
+  const skipped: string[] = [];
   for (const [from, to] of Object.entries(RELOCATION)) {
     const src = join(work, from);
     if (!existsSync(src)) throw new Error(`pack output missing: ${from}`);
-    mkdirSync(dirname(join(dest, to)), { recursive: true });
-    cpSync(src, join(dest, to));
-    written.push(to);
+    const destFile = join(dest, to);
+    const changed = copyIfChanged(src, destFile);
+    files.push(to);
+    (changed ? updated : skipped).push(to);
   }
   assertNoPackDemoAlphabet(dest);
-  return written;
+  return { files, updated, skipped };
+}
+
+export function relocate(work: string, dest: string): string[] {
+  return relocateWithStats(work, dest).files;
 }
 
 function listFiles(dir: string, base = dir): string[] {

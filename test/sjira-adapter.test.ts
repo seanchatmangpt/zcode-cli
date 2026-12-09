@@ -19,6 +19,7 @@ import {
   type SjiraCandidate,
   type SjiraLedgerEntry
 } from "../src/io/sjira-adapter.ts";
+import { assertNoInteractiveFrontierArgs } from "../src/adapters/sjira-io.ts";
 import { validatePowlTree } from "../src/powl-ocel-orchestrator.ts";
 
 const FIXTURE = join(import.meta.dir, "fixtures/sjira/candidates.jsonl");
@@ -146,6 +147,25 @@ describe("SjiraIoAdapter — igniter clean-room gate", () => {
     expect(r.ok).toBe(true);
   });
 
+});
+
+describe("SjiraWorkOrderSource — hands-free frontier argv guard", () => {
+  test("case-variant =value interactive flags refuse fail-closed (no case-sensitive seam)", () => {
+    // Bare flags refuse (existing law).
+    expect(() => assertNoInteractiveFrontierArgs(["--yes"])).toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["-y"])).toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["-fy"])).toThrow();
+    // =value forms refuse, including case variants that a case-sensitive
+    // startsWith missed ("--YES=1" carries the bare-flag intent).
+    expect(() => assertNoInteractiveFrontierArgs(["--yes=1"])).toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["--YES=1"])).toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["--Authority=true"])).toThrow();
+    // Lawful args must not refuse (no over-refusal regression).
+    expect(() =>
+      assertNoInteractiveFrontierArgs(["--dry-run", "--format=json"])
+    ).not.toThrow();
+    expect(() => assertNoInteractiveFrontierArgs([])).not.toThrow();
+  });
 });
 
 describe("SjiraIoAdapter — egress ledger + loop_receipt", () => {

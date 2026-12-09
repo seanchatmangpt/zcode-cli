@@ -2,6 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import {
   EVENT_TYPES,
   OBJECT_TYPES,
+  PHASE_CLOSE,
+  PHASE_OPEN,
+  PHASED,
   canon,
   hashHex,
   verifyChain,
@@ -957,6 +960,39 @@ export class Ocel2ComplianceBuilder {
       value: redactKeyValuePair(k, v, this.redactOptions)
     }));
 
+    // Absence derives from the sealed alphabet: verifyChain refuses any event whose
+    // pi_phase differs from PHASED[type] ("phase mismatch"), so an un-phased call on
+    // a phased type must seal with the declared phase — never an unbound hash the
+    // verifier would refuse. With PHASED empty this is the identity, byte-for-byte.
+    if (!phase) phase = PHASED[input.type] ?? "";
+
+    // Mirror verifyChain's phase law at seal time: pi_phase must equal the event
+    // type's declared phase in the sealed alphabet (PHASED), pending phases must not
+    // bind pi_pending_ref, and outcome phases require the pairing ref — otherwise the
+    // builder would manufacture a document its own chain verifier refuses.
+    const declaredPhase = PHASED[input.type] ?? "";
+    if (phase && phase !== declaredPhase) {
+      throw new ComplianceRefusalError(
+        "INVALID_COMPLIANCE_CONFIG",
+        `Event '${safeId}' declares pi_phase '${phase}' but event type '${input.type}' declares phase '${declaredPhase}' in the sealed alphabet.`,
+        "mu_on_O"
+      );
+    }
+    if (phase === PHASE_OPEN && pendingRef) {
+      throw new ComplianceRefusalError(
+        "INVALID_COMPLIANCE_CONFIG",
+        `Event '${safeId}' with pending phase must not bind pi_pending_ref.`,
+        "mu_on_O"
+      );
+    }
+    if (phase === PHASE_CLOSE && !pendingRef) {
+      throw new ComplianceRefusalError(
+        "INVALID_COMPLIANCE_CONFIG",
+        `Event '${safeId}' with outcome phase requires pi_pending_ref pairing.`,
+        "mu_on_O"
+      );
+    }
+
     const base = { id: safeId, type: input.type, time: isoTime, relationships };
     const parent = this.lastHash;
     const hash = hashHex("sha256", parent + "\n" + canon(base, phase, pendingRef));
@@ -1547,6 +1583,16 @@ export function upgradeLegacyOcelToOcel2(
       piHash = ev.piHash;
       piHashAlg = ev.piHashAlg || "sha256";
     } else {
+      // Re-chained hashes are computed over the event's pi_phase, so a phase outside
+      // the sealed alphabet (PHASED) would mint a hash its own verifier always refuses.
+      const declaredPhase = PHASED[ev.type] ?? "";
+      if (ev.piPhase && ev.piPhase !== declaredPhase) {
+        throw new ComplianceRefusalError(
+          "PROVENANCE_SEAL_FAILED",
+          `Legacy OCEL event '${ev.id}' declares pi_phase '${ev.piPhase}' but event type '${ev.type}' declares phase '${declaredPhase}'; re-chaining cannot mint a verifiable hash.`,
+          "R_missing_consequence"
+        );
+      }
       piParent = lastHash;
       piHash = hashHex(
         "sha256",
@@ -1955,10 +2001,12 @@ export function validateOcel2(
   return { ok: errors.length === 0, errors, warnings };
 }
 
+const XML_STRIP_CLASS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/gu;
+
 function escapeXml(value: string): string {
   // Strip XML 1.0 disallowed control/noncharacter code points before escaping
   return value
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/gu, "")
+    .replace(XML_STRIP_CLASS_RE, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -2416,6 +2464,13 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
         ocel_target_id TEXT NOT NULL,
         ocel_qualifier TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS zcode_ocel_event_attr_multi (
+        ocel_event_id TEXT NOT NULL REFERENCES event(ocel_id),
+        attr_seq INTEGER NOT NULL,
+        attr_name TEXT NOT NULL,
+        attr_value TEXT NOT NULL,
+        PRIMARY KEY (ocel_event_id, attr_seq)
+      );
     `);
 
     const usedEventMaps = new Set<string>();
@@ -2493,6 +2548,28 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
         db.prepare(`INSERT INTO ${tableIdent} (${cols.join(", ")}) VALUES (${placeholders})`).run(
           ...values
         );
+
+        // A single-row-per-event table cannot hold repeated attribute names; mirror the
+        // ocel-sqlite.ts convention by overflowing ALL attrs into zcode_ocel_event_attr_multi
+        // (seq = original index) so importOcel2Sqlite restores them losslessly.
+        const seenAttrNames = new Set<string>();
+        let hasDuplicateAttr = false;
+        for (const a of ev.attributes) {
+          if (seenAttrNames.has(a.name)) {
+            hasDuplicateAttr = true;
+            break;
+          }
+          seenAttrNames.add(a.name);
+        }
+        if (hasDuplicateAttr) {
+          const insertMultiStmt = db.prepare(
+            "INSERT INTO zcode_ocel_event_attr_multi (ocel_event_id, attr_seq, attr_name, attr_value) VALUES (?, ?, ?, ?)"
+          );
+          for (let idx = 0; idx < ev.attributes.length; idx++) {
+            const a = ev.attributes[idx]!;
+            insertMultiStmt.run(ev.id, idx, a.name, a.value);
+          }
+        }
       }
     }
 
@@ -2651,13 +2728,38 @@ export function importOcel2Sqlite(dbPath: string): Ocel2Document {
     const evRows = db
       .prepare("SELECT ocel_id, ocel_type FROM event ORDER BY rowid")
       .all() as Array<{ ocel_id: string; ocel_type: string }>;
+
+    // Duplicate attribute overflow (exportOcel2Sqlite): when present, the multi table
+    // carries the event's full attribute list in original order and replaces the
+    // single-row projection wholesale — same convention as ocel-sqlite.ts.
+    const multiAttrsByEvent = new Map<string, Ocel2EventAttribute[]>();
+    const hasMultiTable = db
+      .prepare(
+        "SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name = 'zcode_ocel_event_attr_multi'"
+      )
+      .get() as { cnt: number };
+    if (hasMultiTable.cnt > 0) {
+      const multiRows = db
+        .prepare(
+          "SELECT ocel_event_id, attr_name, attr_value FROM zcode_ocel_event_attr_multi ORDER BY ocel_event_id ASC, attr_seq ASC"
+        )
+        .all() as Array<Record<string, unknown>>;
+      for (const mr of multiRows) {
+        const eid = String(mr["ocel_event_id"]);
+        const list = multiAttrsByEvent.get(eid) ?? [];
+        list.push({ name: String(mr["attr_name"]), value: String(mr["attr_value"]) });
+        multiAttrsByEvent.set(eid, list);
+      }
+    }
+
     const events: Ocel2Event[] = evRows.map((row) => {
       const detail = eventDetailById.get(row.ocel_id);
+      const multiAttrs = multiAttrsByEvent.get(row.ocel_id);
       return {
         id: row.ocel_id,
         type: row.ocel_type,
         time: detail?.time ?? "",
-        attributes: detail?.attributes ?? [],
+        attributes: multiAttrs ?? detail?.attributes ?? [],
         relationships: e2oByEvent.get(row.ocel_id) ?? []
       };
     });

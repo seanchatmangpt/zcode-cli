@@ -277,10 +277,128 @@ describe("F02 compliance config schema & strict TOML parser (zero-mock Chicago)"
     expect(({} as Record<string, unknown>).polluted_by_dot).toBeUndefined();
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
 
+    // Literal-string quoted decode × mid-path segment: same FORBIDDEN_TOML_KEYS guard.
+    try {
+      parseTomlDocument("a.'prototype'.b = 1\n");
+      throw new Error("Expected parseTomlDocument to reject: a.'prototype'.b = 1");
+    } catch (e) {
+      expect(e).toBeInstanceOf(ComplianceRefusalError);
+      expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+    }
+
     const safeDoc = parseTomlDocument('[toString]\nfoo = "bar"\n[valueOf]\nhasOwnProperty = "ok"\n');
     expect(Object.entries(safeDoc)).toEqual([
       ["toString", { foo: "bar" }],
       ["valueOf", { hasOwnProperty: "ok" }]
     ]);
+  });
+
+  test("falsifier: forbidden key names as string VALUES stay lawful — guard never overfires (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-08: FORBIDDEN_TOML_KEYS guards key SEGMENTS only.
+    // The same names as string values (redact_env entries, scalars) carry no
+    // pollution channel and must keep parsing — non-overfire twin of the key guard.
+    const doc = parseTomlDocument(
+      '[ocel]\nredact_env = ["__proto__", "constructor"]\n[compliance]\nlabel = "prototype"\n'
+    );
+    expect(doc.ocel).toEqual({ redact_env: ["__proto__", "constructor"] });
+    expect(doc.compliance).toEqual({ label: "prototype" });
+  });
+
+  test("falsifier: quoted forbidden keys and array-depth bound stay typed refusals (A06 tripwire)", () => {
+    // Quoted decoding paths (basic + literal string) must hit the same
+    // FORBIDDEN_TOML_KEYS guard as bare keys — no mu_on_O escape via key decoding.
+    for (const badToml of [
+      '["__proto__"] = "pwned"\n', // basic-string quoted key
+      "['__proto__'] = 'pwned'\n", // literal-string quoted key
+      '["constructor"]\nx = 1\n', // quoted table header
+      'a.b["__proto__"] = 1\n' // dotted leaf, quoted
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+
+    // Depth guard (MAX_TOML_ARRAY_DEPTH) is non-vacuous and does not overfire:
+    // 64-deep parses clean, 65-deep is a typed ComplianceRefusalError, never a RangeError.
+    const deep = (n: number): string => `x = ${"[".repeat(n)}${"]".repeat(n)}\n`;
+    const atLimit = parseTomlDocument(deep(64)) as { x: unknown };
+    expect(Array.isArray(atLimit.x)).toBe(true);
+    expect((atLimit.x as unknown[]).length).toBe(1);
+    try {
+      parseTomlDocument(deep(65));
+      throw new Error("Expected 65-deep array nesting to refuse");
+    } catch (e) {
+      expect(e).toBeInstanceOf(ComplianceRefusalError);
+      expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+    }
+  });
+
+  test("falsifier: key-path depth bound fires as a typed refusal (A06 tripwire, MAX_TOML_KEY_DEPTH)", () => {
+    // MAX_TOML_KEY_DEPTH twin (witnessed A06 defect: the constant was declared with an
+    // enforcement-claiming doc comment but zero consumers — a dead guard). Dotted keys
+    // and table headers are loop-built, so the parser never stack-overflows, but the
+    // record tree was unbounded: adversarial million-segment key paths must hit the
+    // same stated law as array nesting, as a typed ComplianceRefusalError.
+    const segs = (n: number, stem: string): string[] =>
+      Array.from({ length: n }, (_, i) => `${stem}${i}`);
+    const dotted = (n: number): string => `${segs(n, "k").join(".")} = 1\n`;
+    const header = (n: number): string => `[${segs(n, "t").join(".")}]\n`;
+
+    // Non-vacuity / non-overfire: 64-segment paths parse clean at the limit.
+    expect(Object.keys(parseTomlDocument(dotted(64)))).toEqual(["k0"]);
+    parseTomlDocument(header(64));
+
+    // 65-segment dotted keys AND table headers are typed refusals — never a RangeError.
+    for (const bad of [dotted(65), header(65)]) {
+      try {
+        parseTomlDocument(bad);
+        throw new Error(`Expected key-path depth refusal for: ${bad.slice(0, 48)}…`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+        expect((e as ComplianceRefusalError).exitCode).toBe(2);
+        expect((e as Error).message).toMatch(/key path depth exceeds maximum \(64\)/);
+      }
+    }
+  });
+
+  test("unicode escapes fail closed as typed refusals (no raw RangeError escape)", () => {
+    // \U above U+10FFFF previously escaped the refusal crosswalk as a raw RangeError.
+    for (const bad of [
+      '[compliance]\nx = "\\UFFFFFFFF"\n',
+      '[compliance]\nx = "\\U0000D800"\n', // surrogate scalar via \U
+      '[compliance]\nx = "\\uD800"\n' // lone surrogate via \u
+    ]) {
+      try {
+        parseTomlDocument(bad);
+        throw new Error(`Expected parseTomlDocument to reject: ${bad}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+    // Non-vacuity: a valid astral scalar value still parses.
+    expect(parseTomlDocument('[compliance]\nx = "\\U0001F600"\n')).toEqual({
+      compliance: { x: "\u{1F600}" }
+    });
+  });
+
+  test("falsifier: table-header dedup key is injective — NUL-decoded quoted header never collides with a dotted path (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-09 (config.ts dedup comment): a flat
+    // join("\u0000") dedup key collided `["a\u0000b"]` (basic-string quoted
+    // header decoding an embedded NUL) with `[a.b]` — a false duplicate-header
+    // refusal of two distinct tables. The JSON.stringify(path) dedup must be
+    // injective by construction, and true duplicates must still refuse.
+    const doc = parseTomlDocument('[a.b]\nx = 1\n["a\\u0000b"]\ny = 2\n');
+    expect(Object.keys(doc)).toEqual(["a", "a\u0000b"]);
+    expect(doc.a).toEqual({ b: { x: 1 } });
+    expect(doc["a\u0000b"]).toEqual({ y: 2 });
+
+    // Non-vacuity twin: a genuinely duplicated header remains a typed refusal.
+    expect(() => parseTomlDocument("[a.b]\n[a.b]\n")).toThrow(ComplianceRefusalError);
   });
 });

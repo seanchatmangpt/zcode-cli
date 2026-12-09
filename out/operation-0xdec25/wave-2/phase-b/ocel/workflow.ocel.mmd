@@ -2,7 +2,7 @@
 flowchart LR
   subgraph Objects["OCEL 2.0 Objects"]
     obj_wf_operation_0xdec25_wave_2["wf:operation-0xdec25-wave-2 (Workflow: ALIVE)"]
-    obj_art_A10["art:A10 (CyberneticElf: ALIVE)"]
+    obj_art_A07["art:A07 (CyberneticElf: ALIVE)"]
     obj_art_A15["art:A15 (CyberneticElf: ALIVE)"]
     obj_art_A16["art:A16 (CyberneticElf: ALIVE)"]
     obj_art_A17["art:A17 (CyberneticElf: ALIVE)"]
@@ -13,13 +13,17 @@ flowchart LR
     ev_e_00003(["transition_fired"])
     ev_e_00004(["transition_fired"])
     ev_e_00005(["transition_completed"])
-    ev_e_00006(["transition_completed"])
+    ev_e_00006(["wip_backoff"])
     ev_e_00007(["wip_backoff"])
     ev_e_00008(["wip_backoff"])
     ev_e_00009(["transition_fired"])
     ev_e_00010(["transition_completed"])
     ev_e_00011(["transition_fired"])
-    ev_e_00012(["transition_completed"])
+    ev_e_00012(["transition_fired"])
+    ev_e_00013(["transition_completed"])
+    ev_e_00014(["wip_backoff"])
+    ev_e_00015(["transition_fired"])
+    ev_e_00016(["transition_completed"])
   end
   ev_e_00001 --> ev_e_00002
   ev_e_00002 --> ev_e_00003
@@ -32,19 +36,27 @@ flowchart LR
   ev_e_00009 --> ev_e_00010
   ev_e_00010 --> ev_e_00011
   ev_e_00011 --> ev_e_00012
-  ev_e_00001 -. "produces" .-> obj_art_A10
+  ev_e_00012 --> ev_e_00013
+  ev_e_00013 --> ev_e_00014
+  ev_e_00014 --> ev_e_00015
+  ev_e_00015 --> ev_e_00016
+  ev_e_00001 -. "produces" .-> obj_art_A07
   ev_e_00002 -. "produces" .-> obj_art_A15
   ev_e_00003 -. "produces" .-> obj_art_A16
   ev_e_00004 -. "produces" .-> obj_art_A17
-  ev_e_00005 -. "verifies" .-> obj_art_A17
-  ev_e_00006 -. "verifies" .-> obj_art_A15
-  ev_e_00009 -. "produces" .-> obj_art_A10
-  ev_e_00010 -. "verifies" .-> obj_art_A10
-  ev_e_00011 -. "produces" .-> obj_art_A16
-  ev_e_00012 -. "verifies" .-> obj_art_A16
-  obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
-  obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  ev_e_00005 -. "verifies" .-> obj_art_A07
+  ev_e_00009 -. "produces" .-> obj_art_A16
+  ev_e_00010 -. "verifies" .-> obj_art_A16
+  ev_e_00011 -. "produces" .-> obj_art_A15
+  ev_e_00012 -. "produces" .-> obj_art_A17
+  ev_e_00013 -. "verifies" .-> obj_art_A17
+  ev_e_00015 -. "produces" .-> obj_art_A15
+  ev_e_00016 -. "verifies" .-> obj_art_A15
+  obj_art_A07 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
   obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
   obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
   obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
+  obj_art_A17 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2
   obj_art_A17 ==>|"part_of"| obj_wf_operation_0xdec25_wave_2

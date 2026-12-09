@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { cliSettingsPath, desktopSettingsPath, legacyCliConfigPath, providerConfigPath } from "../src/config-paths.ts";
+import { cliSettingsPath, desktopSettingsPath, legacyCliConfigPath, providerConfigPath, providerMigrationMarkerPath } from "../src/config-paths.ts";
 import { ensureCliSettings, readCliSettings } from "../src/model-access.ts";
-import { mergeDesktopSettings, providerRegistryContainsFamilyKey } from "../src/runtime-config-bridge.ts";
+import { mergeDesktopSettings, migrateLegacyProviders, providerMigrationNeeded, providerRegistryContainsFamilyKey } from "../src/runtime-config-bridge.ts";
 import { providerFixture } from "./fixtures/provider-config.ts";
 import { writeNotificationSettings } from "../packages/zcode-tui/src/notifications.ts";
 
@@ -76,4 +77,113 @@ test("detects family-keyed provider rules in the parsed registry config", () => 
   expect(providerRegistryContainsFamilyKey(providerFixture(), "zai")).toBe(false);
   expect(providerRegistryContainsFamilyKey({}, "zai")).toBe(false);
   expect(providerRegistryContainsFamilyKey(undefined, "zai")).toBe(false);
+});
+
+// Fail-closed boundary pins for the legacy provider migration (A13 audit, 0xDEC25):
+// the marker is the idempotence gate, so every refusal path must leave it absent.
+function mapProviders() {
+  const rules: { providerId: string; config: unknown }[] = [];
+  const map: any = {
+    has: (id: string) => rules.some(r => r.providerId === id),
+    rules: () => rules,
+    setRule: (rule: { providerId: string; config: unknown }) => { rules.push(rule); return map; }
+  };
+  return map;
+}
+function stubRepository(log: string[], recoverOnRead = false) {
+  class Repository {
+    onRecovery: (event: unknown) => void;
+    constructor(_: { onRecovery: (event: unknown) => void }) { this.onRecovery = _.onRecovery; }
+    async read() {
+      log.push("read");
+      if (recoverOnRead) this.onRecovery({ type: "corrupt" });
+      return { providers: mapProviders(), models: { rules: () => [], getExactRule: () => undefined, setExact: () => {} } };
+    }
+    async update(change: (value: unknown) => unknown) {
+      log.push("update");
+      return change({ providers: mapProviders(), models: { rules: () => [], getExactRule: () => undefined, setExact: () => {} } });
+    }
+    dispose() { log.push("dispose"); }
+  }
+  return Repository;
+}
+// Matches migrateLegacyProviders' declared importLegacy contract
+// (`{ input: unknown } => Snapshot`): the stub narrows internally and fails
+// loudly on a shape it does not recognize instead of typing the parameter
+// more narrowly than the contract (TS2322 under strictFunctionTypes).
+function stubImportLegacy({ input }: { input: unknown }) {
+  const provider = (input as { provider?: Record<string, unknown> }).provider;
+  const id = provider === undefined ? undefined : Object.keys(provider)[0];
+  if (!provider || !id) {
+    throw new TypeError(`stubImportLegacy: expected { provider: { <id>: spec } }, got ${JSON.stringify(input)}`);
+  }
+  const family = `legacy-${id}`;
+  const providers = mapProviders();
+  providers.setRule({ providerId: family, config: { baseUrl: "https://example.invalid" } });
+  const models: any = {
+    rules: () => [{ providerId: family, modelId: "m1", config: {} }],
+    getExactRule: () => undefined,
+    setExact: () => models
+  };
+  return { providers, models };
+}
+
+test("migrates legacy providers fail-closed: classification, marker idempotence, recovery refuse", async () => {
+  const { env } = await fixture();
+  await mkdir(dirname(legacyCliConfigPath(env)), { recursive: true });
+  await writeFile(legacyCliConfigPath(env), JSON.stringify({ provider: {
+    "account:zai:x": { options: { apiKey: "k1" } },
+    "builtin:zai": { options: { apiKey: "k2" } },
+    "builtin:other": { options: { apiKey: "k3" } },
+    "managed-src": { source: "managed", options: { apiKey: "k4" } },
+    "good-custom": { source: "custom", enabled: false, options: { apiKey: "k5" } }
+  } }));
+  const log: string[] = [];
+  await migrateLegacyProviders({ Repository: stubRepository(log) as never, importLegacy: stubImportLegacy, env });
+  const marker = JSON.parse(await readFile(providerMigrationMarkerPath(env), "utf8")) as { imported: string[]; skipped: string[] };
+  expect(marker.imported).toEqual(["legacy-builtin:zai", "legacy-good-custom"]);
+  expect(marker.skipped).toEqual(["account:zai:x", "builtin:other", "managed-src"]);
+  expect(log).toEqual(["read", "update", "dispose"]);
+  // Marker is the idempotence gate: a second run is a no-op early return.
+  expect(providerMigrationNeeded(env)).toBe(false);
+
+  // Recovery on read refuses: registry and marker stay untouched, dispose still runs.
+  await rm(providerMigrationMarkerPath(env));
+  const recoveryLog: string[] = [];
+  await expect(migrateLegacyProviders({ Repository: stubRepository(recoveryLog, true) as never, importLegacy: stubImportLegacy, env }))
+    .rejects.toThrow("needs recovery");
+  expect(recoveryLog).toEqual(["read", "dispose"]);
+  expect(existsSync(providerMigrationMarkerPath(env))).toBe(false);
+});
+
+test("legacy provider migration refuses without a marker when the legacy file is unreadable", async () => {
+  const { env } = await fixture();
+  await mkdir(dirname(legacyCliConfigPath(env)), { recursive: true });
+  await writeFile(legacyCliConfigPath(env), "not-json{");
+  await expect(migrateLegacyProviders({ Repository: stubRepository([]) as never, importLegacy: stubImportLegacy, env }))
+    .rejects.toThrow("could not be read");
+  expect(existsSync(providerMigrationMarkerPath(env))).toBe(false);
+});
+
+// Pre-flight no-op branch (A13 audit 0xDEC25): with zero importable candidates
+// the migration records the completed no-op WITHOUT opening the shared provider
+// config — otherwise a registry that reports recovery on read would re-trip on
+// every start. Witnesses that branch: repository never constructed, marker present.
+test("migration with zero importable providers records the no-op without opening the registry", async () => {
+  const { env } = await fixture();
+  await mkdir(dirname(legacyCliConfigPath(env)), { recursive: true });
+  await writeFile(legacyCliConfigPath(env), JSON.stringify({ provider: {
+    "account:zai:x": { options: { apiKey: "k1" } },
+    "builtin:other": { options: { apiKey: "k3" } },
+    "enc-keyed": { source: "custom", options: { apiKey: "enc:c2VjcmV0" } }
+  } }));
+  const log: string[] = [];
+  await migrateLegacyProviders({ Repository: stubRepository(log) as never, importLegacy: stubImportLegacy, env });
+  const marker = JSON.parse(await readFile(providerMigrationMarkerPath(env), "utf8")) as { imported: string[]; skipped: string[] };
+  expect(marker.imported).toEqual([]);
+  expect(marker.skipped).toEqual(["account:zai:x", "builtin:other", "enc-keyed"]);
+  // Repository never opened for a no-op migration: the pre-flight short-circuit fired.
+  expect(log).toEqual([]);
+  // Marker is the idempotence gate: absent marker would rerun, present marker ends it.
+  expect(providerMigrationNeeded(env)).toBe(false);
 });

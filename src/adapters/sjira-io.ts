@@ -23,7 +23,8 @@ import {
   type SjiraCandidate,
   type SjiraIoPaths,
   type SjiraLedgerEntry,
-  type SjiraStanding
+  type SjiraStanding,
+  type SjiraTransitionOutcome
 } from "../io/sjira-adapter.ts";
 import type {
   ExitCode,
@@ -34,6 +35,21 @@ import type {
 
 /** Hands-free floor (fd4f99bbd…) — GGEN_BIN's checkout must descend from this when verifiable. */
 export const MIN_GGEN_HANDS_FREE_ANCESTOR = "fd4f99bbd4971fb1ca5a0f3a3a2382aaba32261e";
+
+/**
+ * Pessimistic standings that cap ledger admission (standing honesty: no
+ * promotion through recordOutcome). BUILD_BROKEN is a raw executor outcome not
+ * yet in types.ts Standing; receipts cross the seam as JSON strings, so the
+ * cap stays live at runtime even while the TS union lags. Widening Standing
+ * must never launder BUILD_BROKEN through recordOutcome as ALIVE.
+ */
+const PESSIMISTIC_CAP_STANDINGS: ReadonlySet<string> = new Set([
+  "BLOCKED",
+  "UNSUPPORTED",
+  "REFUSED",
+  "TIMED_OUT",
+  "BUILD_BROKEN"
+]);
 
 export interface SjiraIoAdapterOptions {
   env?: SjiraAdapterEnv;
@@ -161,11 +177,31 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
     const cycleId = receipt.cycleId || this.opts.cycleId || "cycle-1";
     let entry: SjiraLedgerEntry;
 
-    if (receipt.standing === "BLOCKED" || receipt.standing === "UNSUPPORTED") {
-      const standing = receipt.standing;
+    // Pessimistic standing is authoritative for ledger admission (types.ts
+    // TransitionReceipt.standing): REFUSED / TIMED_OUT / BUILD_BROKEN must cap the
+    // ledger like BLOCKED / UNSUPPORTED — a raw pre-court outcome "ALIVE" may never
+    // overwrite them (standing honesty: no promotion through the recordOutcome seam).
+    const standing = receipt.standing;
+    const capped =
+      PESSIMISTIC_CAP_STANDINGS.has(standing) ||
+      // UNKNOWN final standing is non-confirmable: a raw pre-court ALIVE outcome
+      // must never be laundered into a ledger ALIVE row through
+      // resolveHonestStanding's UNKNOWN→ALIVE fresh-run path (types.ts: standing
+      // is authoritative for ledger admission). Recorded pessimistically —
+      // UNVERIFIED outcome, authoritative standing UNKNOWN (optimism rank
+      // UNKNOWN(2) < UNVERIFIED(3), so the ledger never claims more than the
+      // receipt proved).
+      standing === "UNKNOWN";
+    if (capped) {
+      const outcome: SjiraTransitionOutcome =
+        standing === "TIMED_OUT"
+          ? "TIMED_OUT"
+          : standing === "UNKNOWN"
+            ? "UNVERIFIED"
+            : "REFUSED";
       const receiptBody = {
         workOrderId: candidate.id,
-        outcome: standing,
+        outcome,
         standing,
         cycleId,
         detail: receipt.detail ?? null
@@ -174,7 +210,7 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
         ts: new Date().toISOString(),
         cycleId,
         workOrderId: candidate.id,
-        outcome: "REFUSED",
+        outcome,
         standing,
         sha256Receipt: sha256Json(receiptBody),
         detail: receipt.detail,
@@ -227,17 +263,30 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
   }
 }
 
+const BANNED_FRONTIER_ARGS: readonly string[] = [
+  "--authority",
+  "--yes",
+  "-y",
+  "--interactive",
+  "--prompt",
+  "--confirm"
+];
+
 export function assertNoInteractiveFrontierArgs(args: readonly string[]): void {
-  const banned = new Set([
-    "--authority",
-    "--yes",
-    "-y",
-    "--interactive",
-    "--prompt",
-    "--confirm"
-  ]);
   for (const a of args) {
-    if (banned.has(a) || a.startsWith("--authority=")) {
+    // "--yes=1" / "--prompt=x" carry the same intent as the bare flag — ban the
+    // =value form too, not just exact tokens (and --authority= explicitly).
+    // Case-insensitive: "--YES=1" evades a case-sensitive startsWith (clap treats
+    // it as unknown today, but this guard is the fail-closed argv line — it must
+    // not depend on downstream parser behavior).
+    const lower = a.toLowerCase();
+    const banned = [...BANNED_FRONTIER_ARGS].some((b) => lower === b || lower.startsWith(`${b}=`));
+    // Short-flag clusters parse as bundled booleans (clap: `-fy` ≡ `-f -y`), so a
+    // pure single-dash cluster containing the yes-letter carries the same intent as
+    // the bare flag — refused fail-closed (internal dashes like `--dry-run` are not
+    // a cluster; a `-sync`-style false positive refuses, never admits).
+    const clusterYes = /^-[a-z]+(?:=.*)?$/i.test(a) && a.toLowerCase().includes("y");
+    if (banned || clusterYes) {
       throw new SjiraAdapterError(
         "FRONTIER_FAILED",
         `interactive/authority flag forbidden in hands-free frontier: ${a}`,

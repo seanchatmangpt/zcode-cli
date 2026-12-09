@@ -65,6 +65,85 @@ describe("token conservation (p+m = c+r) — EU AI Act accuracy falsifier", () =
     expect(tokenConservationHolds(res.replay)).toBe(true);
     expect(res.replay.fitness).toBe(1);
   });
+
+  test("falsifier: sibling oneof resolution must not fire with a phantom deficit token (XOR preemption)", async () => {
+    // Antigravity: resolveFreeChoices gathers enabled oneof gates before firing the first
+    // chosen branch. The second oneof's chosen gate shares the same XOR start place; after
+    // the first resolution consumed its token, a stale-enablement deficit fire minted a
+    // phantom branch token (double XOR-branch execution) and stranded a spurious `missing`.
+    const fired: string[] = [];
+    const powl: PowlNode = {
+      kind: "xor",
+      id: "Xnn",
+      branches: [
+        {
+          kind: "oneof",
+          id: "O1",
+          reason: "env-undecidable A",
+          branches: [
+            { kind: "activity", id: "a1", label: "A1", objectType: "Artifact" },
+            { kind: "activity", id: "a2", label: "A2", objectType: "Artifact" }
+          ]
+        },
+        {
+          kind: "oneof",
+          id: "O2",
+          reason: "env-undecidable B",
+          branches: [
+            { kind: "activity", id: "b1", label: "B1", objectType: "Artifact" },
+            { kind: "activity", id: "b2", label: "B2", objectType: "Artifact" }
+          ]
+        }
+      ]
+    };
+    const res = await executePowlWithTokenReplay(powl, async (t) => {
+      fired.push(t.activityId!);
+      return { ok: true, exitCode: 0 };
+    }, { resolveOneOf: () => 0 });
+    // XOR preemption: exactly one branch activity may execute — the second oneof's gate
+    // lost the shared choice token to the first resolution in the same pass.
+    expect(fired).toHaveLength(1);
+    expect(res.replay.missing).toBe(0);
+    expect(res.replay.remaining).toBe(0);
+    expect(tokenConservationHolds(res.replay)).toBe(true);
+    expect(res.replay.fitness).toBe(1);
+    expect(res.replay.soundTermination).toBe(true);
+    // Preemption is not undecidability: no Control Surface escalation may crystallize.
+    expect(res.controlSurfaceEscalations).toHaveLength(0);
+  });
+
+  test("falsifier: backpressured redo re-queues as redo (armed-loop restore) and conserves tokens", async () => {
+    // Antigravity: deleting the armedLoopsReservedBy restore in the re-queue path
+    // lets drainSilent fire the unarmed τ_exit after a backpressured redo, silently
+    // exiting the loop with tokens stranded in the redo input place (fitness < 1).
+    const powl: PowlNode = {
+      kind: "loop",
+      id: "Lbp",
+      maxIterations: 2,
+      doBranch: { kind: "activity", id: "do", label: "DO", objectType: "Artifact" },
+      redoBranch: { kind: "activity", id: "redo", label: "REDO", objectType: "Artifact" }
+    };
+    const fired: string[] = [];
+    let redoAttempts = 0;
+    const res = await executePowlWithTokenReplay(powl, async (t) => {
+      if (t.activityId === "do") {
+        fired.push("do");
+        return { ok: true, exitCode: 0, redo: fired.filter((x) => x === "do").length === 1 };
+      }
+      redoAttempts += 1;
+      fired.push("redo");
+      if (redoAttempts === 1) {
+        return { ok: false, transportBackpressure: true, exitCode: 1, detail: "429" };
+      }
+      return { ok: true, exitCode: 0 };
+    });
+    expect(redoAttempts).toBe(2); // re-queued as redo, not silently exited
+    expect(fired.filter((x) => x === "redo").length).toBe(2);
+    expect(res.ocel.events.some((e) => e.type === "wip_backoff")).toBe(true);
+    expect(tokenConservationHolds(res.replay)).toBe(true);
+    expect(res.replay.fitness).toBe(1);
+    expect(res.replay.soundTermination).toBe(true);
+  });
 });
 
 describe("post-return OCEL/SHA immutability — EU AI Act record accuracy falsifier", () => {

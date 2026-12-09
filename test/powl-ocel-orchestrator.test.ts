@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   AimdWipController,
   compilePowlToWorkflowNet,
   deriveFollowUpPowl,
   executePowlWithTokenReplay,
   runAutonomicLoop,
+  tokenConservationHolds,
   transitiveClosure,
   validateDisjointWriteScopes,
   validatePowlTree,
@@ -371,5 +375,63 @@ describe("A1 POWL AST soundness (transition-id namespace + write scopes)", () =>
       order: []
     };
     expect(() => validatePowlTree(readonlyFanout)).not.toThrow();
+  });
+});
+
+describe("STEP_TIMEOUT settle guard — concurrent workspace corruption falsifier", () => {
+  test("timed-out executor settling within grace has its late write rolled back; run recovers", async () => {
+    // Antigravity: pre-fix, snap.rollback fired the moment the timeout race rejected,
+    // racing the still-running executor — a write landing after the rollback survived
+    // and contaminated the next reservation's snapshot baseline.
+    const workspaceDir = mkdtempSync(join(tmpdir(), "powl-settle-guard-"));
+    try {
+      let attempts = 0;
+      const res = await executePowlWithTokenReplay(
+        { kind: "activity", id: "guard", label: "Guard", objectType: "Artifact" },
+        async () => {
+          attempts += 1;
+          if (attempts === 1) {
+            await new Promise((r) => setTimeout(r, 60));
+            writeFileSync(join(workspaceDir, "late-write.txt"), "written after the timeout race lost");
+            return { ok: false, transportBackpressure: true, exitCode: 1, detail: "late backpressure" };
+          }
+          return { ok: true, exitCode: 0 };
+        },
+        { workspaceDir, stepTimeoutMs: 20 }
+      );
+      expect(attempts).toBe(2); // grace-settled -> rolled back -> re-queued -> recovered
+      expect(res.replay.soundTermination).toBe(true);
+      expect(res.replay.fitness).toBe(1);
+      expect(tokenConservationHolds(res.replay)).toBe(true);
+      // The late write landed BEFORE the rollback (grace settle), so the restore removed it.
+      expect(existsSync(join(workspaceDir, "late-write.txt"))).toBe(false);
+    } finally {
+      rmSync(workspaceDir, { recursive: true, force: true });
+    }
+  });
+
+  test("falsifier: executor still running after grace refuses rollback (ROLLBACK_FAILED, no re-fire)", async () => {
+    const workspaceDir = mkdtempSync(join(tmpdir(), "powl-settle-refuse-"));
+    try {
+      let attempts = 0;
+      const res = await executePowlWithTokenReplay(
+        { kind: "activity", id: "zombie", label: "Zombie", objectType: "Artifact" },
+        async () => {
+          attempts += 1;
+          await new Promise((r) => setTimeout(r, 300));
+          return { ok: true, exitCode: 0 };
+        },
+        { workspaceDir, stepTimeoutMs: 10, abortGraceMs: 40 }
+      );
+      expect(attempts).toBe(1); // fail-closed halt: no re-fire against a live writer
+      expect(res.refusalCode).toBe("ROLLBACK_FAILED");
+      expect(res.replay.soundTermination).toBe(false);
+      expect(tokenConservationHolds(res.replay)).toBe(true);
+      const refusedEv = res.ocel.events.find((e) => e.type === "transition_refused");
+      expect(refusedEv?.attributes.find((a) => a.name === "reason")?.value).toBe("ROLLBACK_FAILED");
+      expect(res.ocel.events.some((e) => e.type === "workspace_rolled_back")).toBe(false);
+    } finally {
+      rmSync(workspaceDir, { recursive: true, force: true });
+    }
   });
 });

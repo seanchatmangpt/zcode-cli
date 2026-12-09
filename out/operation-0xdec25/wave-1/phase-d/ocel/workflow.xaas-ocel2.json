@@ -72,10 +72,6 @@
         {
           "objectId": "wf:operation-0xdec25-wave-1",
           "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "part_of"
         }
       ]
     },
@@ -86,6 +82,10 @@
         "standing": "ALIVE"
       },
       "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "part_of"
+        },
         {
           "objectId": "wf:operation-0xdec25-wave-1",
           "qualifier": "part_of"
@@ -102,10 +102,6 @@
         {
           "objectId": "wf:operation-0xdec25-wave-1",
           "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "part_of"
         }
       ]
     }
@@ -114,7 +110,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-06T06:22:33.545Z",
+      "time": "2026-12-09T18:49:29.157Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
         "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
@@ -134,7 +130,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-06T06:22:33.547Z",
+      "time": "2026-12-09T18:49:29.159Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
         "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
@@ -154,7 +150,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-06T06:22:33.548Z",
+      "time": "2026-12-09T18:49:29.161Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
         "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
@@ -174,13 +170,13 @@
     {
       "id": "e_00004",
       "type": "wip_backoff",
-      "time": "2026-12-06T06:24:06.978Z",
+      "time": "2026-12-09T18:50:50.806Z",
       "attributes": {
-        "transition": "__powl_t_act_A18_7",
+        "transition": "__powl_t_act_A19_10",
         "old_wip": "4",
         "new_wip": "2",
         "reason": "transport_timeout_md",
-        "signature": "A18:transport_backpressure"
+        "signature": "A19:transport_backpressure"
       },
       "relationships": [
         {
@@ -191,33 +187,83 @@
     },
     {
       "id": "e_00005",
-      "type": "wip_backoff",
-      "time": "2026-12-06T06:25:26.386Z",
+      "type": "transition_completed",
+      "time": "2026-12-09T18:53:35.139Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
-        "old_wip": "2",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A20:transport_backpressure"
+        "service_ms": "245977",
+        "wip": "2",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0000",
+        "rho": "61494.2500",
+        "lambda_alive": "0.0000"
       },
       "relationships": [
         {
           "objectId": "wf:operation-0xdec25-wave-1",
           "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A20",
+          "qualifier": "verifies"
         }
       ]
     },
     {
       "id": "e_00006",
-      "type": "transition_completed",
-      "time": "2026-12-06T06:25:49.831Z",
+      "type": "transition_fired",
+      "time": "2026-12-09T18:53:35.139Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
-        "service_ms": "196284",
-        "wip": "1",
+        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
+        "wip": "2"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A19",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "transition_completed",
+      "time": "2026-12-09T18:54:05.836Z",
+      "attributes": {
+        "transition": "__powl_t_act_A18_7",
+        "service_ms": "276679",
+        "wip": "2",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0000",
-        "rho": "98142.0000",
+        "cs2": "0.0069",
+        "rho": "8.5123",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-1",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A18",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00008",
+      "type": "transition_completed",
+      "time": "2026-12-09T18:56:51.097Z",
+      "attributes": {
+        "transition": "__powl_t_act_A19_10",
+        "service_ms": "195958",
+        "wip": "2",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0289",
+        "rho": "1.2986",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -227,94 +273,6 @@
         },
         {
           "objectId": "art:A19",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00007",
-      "type": "transition_fired",
-      "time": "2026-12-06T06:25:49.831Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A18",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00008",
-      "type": "transition_completed",
-      "time": "2026-12-06T06:30:30.334Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "service_ms": "280503",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0624",
-        "rho": "2.4291",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A18",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
-      "type": "transition_fired",
-      "time": "2026-12-06T06:30:30.334Z",
-      "attributes": {
-        "transition": "__powl_t_act_A20_13",
-        "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A20",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00010",
-      "type": "transition_completed",
-      "time": "2026-12-06T06:33:06.898Z",
-      "attributes": {
-        "transition": "__powl_t_act_A20_13",
-        "service_ms": "156564",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0899",
-        "rho": "1.3284",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-1",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A20",
           "qualifier": "verifies"
         }
       ]

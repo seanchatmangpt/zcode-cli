@@ -183,8 +183,13 @@ export function redactLeaseIdentityFields(fields: Record<string, string>): Recor
 }
 
 /**
- * Scrub a single lease-identity string; undefined when empty after redaction
- * or when credential/PII survivors remain (redact-or-refuse).
+ * Scrub a single lease-identity string; undefined when empty after redaction,
+ * when credential/PII survivors remain, OR when redaction had to rewrite the
+ * value at all (strict redact-or-refuse). A rewritten REDACTED husk is a
+ * manufactured value, not a witnessed identity: two distinct hostile inputs
+ * collapse to the same husk, so binding it as a join key fabricates a join
+ * (A13 audit 0xDEC25 — core manifest fields now obey the same law
+ * `joinSessionId` already declared for session ids).
  */
 export function sanitizeLeaseIdentityString(value: string): string | undefined {
   const trimmed = value.trim();
@@ -193,7 +198,23 @@ export function sanitizeLeaseIdentityString(value: string): string | undefined {
   if (!scrubbed || scrubbed.length === 0) return undefined;
   // Fail-closed: survivors after scrub refuse the field rather than bind raw.
   if (containsUnredactedSecretsOrPii(scrubbed, { redactPii: false })) return undefined;
+  // Fail-closed: a rewritten value is not an identity — drop the husk.
+  if (scrubbed !== trimmed) return undefined;
   return scrubbed;
+}
+
+/**
+ * Join-sidecar session id: undefined unless the id was clean from the start.
+ * A value that redaction had to rewrite (B4 credential-bearing-URL class) is
+ * not a session identity, so its REDACTED husk never becomes a join key
+ * (A13 audit 0xDEC25).
+ */
+function joinSessionId(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const scrubbed = sanitizeLeaseIdentityString(trimmed);
+  return scrubbed !== undefined && scrubbed === trimmed ? scrubbed : undefined;
 }
 
 /** True when sealed OCEL text or planned receipt fields still carry secrets/PII. */
@@ -483,6 +504,15 @@ export interface DualLogJoinManifest {
   };
 }
 
+/** True when a join-sidecar path carries a `..` segment. The seal-time writer
+ * confines names to basenames (sealDualLogJoinIfBothExist), so no legitimate
+ * manifest ever contains one — a `..` on disk means a hand-crafted sidecar,
+ * and readers must refuse it rather than resolve it (A13 audit 0xDEC25).
+ * Absolute paths stay allowed by design (resolveDualLogJoinPaths). */
+export function joinPathHasParentSegment(value: string): boolean {
+  return value.split(/[\\/]/).some((segment) => segment === "..");
+}
+
 /** Path-safe join sidecar basename: the epoch id arrives from lease env
  * (XAAS_EPOCH_ID), so URL punctuation and traversal separators are scrubbed
  * before they can escape ZCODE_OCEL_DIR — same hostile class as
@@ -514,9 +544,17 @@ export function buildDualLogJoinManifest(input: {
   const work_order_iri = sanitizeLeaseIdentityString(input.workOrderIri) ?? "";
   const epoch_id = sanitizeLeaseIdentityString(input.epochId) ?? "";
   if (!stream_ocel || !gall_ocel || !work_order_iri || !epoch_id) return undefined;
+  // Writers emit basenames only; a `..` segment is a traversal attempt, not a log name.
+  if (joinPathHasParentSegment(stream_ocel) || joinPathHasParentSegment(gall_ocel)) return undefined;
 
-  const streamSession = input.streamSession?.trim();
-  const gallSession = input.gallSession?.trim();
+  // Session ids are the B4 credential-bearing-URL class (same hostile family as
+  // the sessionId→basename pre-fix): redact-or-refuse, and a field that NEEDED
+  // redaction drops entirely. A credential-bearing id is not a session
+  // identity — its REDACTED husk is a manufactured join key, not a witnessed
+  // one — so only a field that was clean from the start survives (A13 audit
+  // 0xDEC25).
+  const streamSession = joinSessionId(input.streamSession);
+  const gallSession = joinSessionId(input.gallSession);
   const sessions =
     streamSession || gallSession
       ? {
@@ -537,9 +575,18 @@ export function buildDualLogJoinManifest(input: {
 
 /** Atomically write `<dir>/gall-work-<epoch>.join.json`; returns the path. */
 export function writeDualLogJoinManifest(dir: string, manifest: DualLogJoinManifest): string {
+  // Structural fail-closed seal gate parity: every other seal path in this file
+  // (finish, prepareOcelDiskWrite, receipt write, sealSjiraOcel) refuses
+  // unredacted secrets/PII before disk. The sidecar carries lease identity and
+  // session ids, so a runtime-crafted manifest that bypassed the build gate
+  // still cannot land a secret husk (A13 audit 0xDEC25).
+  const text = JSON.stringify(manifest, null, 2);
+  if (containsUnredactedSecretsOrPii(text, defaultLeaseRedactOptions)) {
+    throw new Error("REFUSED:UNREDACTED_SECRETS_OR_PII");
+  }
   mkdirSync(dir, { recursive: true });
   const path = join(dir, dualLogJoinBasename(manifest.epoch_id));
-  atomicWrite(path, JSON.stringify(manifest, null, 2));
+  atomicWrite(path, text);
   return path;
 }
 
@@ -556,6 +603,10 @@ export function parseDualLogJoinManifest(raw: unknown): DualLogJoinManifest | un
   const work_order_iri = typeof r.work_order_iri === "string" ? r.work_order_iri.trim() : "";
   const epoch_id = typeof r.epoch_id === "string" ? r.epoch_id.trim() : "";
   if (!stream_ocel || !gall_ocel || !work_order_iri || !epoch_id) return undefined;
+  // Fail-closed against hand-crafted sidecars: writers never emit `..`
+  // segments, so a manifest carrying one is hostile log-injection, and
+  // resolveDualLogJoinPaths consumers must never follow it.
+  if (joinPathHasParentSegment(stream_ocel) || joinPathHasParentSegment(gall_ocel)) return undefined;
 
   let sessions: DualLogJoinManifest["sessions"];
   if (r.sessions !== undefined) {
@@ -593,11 +644,18 @@ export function readDualLogJoinManifest(dir: string, epochId: string): DualLogJo
   }
 }
 
-/** Resolve join basenames (or absolute paths) to absolute `.jsonocel` paths under `dir`. */
+/** Resolve join basenames (or absolute paths) to absolute `.jsonocel` paths under `dir`.
+ * Fail-closed at the resolution edge: `parseDualLogJoinManifest` already refuses `..`
+ * segments on disk, but this function is exported and callable with a runtime-crafted
+ * manifest that never passed the parse gate — refuse rather than resolve (A13 audit
+ * 0xDEC25: the invariant holds at every reader, not only at the JSON parse). */
 export function resolveDualLogJoinPaths(
   dir: string,
   manifest: DualLogJoinManifest
 ): { streamOcelPath: string; gallOcelPath: string } {
+  if (joinPathHasParentSegment(manifest.stream_ocel) || joinPathHasParentSegment(manifest.gall_ocel)) {
+    throw new Error("REFUSED:JOIN_PARENT_SEGMENT");
+  }
   const resolve = (name: string): string => (isAbsolute(name) ? name : join(dir, name));
   return {
     streamOcelPath: resolve(manifest.stream_ocel),
@@ -745,8 +803,22 @@ export function verifyOcelReceipt(
     const expected = receiptChainSubject(receipt.session, receipt.head_hash, receipt.ocel_file_sha256, objectsSha);
     return sealEntry.subject === expected;
   }
-  const prefix = `${receiptChainSubject(receipt.session, receipt.head_hash, receipt.ocel_file_sha256)}|objects=`;
-  return sealEntry.subject.startsWith(prefix);
+  // Without ocelText/doc the objects digest is unknowable, so the subject is
+  // checked for canonical shape AND bound to the receipt's declared fields:
+  // it must commit to a session id plus sha-256 head, file and objects
+  // digests, and the committed head/file/session values must equal the
+  // receipt's own fields — otherwise a tampered `head_hash` or
+  // `ocel_file_sha256` would pass by re-deriving the parse position from the
+  // tampered value (A13 audit 0xDEC25: the old prefix-slice check was vacuous
+  // against receipt-field tampering). Empty/garbage objects suffixes still
+  // refuse as malformed bindings.
+  const bound = /^(.+)\|head=([0-9a-f]{64})\|file=([0-9a-f]{64})\|objects=([0-9a-f]{64})$/u.exec(
+    sealEntry.subject
+  );
+  if (!bound) return false;
+  return bound[1] === receipt.session
+    && bound[2] === receipt.head_hash
+    && bound[3] === receipt.ocel_file_sha256;
 }
 
 const ACTOR_KEY_RE = /^(?:actor|actor_?id|user|user_?id|username|author|owner|operator)$/i;
@@ -1081,6 +1153,14 @@ export function sealSjiraOcel(
   transitions: readonly SjiraOcelTransition[]
 ): { path: string; sha256: string } {
   const text = JSON.stringify(buildSjiraOcelDoc(transitions, cycleId));
+  // Fail-closed seal gate parity: every other seal path in this file (finish,
+  // prepareOcelDiskWrite, receipt write) refuses unredacted secrets/PII before
+  // disk. Transition values are ids/enums/digests today, but the gate makes the
+  // invariant structural — an adversarial work-order id cannot leak through the
+  // one seal path that skipped the assert (A13 audit 0xDEC25).
+  if (containsUnredactedSecretsOrPii(text, defaultLeaseRedactOptions)) {
+    throw new Error("REFUSED:UNREDACTED_SECRETS_OR_PII");
+  }
   mkdirSync(dir, { recursive: true });
   const path = join(dir, `sjira-${sanitizeSessionFileId(cycleId)}.jsonocel`);
   atomicWrite(path, text);

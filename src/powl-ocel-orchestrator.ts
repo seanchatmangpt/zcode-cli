@@ -1432,6 +1432,12 @@ export interface OcelPowlRunOptions {
   maxWip?: number;
   /** Exponential cooldown base in ms after transportBackpressure (429/timeout) before re-queue. */
   backpressureCooldownMs?: number;
+  /**
+   * Grace window in ms to await a timed-out executor's settlement before rolling back its
+   * workspace snapshot; if it is still running after the window, rollback is refused
+   * (fail-closed) to prevent concurrent workspace corruption (mirrors transactional-net).
+   */
+  abortGraceMs?: number;
   /** Optional external Control Surface oracle for resolving HTN-FOND `oneof` branches (0-based index). */
   resolveOneOf?: (oneOfId: string, branchCount: number, reason?: string) => number | undefined;
 }
@@ -1447,6 +1453,8 @@ export interface OcelPowlRunResult {
   ocel: Ocel2Log;
   ocelSha256: string;
   wasm4pmCompatChecked: boolean;
+  /** Message from the wasm4pm compat validator when it refused the emitted log (fail-closed; never swallowed). */
+  wasm4pmCompatError?: string;
   equilibriumWip: number;
   bottlenecks: Array<{ transitionId: string; serviceMs: number }>;
   refusalCode?: string;
@@ -1491,6 +1499,8 @@ export async function executePowlWithTokenReplay(
   const rollbackOnDirty = options.rollbackOnDirty ?? true;
   const cooldownUntil = new Map<string, number>();
   const backpressureAttempts = new Map<string, number>();
+  /** Armed loop ids whose choice token this transition consumed at reservation. */
+  const armedLoopsReservedBy = new Map<string, string[]>();
 
   const marking = new Map<string, number>();
   for (const p of net.places) marking.set(p.id, 0);
@@ -1567,7 +1577,12 @@ export async function executePowlWithTokenReplay(
       node.children.forEach(walkLoops);
     }
   };
-  walkLoops(root);
+  // Discover loops/oneofs from the same tree the compiler projected: compilePowlToWorkflowNet
+  // prunes dead routes internally, and pruneDeadPowlRoutes re-bases a resolved oneof to
+  // resolvedBranchIndex 0 when its rivals are pruned. Walking the unpruned AST here would
+  // leave a stale resolvedBranchIndex that misses the compiled gate and spuriously escalate
+  // a fully-determined FOND route (CONTROL_SURFACE_ESCALATION on branchCount = 1).
+  walkLoops(pruneDeadPowlRoutes(root).node);
 
   const controlSurfaceEscalations: ControlSurfaceEscalation[] = [];
   const voucherLedger = new Map<
@@ -1622,15 +1637,28 @@ export async function executePowlWithTokenReplay(
     }
   };
 
-  const runExecutorWithStepTimeout = async (t: Transition): Promise<ExecutionOutcome> => {
+  const runExecutorWithStepTimeout = async (
+    t: Transition,
+    onRaw?: (raw: Promise<ExecutionOutcome>) => void
+  ): Promise<ExecutionOutcome> => {
     const ms = options.stepTimeoutMs;
     if (ms === undefined || !Number.isFinite(ms) || ms <= 0) {
-      return await executor(t);
+      const raw = executor(t);
+      onRaw?.(raw);
+      return await raw;
     }
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const raw = executor(t);
+    onRaw?.(raw);
+    // A lost timeout race abandons `raw` while it is still pending. The settle guard
+    // observes settlement only when a workspace snapshot exists (snap !== null), so
+    // without this observer a late executor rejection would surface as an unhandled
+    // rejection (transactional-net's runWithTimeout guards the same class via its
+    // settledPromise). The awaiting consumer still sees the original rejection.
+    raw.catch(() => {});
     try {
       return await Promise.race([
-        executor(t),
+        raw,
         new Promise<ExecutionOutcome>((_, reject) => {
           timer = setTimeout(() => {
             reject(new TransactionalRollbackError("STEP_TIMEOUT", `Step "${t.id}" timed out after ${ms}ms`, 1));
@@ -1696,6 +1724,12 @@ export async function executePowlWithTokenReplay(
       const csObj = ensureObject(`cs:${oneOfId}`, "ControlSurface");
       csObj.relationships.push({ objectId: wfObj.id, qualifier: "governs" });
       if (chosen) {
+        // XOR-safety re-check (mirrors the loop-exit inline re-check above): a sibling
+        // oneof resolution earlier in this same pass may have consumed the shared choice
+        // token. Firing a stale-enabled gate would pair a deficit `missing` with a phantom
+        // branch token — double XOR-branch execution in a sound net. Preemption is not
+        // undecidability: skip without firing and without crystallizing an escalation.
+        if (!isEnabled(chosen)) continue;
         csObj.attributes.push({ name: "standing", value: "RESOLVED", time: new Date().toISOString() });
         emitEvent(
           "control_surface_resolved",
@@ -1854,10 +1888,15 @@ export async function executePowlWithTokenReplay(
       }
 
       // Visible redo consumed the loop-choice token.
+      const reservedArmedLids: string[] = [];
       for (const lid of [...redoArmedLoops]) {
         const exit = net.transitions.find((x) => x.loopExitFor === lid);
-        if (exit && sharesPre(t, exit)) redoArmedLoops.delete(lid);
+        if (exit && sharesPre(t, exit)) {
+          redoArmedLoops.delete(lid);
+          reservedArmedLids.push(lid);
+        }
       }
+      if (reservedArmedLids.length > 0) armedLoopsReservedBy.set(t.id, reservedArmedLids);
 
       const artObj = ensureObject(`art:${t.activityId ?? t.id}`, t.objectType);
       artObj.relationships.push({ objectId: wfObj.id, qualifier: "part_of" });
@@ -1879,8 +1918,12 @@ export async function executePowlWithTokenReplay(
       const job = (async () => {
         let res: ExecutionOutcome | undefined;
         let stepError: unknown;
+        /** The (possibly still-running) executor promise when the timeout race lost. */
+        let rawExec: Promise<ExecutionOutcome> | undefined;
         try {
-          res = await runExecutorWithStepTimeout(t);
+          res = await runExecutorWithStepTimeout(t, (raw) => {
+            rawExec = raw;
+          });
         } catch (err) {
           stepError = err;
         }
@@ -1959,6 +2002,10 @@ export async function executePowlWithTokenReplay(
         const hasProvisionalVoucher = Boolean(res?.provisionalVoucher && !stepError);
         if (res?.ok || hasProvisionalVoucher) {
           snap?.dispose();
+          // Success settles this reservation and clears stale congestion memory, so a
+          // later loop re-fire re-queues with a fresh cooldown ladder (AIMD recovery).
+          armedLoopsReservedBy.delete(t.id);
+          backpressureAttempts.delete(t.id);
           for (const p of net.post.get(t.id) ?? []) {
             marking.set(p, (marking.get(p) ?? 0) + 1);
             produced += 1;
@@ -2019,6 +2066,53 @@ export async function executePowlWithTokenReplay(
           (stepError instanceof Error
             ? `${t.id}:${stepError.message}`
             : `${t.id}:${res?.detail ?? "transport_or_step_failure"}`);
+
+        // Settle guard (mirrors transactional-net runWithTimeout): a timed-out executor may
+        // still be mutating the workspace. Rolling back against a live writer would corrupt
+        // the snapshot baseline the OCEL rollback event certifies. Grace-await settlement;
+        // refuse the rollback fail-closed if the step is still running.
+        if (isTimeout && snap !== null && rawExec !== undefined) {
+          const graceMs = Math.max(0, options.abortGraceMs ?? 250);
+          let settled = false;
+          let graceTimer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            settled = await Promise.race([
+              rawExec.then(
+                () => true,
+                () => true
+              ),
+              new Promise<boolean>((resolveGrace) => {
+                graceTimer = setTimeout(() => resolveGrace(false), graceMs);
+              })
+            ]);
+          } finally {
+            if (graceTimer !== undefined) clearTimeout(graceTimer);
+          }
+          if (!settled) {
+            haltedOnFailure = true;
+            restoreReservedTokens();
+            snap?.dispose();
+            refusalCode = "ROLLBACK_FAILED";
+            artObj.attributes.push({ name: "standing", value: "REFUSED", time: new Date().toISOString() });
+            emitEvent(
+              "transition_refused",
+              [
+                { name: "transition", value: t.id },
+                { name: "reason", value: refusalCode },
+                { name: "signature", value: refusalCode },
+                {
+                  name: "detail",
+                  value: `Step "${t.id}" did not settle within ${graceMs}ms after step timeout; refusing rollback to prevent concurrent workspace corruption`
+                }
+              ],
+              [
+                { objectId: wfObj.id, qualifier: "workflow" },
+                { objectId: artObj.id, qualifier: "blocks" }
+              ]
+            );
+            return;
+          }
+        }
 
         if (snap) {
           try {
@@ -2100,6 +2194,10 @@ export async function executePowlWithTokenReplay(
             marking.set(p, (marking.get(p) ?? 0) + 1);
             produced += 1;
           }
+          // Re-queue restores armed-loop choice state this reservation consumed, so a
+          // backpressured redo re-queues as a redo instead of silently exiting the loop.
+          for (const lid of armedLoopsReservedBy.get(t.id) ?? []) redoArmedLoops.add(lid);
+          armedLoopsReservedBy.delete(t.id);
           const adj = aimd.onTransportBackpressure(Math.max(1, inFlight.size));
           const attempt = (backpressureAttempts.get(t.id) ?? 0) + 1;
           backpressureAttempts.set(t.id, attempt);
@@ -2133,6 +2231,7 @@ export async function executePowlWithTokenReplay(
             "transition_refused",
             [
               { name: "transition", value: t.id },
+              { name: "reason", value: failureReason },
               { name: "signature", value: refusedSignature },
               { name: "detail", value: failureReason }
             ],
@@ -2342,18 +2441,27 @@ export async function executePowlWithTokenReplay(
   const ocelSnapshot = deepFreeze(JSON.parse(ocelJson) as Ocel2Log);
 
   let wasm4pmCompatChecked = false;
+  let wasm4pmCompatError: string | undefined;
   const compatDist = options.wasm4pmCompatDir
     ? join(options.wasm4pmCompatDir, "wasm4pm-compat-wasm", "dist", "compat-ocel.js")
     : undefined;
   if (compatDist && existsSync(compatDist)) {
+    let compatMod: { ocelV2?: { validateOcelJson?: (s: string) => unknown } } | undefined;
     try {
-      const mod = await import(compatDist) as { ocelV2?: { validateOcelJson?: (s: string) => unknown } };
-      if (typeof mod.ocelV2?.validateOcelJson === "function") {
-        mod.ocelV2.validateOcelJson(ocelJson);
-        wasm4pmCompatChecked = true;
-      }
+      compatMod = await import(compatDist) as { ocelV2?: { validateOcelJson?: (s: string) => unknown } };
     } catch {
-      wasm4pmCompatChecked = false;
+      compatMod = undefined; // loader/import failure: validator unavailable — unchecked, not refused
+    }
+    if (typeof compatMod?.ocelV2?.validateOcelJson === "function") {
+      try {
+        compatMod.ocelV2.validateOcelJson(ocelJson);
+        wasm4pmCompatChecked = true;
+      } catch (vErr) {
+        // Validator present and REFUSED the emitted log: record the refusal — never
+        // swallow a validation failure as "unchecked" (silent error swallowing).
+        wasm4pmCompatError = vErr instanceof Error ? vErr.message : String(vErr);
+        if (!refusalCode) refusalCode = "WASM4PM_COMPAT_VALIDATION_FAILED";
+      }
     }
   }
 
@@ -2372,6 +2480,7 @@ export async function executePowlWithTokenReplay(
           kingman,
           ocelSha256,
           wasm4pmCompatChecked,
+          ...(wasm4pmCompatError ? { wasm4pmCompatError } : {}),
           bottlenecks,
           ...(refusalCode ? { refusalCode } : {}),
           ...(rolledBackCount > 0 ? { rolledBackCount } : {}),
@@ -2393,6 +2502,7 @@ export async function executePowlWithTokenReplay(
     ocel: ocelSnapshot,
     ocelSha256,
     wasm4pmCompatChecked,
+    ...(wasm4pmCompatError ? { wasm4pmCompatError } : {}),
     equilibriumWip: aimd.peakEquilibriumWip,
     bottlenecks,
     ...(refusalCode ? { refusalCode } : {}),
@@ -2547,9 +2657,12 @@ export async function runAutonomicLoop(
                 kingman: res.kingman,
                 ocelSha256: res.ocelSha256,
                 wasm4pmCompatChecked: res.wasm4pmCompatChecked,
+                ...(res.wasm4pmCompatError ? { wasm4pmCompatError: res.wasm4pmCompatError } : {}),
                 bottlenecks: res.bottlenecks,
                 ...(res.refusalCode ? { refusalCode: res.refusalCode } : {}),
-                ...(res.rolledBackCount && res.rolledBackCount > 0 ? { rolledBackCount: res.rolledBackCount } : {})
+                ...(res.rolledBackCount && res.rolledBackCount > 0 ? { rolledBackCount: res.rolledBackCount } : {}),
+                controlSurfaceEscalations: res.controlSurfaceEscalations,
+                voucherDebt: res.voucherDebt
               },
               null,
               2

@@ -25,10 +25,10 @@ export interface RedactComplianceOptions {
 // Credential-shaped object keys (case-insensitive).
 // Avoids non-secret words like tokenizer, token_count, max_tokens, tokenBucket.
 export const SECRET_KEY_RE =
-  /^(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|password|passwd|pwd|private[-_]?key|authorization|set[-_]?cookie|cookie)$/i;
+  /^(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|(?:[a-z0-9_-]+[-_])?secret[-_]?key|password|passwd|pwd|private[-_]?key|authorization|set[-_]?cookie|cookie)$/i;
 
 const KEY_ALT =
-  "(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|password|passwd|pwd|private[-_]?key|authorization|set[-_]?cookie|cookie)";
+  "(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|(?:[a-z0-9_-]+[-_])?secret[-_]?key|password|passwd|pwd|private[-_]?key|authorization|set[-_]?cookie|cookie)";
 
 // Separate quote-depth patterns prevent backslash-quote cross-matching and preserve "" empty values (`+` requires >=1 char).
 const PLAIN_JSON_SECRET_RE = new RegExp(`((?<!\\\\)"${KEY_ALT}"\\s*:\\s*")((?:[^"\\\\]|\\\\.)+)(")`, "gi");
@@ -45,7 +45,9 @@ const PEM_PRIVATE_KEY_RE =
   /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/g;
 const PEM_TRUNCATED_RE = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*/g;
 const PEM_HEADER_ONLY_RE = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/;
-const JWT_RE = /\beyJ[A-Za-z0-9_-]{4,}\.e[A-Za-z0-9_-]{3,}\.[A-Za-z0-9_-]{4,}\b/g;
+// Middle segment {1,}: base64url payloads start '{' (ew/e30/eyJ…) — an
+// empty-payload JWT ("e30", 3 chars) must not escape with its signature intact.
+const JWT_RE = /\beyJ[A-Za-z0-9_-]{4,}\.e[A-Za-z0-9_-]{1,}\.[A-Za-z0-9_-]{4,}\b/g;
 
 const AUTH_SCHEME_RE = /(authorization\s*[:=]\s*["']?(?:bearer|basic|token|digest|apikey)\s+)([^\s"'\\]+)(["']?)/gi;
 const BEARER_RE =
@@ -57,7 +59,12 @@ const AUTH_RAW_SINGLE_RE =
   /(authorization\s*[:=]\s*')(?!(?:basic|token|digest|bearer|apikey)\s)([^\s"'\\]+)(')/gi;
 const AUTH_RAW_BARE_RE =
   /(authorization\s*[:=]\s*)(?!["'])(?!(?:basic|token|digest|bearer|apikey)\s)([^\s"'\\]+)/gi;
-const URL_SECRET_PARAM_RE = new RegExp(`([?&#](?:${KEY_ALT})=)([^&#\\s"']+)`, "gi");
+// URL query params additionally treat bare session ids as credentials
+// (session fixation/hijacking via referer/log leakage). Kept OUT of the shared
+// KEY_ALT: `session_id` is a lawful correlation field (Art. 50 sidecar
+// session_id) whose object-key form must survive redaction.
+const URL_KEY_ALT = `(?:${KEY_ALT}|sess(?:ion)?[-_]?id)`;
+const URL_SECRET_PARAM_RE = new RegExp(`([?&#](?:${URL_KEY_ALT})=)([^&#\\s"']+)`, "gi");
 // RFC 3986 scheme://[user]:pass@host (covers non-HTTP schemes and empty-user URLs)
 const URL_USERINFO_RE = /([a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^:/?#\s@"']*:)([^@/?#\s"']+)(@)/g;
 // RFC 3986 scheme://token@host (colon-less token-as-userinfo URLs)
@@ -66,7 +73,7 @@ const URL_USERINFO_TOKEN_RE = /([a-zA-Z][a-zA-Z0-9+.-]*:\/\/)([^:/?#\s@"']+)(@)/
 // unquoted `key = value` / `key=value` (no quotes). Omit bare `authorization` so
 // header-shaped `authorization="Bearer …"` stays on AUTH_* (not whole-value wipe).
 const TOML_KEY_ALT =
-  "(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|password|passwd|pwd|private[-_]?key|set[-_]?cookie|cookie)";
+  "(?:(?:[a-z0-9_-]+[-_])?api[-_]?key|(?:access|refresh|auth|id|session|bearer|oauth|csrf|api)[-_]?token|refreshtoken|token|(?:[a-z0-9_-]+[-_])?secret|(?:[a-z0-9_-]+[-_])?secret[-_]?key|password|passwd|pwd|private[-_]?key|set[-_]?cookie|cookie)";
 const TOML_DOUBLE_SECRET_RE = new RegExp(
   `^(\\s*(?:${TOML_KEY_ALT})\\s*=\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
   "gim"
@@ -78,6 +85,43 @@ const TOML_SINGLE_SECRET_RE = new RegExp(
 const TOML_BARE_SECRET_RE = new RegExp(
   `^(\\s*(?:${TOML_KEY_ALT})\\s*=\\s*)(?!["'\\s#])(?!REDACTED(?:\\s|$|#))([^\\s#\\r\\n]+)`,
   "gim"
+);
+
+// Colon-form secret assignments in free text (YAML blocks, header dumps,
+// error messages: `api_key: sk_live_…`, `cookie: session_…`). Same key set as
+// the TOML patterns (omits bare `authorization` so AUTH_* keeps scheme
+// semantics: `authorization: Bearer x` → `Bearer REDACTED`, not whole wipe).
+// Line-anchored like TOML so JSON lines (`"api_key": "…"`) stay on the JSON
+// quote-depth patterns and mid-word collisions (`max_tokens:`, `tokenizer:`)
+// cannot match.
+const COLON_DOUBLE_SECRET_RE = new RegExp(
+  `^(\\s*(?:${TOML_KEY_ALT})\\s*:\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
+  "gim"
+);
+const COLON_SINGLE_SECRET_RE = new RegExp(
+  `^(\\s*(?:${TOML_KEY_ALT})\\s*:\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gim"
+);
+const COLON_BARE_SECRET_RE = new RegExp(
+  `^(\\s*(?:${TOML_KEY_ALT})\\s*:\\s*)(?!["'\\s#])(?!REDACTED(?:\\s|$|#))([^\\s#\\r\\n]+)`,
+  "gim"
+);
+
+// Mid-line QUOTED assignments (`leak api_key="sk-…" suffix`, `token: 'value'`
+// after prose): the TOML/COLON patterns above are deliberately line-anchored,
+// so a secret pasted mid-sentence into free text (Art. 50 notice, error
+// message, court summary) evaded ingest redaction AND every egress gate.
+// Quoted values only — quotes imply assignment context; bare mid-line values
+// stay with the line-anchored patterns so lawful `max_tokens=512`-class log
+// fields cannot collide. Key set = TOML_KEY_ALT (omits bare `authorization`
+// so AUTH_SCHEME keeps scheme semantics on header-shaped text).
+const MIDLINE_DQ_SECRET_RE = new RegExp(
+  `\\b((?:${TOML_KEY_ALT})\\s*[:=]\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
+  "gi"
+);
+const MIDLINE_SQ_SECRET_RE = new RegExp(
+  `\\b((?:${TOML_KEY_ALT})\\s*[:=]\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gi"
 );
 
 // GDPR PII patterns
@@ -190,6 +234,33 @@ function replaceTomlSecrets(text: string, replacement: string): string {
     .replace(TOML_BARE_SECRET_RE, bare);
 }
 
+/** Colon-form parity with TOML scrub: `key: value` / `key='value'` / `key="value"`. */
+function replaceColonSecrets(text: string, replacement: string): string {
+  const quoted = (full: string, pre: string, val: string, post: string): string => {
+    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
+    return `${pre}${replacement}${post}`;
+  };
+  const bare = (full: string, pre: string, val: string): string => {
+    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
+    return `${pre}${replacement}`;
+  };
+  return text
+    .replace(COLON_DOUBLE_SECRET_RE, quoted)
+    .replace(COLON_SINGLE_SECRET_RE, quoted)
+    .replace(COLON_BARE_SECRET_RE, bare);
+}
+
+/** Mid-line quoted scrub (MIDLINE_DQ/SQ above), same scheme-skip law as TOML/COLON. */
+function replaceMidlineSecrets(text: string, replacement: string): string {
+  const quoted = (full: string, pre: string, val: string, post: string): string => {
+    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
+    return `${pre}${replacement}${post}`;
+  };
+  return text
+    .replace(MIDLINE_DQ_SECRET_RE, quoted)
+    .replace(MIDLINE_SQ_SECRET_RE, quoted);
+}
+
 function redactSchemesAndTokens(text: string, ctx: CompiledContext): string {
   const r = ctx.replacement;
   let out = text
@@ -221,6 +292,10 @@ function redactSchemesAndTokens(text: string, ctx: CompiledContext): string {
   // TOML after auth-scheme scrub; skip scheme-prefixed values so
   // `authorization="Bearer REDACTED"` is not collapsed to `authorization="REDACTED"`.
   out = replaceTomlSecrets(out, r);
+  // Colon-form scrub after TOML (same key set, `:` separator).
+  out = replaceColonSecrets(out, r);
+  // Mid-line quoted scrub after colon (same key set, any position in the line).
+  out = replaceMidlineSecrets(out, r);
 
   for (const secret of ctx.envSecrets) {
     if (out.includes(secret)) out = out.replaceAll(secret, r);
@@ -399,12 +474,27 @@ function testQuotedSecrets(text: string, replacement: string): boolean {
   return false;
 }
 
-function hasUnredactedGroup(text: string, re: RegExp, groupIdx: number, replacement: string): boolean {
+function hasUnredactedGroup(
+  text: string,
+  re: RegExp,
+  groupIdx: number,
+  replacement: string,
+  skip?: (val: string) => boolean
+): boolean {
   re.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     const val = m[groupIdx];
-    if (val !== undefined && !isAlreadyRedacted(val, replacement)) return true;
+    // Detect mirrors the redaction replacers exactly (isAlreadyRedacted +
+    // scheme-prefix skip): the gate must refuse precisely what redact would
+    // have changed — never more (false refusal), never less (silent leak).
+    if (
+      val !== undefined &&
+      !isAlreadyRedacted(val, replacement) &&
+      !(skip && skip(val))
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -412,9 +502,18 @@ function hasUnredactedGroup(text: string, re: RegExp, groupIdx: number, replacem
 function testStringRaw(text: string, ctx: CompiledContext): boolean {
   if (!text) return false;
   if (testQuotedSecrets(text, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, TOML_DOUBLE_SECRET_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, TOML_SINGLE_SECRET_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, TOML_BARE_SECRET_RE, 2, ctx.replacement)) return true;
+  // Scheme-skip mirrors the TOML/COLON replacers: `api_key = "Bearer abc"` is
+  // left as-is by redaction (AUTH_SCHEME/BEARER own scheme-prefixed values),
+  // so detect must not refuse it either.
+  const schemeSkip = (val: string): boolean => isAuthSchemePrefixedValue(val);
+  if (hasUnredactedGroup(text, TOML_DOUBLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, TOML_SINGLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, TOML_BARE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_DOUBLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_SINGLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_BARE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, MIDLINE_DQ_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  if (hasUnredactedGroup(text, MIDLINE_SQ_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
   if (PEM_HEADER_ONLY_RE.test(text)) return true;
   JWT_RE.lastIndex = 0;
   if (JWT_RE.test(text)) return true;

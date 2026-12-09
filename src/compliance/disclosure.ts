@@ -874,7 +874,13 @@ export function embedMarkdownProvenanceHeader(
     existing.sessionId === safeSessionId &&
     existing.generator === generator
   ) {
-    generatedAt = existing.generatedAt;
+    // Reuse only a verifiable timestamp: a forged or corrupt generatedAt in an
+    // otherwise-matching header must not survive into regenerated machine-readable
+    // provenance (mu_on_O guard). Same acceptance set as normalizeIso for valid
+    // strings (returned as-is), so the idempotence contract is preserved.
+    generatedAt = Number.isNaN(Date.parse(existing.generatedAt))
+      ? new Date().toISOString()
+      : existing.generatedAt;
   } else {
     generatedAt = new Date().toISOString();
   }

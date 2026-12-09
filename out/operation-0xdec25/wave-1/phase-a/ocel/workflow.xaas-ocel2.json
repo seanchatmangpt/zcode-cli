@@ -119,7 +119,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-06T05:41:41.634Z",
+      "time": "2026-12-09T23:00:54.573Z",
       "attributes": {
         "transition": "__powl_t_act_A01_7",
         "label": "[Plan] FATHER CHRISTMAS / VSM S4-S3 ARCHITECT",
@@ -139,7 +139,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-06T05:41:41.638Z",
+      "time": "2026-12-09T23:00:54.588Z",
       "attributes": {
         "transition": "__powl_t_act_A02_10",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 1 (CORE ABIS & POWL)",
@@ -159,7 +159,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-06T05:41:41.639Z",
+      "time": "2026-12-09T23:00:54.590Z",
       "attributes": {
         "transition": "__powl_t_act_A03_13",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 2 (ONTOLOGIES & PROJECTIONS)",
@@ -179,7 +179,7 @@
     {
       "id": "e_00004",
       "type": "transition_fired",
-      "time": "2026-12-06T05:41:41.639Z",
+      "time": "2026-12-09T23:00:54.592Z",
       "attributes": {
         "transition": "__powl_t_act_A04_16",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 3 (BUILD BUDGETS & FALSIFIERS)",
@@ -199,15 +199,15 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-06T05:43:12.581Z",
+      "time": "2026-12-09T23:02:54.480Z",
       "attributes": {
         "transition": "__powl_t_act_A04_16",
-        "service_ms": "90941",
-        "wip": "5",
-        "aimd_reason": "clean_completion_ai",
+        "service_ms": "119885",
+        "wip": "4",
+        "aimd_reason": "saturated_hold",
         "cs2": "0.0000",
-        "rho": "0.8333",
-        "lambda_alive": "0.0385"
+        "rho": "14985.6250",
+        "lambda_alive": "0.0000"
       },
       "relationships": [
         {
@@ -223,14 +223,14 @@
     {
       "id": "e_00006",
       "type": "transition_completed",
-      "time": "2026-12-06T05:43:17.125Z",
+      "time": "2026-12-09T23:03:22.709Z",
       "attributes": {
         "transition": "__powl_t_act_A01_7",
-        "service_ms": "95491",
-        "wip": "5",
+        "service_ms": "148136",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0012",
-        "rho": "4.1028",
+        "cs2": "0.0222",
+        "rho": "2.3734",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -247,14 +247,14 @@
     {
       "id": "e_00007",
       "type": "transition_completed",
-      "time": "2026-12-06T05:43:52.677Z",
+      "time": "2026-12-09T23:03:59.187Z",
       "attributes": {
         "transition": "__powl_t_act_A03_13",
-        "service_ms": "131037",
-        "wip": "5",
+        "service_ms": "184596",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0430",
-        "rho": "9.3134",
+        "cs2": "0.0462",
+        "rho": "4.0077",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -271,14 +271,14 @@
     {
       "id": "e_00008",
       "type": "transition_completed",
-      "time": "2026-12-06T05:44:06.677Z",
+      "time": "2026-12-09T23:04:19.234Z",
       "attributes": {
         "transition": "__powl_t_act_A02_10",
-        "service_ms": "145039",
-        "wip": "5",
+        "service_ms": "204640",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
         "cs2": "0.0528",
-        "rho": "15.2509",
+        "rho": "5.8166",
         "lambda_alive": "0.0000"
       },
       "relationships": [

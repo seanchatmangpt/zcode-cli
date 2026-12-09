@@ -11,10 +11,17 @@
 
 import type { PowlNode } from "../powl-ocel-orchestrator.ts";
 
-/** Machine exit taxonomy (Explore + Exploit). */
-export type ExitCode = 0 | 1 | 2 | 3; // PASS | FAIL_REFUSED | SUBJECT_MISSING | LOUD_SKIP
+/** Machine exit taxonomy (Explore + Exploit).
+ *  0 = PASS, 1 = FAIL_REFUSED, 2 = SUBJECT_MISSING, 3 = LOUD_SKIP.
+ *  Standing contract (`standingFromExit`): 1 → REFUSED, 2 → BLOCKED, 3 → UNVERIFIED,
+ *  0 → ALIVE / PARTIAL_ALIVE (sandbox) — fail-closed, never fake ALIVE.
+ *  Severity dominance (`worstExitCode`): 1 > 2 > 3 > 0. */
+export type ExitCode = 0 | 1 | 2 | 3;
 
-/** Honest standing — never narrate sandbox/missing-seal as live ALIVE. */
+/** Honest standing — never narrate sandbox/missing-seal as live ALIVE.
+ *  Producer split: `standingFromExit` derives ALIVE/PARTIAL_ALIVE/REFUSED/BLOCKED/UNVERIFIED
+ *  from ExitCode; TIMED_OUT/UNKNOWN/UNSUPPORTED arrive only from upstream work-order state
+ *  (sjira-io candidate normalization), never synthesized from a passing exit. */
 export type Standing =
   | "ALIVE"
   | "PARTIAL_ALIVE"
@@ -84,6 +91,8 @@ export interface AdapterRegistry {
   courts: TransitionCourtAdapter[];
 }
 
+/** Severity-dominance aggregate: REFUSED (1) > BLOCKED (2) > UNVERIFIED (3) > PASS (0).
+ *  Deliberately NOT Math.max — collapse order follows the anti-fake-ALIVE taxonomy. */
 export function worstExitCode(codes: readonly ExitCode[]): ExitCode {
   if (codes.includes(1)) return 1;
   if (codes.includes(2)) return 2;
@@ -91,7 +100,11 @@ export function worstExitCode(codes: readonly ExitCode[]): ExitCode {
   return 0;
 }
 
-/** Map court/source failures into honest standing (anti-fake-ALIVE). */
+/** Map court/source failures into honest standing (anti-fake-ALIVE).
+ *  Precedence invariant: `opts.blocked` dominates ALL exit codes (even 1/REFUSED —
+ *  a caller-asserted BLOCKED is stronger than a derived REFUSED); `unverified` and
+ *  `sandbox` apply only on a passing exit (0), in that order, before defaulting to
+ *  ALIVE. */
 export function standingFromExit(
   exitCode: ExitCode,
   opts: { sandbox?: boolean; unverified?: boolean; blocked?: boolean } = {}

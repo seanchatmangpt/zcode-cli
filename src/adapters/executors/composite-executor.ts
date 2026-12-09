@@ -19,7 +19,8 @@ import {
   normalizeWriteScope,
   resolveLeaseDir,
   scopesOverlap,
-  withWriteScopeLeases
+  withWriteScopeLeases,
+  workspaceKey
 } from "./lease-lock.ts";
 import { executeMcpTransition } from "./mcp-executor.ts";
 import type { TransitionExecutorFn, TransitionSpec } from "./types.ts";
@@ -40,7 +41,9 @@ export interface CompositeExecutorOptions {
 const workspaceLocks = new Map<string, Promise<void>>();
 
 export async function withWorkspaceLock<T>(dir: string, fn: () => Promise<T>): Promise<T> {
-  const key = resolve(dir);
+  // Folded key: two case-alias spellings of one checkout must share one lock
+  // chain on APFS/NTFS, same law as the lease namespace in lease-lock.ts.
+  const key = workspaceKey(resolve(dir));
   const prev = workspaceLocks.get(key) ?? Promise.resolve();
   let release!: () => void;
   const next = new Promise<void>((r) => {

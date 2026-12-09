@@ -58,9 +58,12 @@ export const DEFAULT_FORBID_DOMAIN_WALL_CLOCK = [
   "SystemTime::now",
   "Instant::now",
   "chrono::Utc::now",
-  "Date.now(",
-  "new Date()",
-  "performance.now("
+  // JS/TS needles are bare-name (like the Rust/Elixir forms above), so a bare
+  // reference (`const f = Date.now;`) hits the gate exactly like a call — the
+  // paren-suffixed form let bare refs evade (witnessed A11 probe 2026-12-09).
+  "Date.now",
+  "new Date(",
+  "performance.now"
 ];
 
 /** @deprecated Prefer DEFAULT_CLEAN_ROOM_CHECK_CMD from clean-room-drift.ts */
@@ -127,7 +130,18 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
   async validateWriteScope(files: string[]): Promise<ExitCode> {
     for (const f of files) {
       const norm = f.replace(/\\/g, "/").replace(/^\.\//, "");
-      if (/generated\//i.test(norm) || /_generated\./i.test(norm)) {
+      // Paths are workspace-relative by contract (foundry-loop plannedWriteRels):
+      // `..` segments and absolute paths escape the workspace and must refuse
+      // before the allowlist glob — `**/*.ttl` otherwise matches `../outside/x.ttl`
+      // and re-admits an out-of-workspace mutation by suffix alone.
+      if (norm.startsWith("/") || norm.split("/").some((seg) => seg === "..")) {
+        return 1;
+      }
+      // Same generated-artifact law as the marketplace court: `generated/` dirs
+      // anywhere, plus the codegen file-suffix convention (`x.generated`,
+      // `x.generated.ts`, `x_generated.ts`) — a projection named by suffix cannot
+      // ride an allowlisted extension glob past the read-only projection law.
+      if (/generated\//i.test(norm) || /(?:^|[/_.])generated(?:$|\.)/i.test(norm)) {
         return 1;
       }
       if (/^lib\/fnox_/i.test(norm) || /^test\/fnox_/i.test(norm)) {
@@ -233,11 +247,17 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
 
 export function findGeneratedDirs(root: string): string[] {
   const out: string[] = [];
+  // A subtree that cannot be read cannot be proven free of a generated/ dir —
+  // record it as a hit (same fail-closed law as findAskQueries /
+  // structuralPrivateNamespaceScan), never a silent skip. Mid-walk ENOENT
+  // (entry vanished between stat and readdir) leaves nothing to scan → skip.
+  const unreadable = (dir: string) => out.push(`${relative(root, dir) || root} (unreadable)`);
   const walk = (dir: string) => {
     let entries: string[];
     try {
       entries = readdirSync(dir);
     } catch {
+      unreadable(dir);
       return;
     }
     for (const name of entries) {
@@ -246,7 +266,9 @@ export function findGeneratedDirs(root: string): string[] {
       let st;
       try {
         st = statSync(p);
-      } catch {
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === "ENOENT") continue;
+        unreadable(p);
         continue;
       }
       if (!st.isDirectory()) continue;
@@ -260,12 +282,20 @@ export function findGeneratedDirs(root: string): string[] {
 
 export function findDomainWallClock(root: string, needles: string[]): string[] {
   const hits: string[] = [];
-  const domainRoots = ["lib", "src"].map((d) => join(root, d)).filter(existsSync);
+  // `templates` is a first-class admitted mutation root (DEFAULT_ALLOWED_MUTATION_GLOBS:
+  // templates/**/*.tera, templates/**/*.eex) — a pack-level templates/ dir must be
+  // clock-scanned exactly like lib/src, or an admitted mutation escapes the gate.
+  const domainRoots = ["lib", "src", "templates"].map((d) => join(root, d)).filter(existsSync);
+  // A subtree that cannot be read cannot be proven clock-clean — record it as a
+  // hit (same fail-closed law as findGeneratedDirs), never a silent skip.
+  // Mid-walk ENOENT (entry vanished) leaves nothing to scan → skip.
+  const unreadable = (p: string) => hits.push(`${relative(root, p)} (unreadable)`);
   const walk = (dir: string) => {
     let entries: string[];
     try {
       entries = readdirSync(dir);
     } catch {
+      unreadable(dir);
       return;
     }
     for (const name of entries) {
@@ -273,17 +303,23 @@ export function findDomainWallClock(root: string, needles: string[]): string[] {
       let st;
       try {
         st = statSync(p);
-      } catch {
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === "ENOENT") continue;
+        unreadable(p);
         continue;
       }
       if (st.isDirectory()) {
         if (name.toLowerCase() === "generated") continue;
         walk(p);
-      } else if (/\.(ex|exs|rs|ts|tsx|js|jsx|mjs|cjs)$/i.test(name)) {
+      } else if (/\.(ex|exs|eex|heex|tera|rs|ts|tsx|js|jsx|mjs|cjs)$/i.test(name)) {
+        // .eex/.heex/.tera templates are inside the allowed mutation globs — a
+        // wall clock injected into a template must hit the gate like domain code.
         let text: string;
         try {
           text = readFileSync(p, "utf8");
-        } catch {
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code === "ENOENT") continue;
+          unreadable(p);
           continue;
         }
         for (const n of needles) {

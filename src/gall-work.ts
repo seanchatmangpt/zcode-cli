@@ -353,7 +353,7 @@ export async function fabricCall(
     }
     let body: {
       result?: { isError?: boolean; content?: Array<{ type?: string; text?: string }> };
-      error?: { message?: string };
+      error?: { code?: unknown; message?: string };
     };
     try {
       body = await response.json() as typeof body;
@@ -361,6 +361,12 @@ export async function fabricCall(
       return { ok: false, error: `fabric_bad_response: ${error instanceof Error ? error.message : String(error)}` };
     }
     if (body.error) {
+      // The JSON-RPC protocol error channel can carry the provider capacity
+      // envelope too (e.g. {"code":1302,"message":"High concurrency usage"}):
+      // classify it like the isError tool channel, else a saturation signal
+      // seals a generic failure receipt instead of backing off.
+      const capacity = capacityFromBody(body.error as unknown);
+      if (capacity) return { ok: false, error: `fabric_capacity:${capacity.code}`, capacity };
       return { ok: false, error: body.error.message ?? "fabric_rpc_error" };
     }
     const text = body.result?.content?.[0]?.text ?? "";
@@ -433,13 +439,19 @@ export async function fabricRpc(
     if (capacity) return { ok: false, error: `fabric_capacity:${capacity.code}`, capacity };
     return { ok: false, error: `fabric_http_${response.status}` };
   }
-  let body: { result?: Record<string, unknown>; error?: { message?: string } };
+  let body: { result?: Record<string, unknown>; error?: { code?: unknown; message?: string } };
   try {
     body = await response.json() as typeof body;
   } catch (error) {
     return { ok: false, error: `fabric_bad_response: ${error instanceof Error ? error.message : String(error)}` };
   }
-  if (body.error) return { ok: false, error: body.error.message ?? "fabric_rpc_error" };
+  if (body.error) {
+    // Capacity envelope on the JSON-RPC error channel stays classified
+    // (signal-visible); fabricRpc adds no retry, discovery degrades typed.
+    const capacity = capacityFromBody(body.error as unknown);
+    if (capacity) return { ok: false, error: `fabric_capacity:${capacity.code}`, capacity };
+    return { ok: false, error: body.error.message ?? "fabric_rpc_error" };
+  }
   if (body.result === undefined || body.result === null || typeof body.result !== "object") {
     return { ok: false, error: "fabric_bad_rpc_result" };
   }

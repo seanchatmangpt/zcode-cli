@@ -34,12 +34,25 @@ export interface ZcodeExecutorOptions {
   env?: Record<string, string | undefined>;
   /** When true, invokes `zcode -p "<prompt>"` with ZERO extra CLI flags or arguments. */
   minimalFlags?: boolean;
-  /** Optional stall timeout in ms; emits transportBackpressure=true when triggered. */
+  /** Optional wall-clock cap (ms) per agent invocation; on expiry the child is
+   *  SIGTERM'd (then SIGKILL'd) and the outcome carries transportBackpressure=true. */
   timeoutMs?: number;
 }
 
+/**
+ * Transport backpressure classifier. Bare numeric codes (429/503/1302) are
+ * context-gated: a plain compile failure citing `src/foo.ts:429:7` or
+ * `big.ts:1302:5` must NOT be classified as transport backpressure (that would
+ * route a real work failure into the AIMD re-queue instead of court
+ * remediation). Codes match only in explicit transport contexts: bracketed
+ * `[1302]`/`(1302)` (provider convention), "error code 1302", or a
+ * status/code/error/http/provider word within 8 non-word chars of the code,
+ * or the code followed by its status text (Too Many Requests / Service
+ * Unavailable). ProviderBusinessError / rate_limit_error / ECONNRESET-class
+ * tokens stay unconditional: they are unambiguous transport signatures.
+ */
 const TRANSPORT_BACKPRESSURE_RE =
-  /ProviderBusinessError|rate_limit_error|\b1302\b|UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|\b429\b|\b503\b|rate.?limit/i;
+  /ProviderBusinessError|rate_limit_error|UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|rate.?limit|\[\s*1302\s*\]|\(\s*1302\s*\)|\berror\s+code\s*:?\s*1302\b|(?:\bstatus(?:_?code)?|\bcode|\berror|\bhttp|\bprovider)\W{0,8}"?\s*(?:429|503|1302)\b|\b(?:429|503)\b\W{0,8}(?:too\s+many\s+requests|service\s+unavailable)/i;
 
 const MAX_TURNS_RE = /error_max_turns|Reached maximum number of turns/i;
 const SESSION_ID_RE = /"sessionId"\s*:\s*"([^"]+)"/;
@@ -55,6 +68,17 @@ const appendTail = (buf: string, text: string): string => {
   const next = buf + text;
   return next.length > STREAM_TAIL_CHARS ? next.slice(next.length - STREAM_TAIL_CHARS) : next;
 };
+
+/**
+ * Bounded head window: stream-json emits the init line (carrying sessionId) at
+ * the very START of stdout, but a long run can push >512 KiB behind it and
+ * evict it from the tail buffer — silently losing `--resume` continuation on
+ * error_max_turns. sessionId is therefore matched against a bounded head
+ * window first, with the tail kept as fallback.
+ */
+const STREAM_HEAD_CHARS = 64 * 1024;
+const appendHead = (buf: string, text: string): string =>
+  buf.length >= STREAM_HEAD_CHARS ? buf : (buf + text).slice(0, STREAM_HEAD_CHARS);
 
 export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: string } {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -126,6 +150,22 @@ export function createZcodeAgentExecutor(
       ? createWriteStream(join(opts.logDir, `${safeId}.log`), { flags: "a" })
       : null;
 
+    // Fail-loud, not fail-dead: an unwritable transition log (EACCES/ENOENT on
+    // the async open) emits an unhandled 'error' event that hard-crashes the
+    // node process mid-transition (witnessed 2026-12-08: rc=1, outcome never
+    // lands, foundry loop dies without a receipt). Disclose the loss on stderr
+    // once, skip further writes, and let the run outcome still land.
+    let logUsable = logStream !== null;
+    if (logStream) {
+      logStream.on("error", (err) => {
+        if (!logUsable) return;
+        logUsable = false;
+        console.error(
+          `warn: transition log ${safeId}.log unwritable; telemetry degraded: ${err instanceof Error ? err.message : String(err)}`
+        );
+      });
+    }
+
     return new Promise<SingleRunResult>((resolveRun) => {
       let settled = false;
       let timedOut = false;
@@ -137,7 +177,7 @@ export function createZcodeAgentExecutor(
         settled = true;
         if (stallTimer) clearTimeout(stallTimer);
         if (forceKillTimer) clearTimeout(forceKillTimer);
-        logStream?.end();
+        if (logStream && logUsable) logStream.end();
         resolveRun(res);
       };
 
@@ -153,6 +193,7 @@ export function createZcodeAgentExecutor(
 
       let stderr = "";
       let stdout = "";
+      let stdoutHead = "";
       let sessionId: string | undefined;
 
       if (opts.timeoutMs && opts.timeoutMs > 0) {
@@ -176,18 +217,21 @@ export function createZcodeAgentExecutor(
       child.stdout.on("data", (chunk) => {
         const text = String(chunk);
         stdout = appendTail(stdout, text);
-        logStream?.write(text);
-        // Match against the accumulated buffer, not the raw chunk: stream-json
-        // may split `"sessionId": "…"` across a chunk boundary.
+        stdoutHead = appendHead(stdoutHead, text);
+        if (logStream && logUsable) logStream.write(text);
+        // Match against accumulated buffers, not the raw chunk: stream-json
+        // may split `"sessionId": "…"` across a chunk boundary. Head window
+        // first (the init line lives at stream start and is evicted from the
+        // tail on long runs), tail as fallback for later emission orders.
         if (!sessionId) {
-          const m = stdout.match(SESSION_ID_RE);
+          const m = stdoutHead.match(SESSION_ID_RE) ?? stdout.match(SESSION_ID_RE);
           if (m?.[1]) sessionId = m[1];
         }
       });
       child.stderr.on("data", (chunk) => {
         const text = String(chunk);
         stderr = appendTail(stderr, text);
-        logStream?.write(text);
+        if (logStream && logUsable) logStream.write(text);
       });
 
       child.on("close", (code) => {

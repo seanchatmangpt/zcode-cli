@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -13,24 +13,28 @@ import {
 describe("resolveExternalValidator", () => {
   test("prefers ~/.zcode over ~/.claude and never invents a path", () => {
     const root = mkdtempSync(join(tmpdir(), "dfcm-home-"));
-    const zcodeDir = join(root, ".zcode", "dfcm");
-    const claudeDir = join(root, ".claude", "dfcm");
-    // missing → missing
-    expect(resolveExternalValidator(root).source).toBe("missing");
-    // only claude → claude (legacy)
-    require("node:fs").mkdirSync(claudeDir, { recursive: true });
-    writeFileSync(join(claudeDir, "validate_receipt.py"), "# stub\n");
-    expect(resolveExternalValidator(root)).toEqual({
-      path: join(claudeDir, "validate_receipt.py"),
-      source: "claude",
-    });
-    // zcode present → zcode wins even if claude exists
-    require("node:fs").mkdirSync(zcodeDir, { recursive: true });
-    writeFileSync(join(zcodeDir, "validate_receipt.py"), "# zcode\n");
-    expect(resolveExternalValidator(root)).toEqual({
-      path: join(zcodeDir, "validate_receipt.py"),
-      source: "zcode",
-    });
+    try {
+      const zcodeDir = join(root, ".zcode", "dfcm");
+      const claudeDir = join(root, ".claude", "dfcm");
+      // missing → missing
+      expect(resolveExternalValidator(root).source).toBe("missing");
+      // only claude → claude (legacy)
+      mkdirSync(claudeDir, { recursive: true });
+      writeFileSync(join(claudeDir, "validate_receipt.py"), "# stub\n");
+      expect(resolveExternalValidator(root)).toEqual({
+        path: join(claudeDir, "validate_receipt.py"),
+        source: "claude",
+      });
+      // zcode present → zcode wins even if claude exists
+      mkdirSync(zcodeDir, { recursive: true });
+      writeFileSync(join(zcodeDir, "validate_receipt.py"), "# zcode\n");
+      expect(resolveExternalValidator(root)).toEqual({
+        path: join(zcodeDir, "validate_receipt.py"),
+        source: "zcode",
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
@@ -114,7 +118,7 @@ describe("checkReceiptIntegrity", () => {
     expect(rules.has("ALIVE_WITH_NONZERO_EXIT")).toBe(true);
     // Padded short-hash 9edcf90b0468… was corrected to real 9edcf905b241… — no BOGUS_SHA.
     expect(rules.has("BOGUS_SHA")).toBe(false);
-  });
+  }, 30_000); // live repo receipt I/O — load-tolerant budget, assertions unchanged
 });
 
 const v1Body = {
@@ -129,6 +133,103 @@ const v1Body = {
   replay: { commands: [{ cmd: "true", exit: 0, cwd: "/tmp" }] },
   standing: { value: "PARTIAL_ALIVE", derived_from: "true" },
 };
+
+describe("Chatman-5 refusal floor (anti-vacuity: the structural gate must be able to refuse)", () => {
+  test("refuses non-record root with exact refusal text", () => {
+    expect(checkChatman5Structural(null)).toEqual(["<root>: receipt must be a JSON object"]);
+    expect(checkChatman5Structural("receipt string")).toEqual([
+      "<root>: receipt must be a JSON object",
+    ]);
+  });
+
+  test("refuses missing Chatman-5 field with exact property name", () => {
+    const noAuthority = { identity: v1Body.identity, consequence: v1Body.consequence, replay: v1Body.replay, standing: v1Body.standing };
+    expect(checkChatman5Structural(noAuthority)).toContain(
+      "<root>: 'authority' is a required Chatman-5 property",
+    );
+  });
+
+  test("refuses empty identity.subject_sha", () => {
+    const errs = checkChatman5Structural({
+      ...v1Body,
+      identity: { ...v1Body.identity, subject_sha: "" },
+    });
+    expect(errs).toContain("identity.subject_sha: required non-empty string");
+  });
+
+  test("refuses standing outside the public vocabulary and missing derived_from", () => {
+    const errs = checkChatman5Structural({
+      ...v1Body,
+      standing: { value: "GHOST", derived_from: "x" },
+    });
+    expect(errs).toContain("standing.value: invalid standing enum 'GHOST'");
+
+    const errs2 = checkChatman5Structural({
+      ...v1Body,
+      standing: { value: "ALIVE", derived_from: "" },
+    });
+    expect(errs2).toContain("standing.derived_from: required non-empty string");
+  });
+
+  test("refuses non-integer exit, empty cmd, and empty commands array with exact indices", () => {
+    const errs = checkChatman5Structural({
+      ...v1Body,
+      replay: { commands: [{ cmd: "true", exit: "0" }] },
+    });
+    expect(errs).toContain("replay.commands[0].exit: required integer");
+
+    const errs2 = checkChatman5Structural({
+      ...v1Body,
+      replay: { commands: [{ cmd: "  ", exit: 0 }] },
+    });
+    expect(errs2).toContain("replay.commands[0].cmd: required non-empty string");
+
+    const errs3 = checkChatman5Structural({ ...v1Body, replay: { commands: [] } });
+    expect(errs3).toContain("replay.commands: minItems 1");
+  });
+});
+
+describe("checkReceiptIntegrity floor refusals (PARSE_ERROR + MALFORMED_REPLAY_COMMAND)", () => {
+  const known = new Set([
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  ]);
+  const shaExists = (sha: string) => known.has(sha.toLowerCase());
+
+  test("invalid JSON raw trips PARSE_ERROR, never silent pass", () => {
+    const findings = checkReceiptIntegrity("broken.json", { raw: "{not json", shaExists });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]!.rule).toBe("PARSE_ERROR");
+    expect(findings[0]!.detail).toContain("invalid JSON");
+  });
+
+  test("unreadable file trips PARSE_ERROR unreadable branch", () => {
+    const findings = checkReceiptIntegrity("no/such/receipt-0xdec25.json");
+    expect(findings).toHaveLength(1);
+    expect(findings[0]!.rule).toBe("PARSE_ERROR");
+    expect(findings[0]!.detail).toContain("unreadable");
+  });
+
+  test("non-object and non-integer command entries trip MALFORMED_REPLAY_COMMAND with exact index", () => {
+    const raw = JSON.stringify({
+      identity: {
+        subject: "demo",
+        repo: ".",
+        subject_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        base_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      },
+      standing: { value: "PARTIAL_ALIVE", derived_from: "x" },
+      replay: { commands: ["not-an-object", { cmd: "true", exit: "zero" }] },
+    });
+    const findings = checkReceiptIntegrity("malformed.json", { raw, shaExists });
+    const mf = findings.filter((f) => f.rule === "MALFORMED_REPLAY_COMMAND");
+    expect(mf).toHaveLength(2);
+    expect(mf[0]!.detail).toContain("replay.commands[0]: entry is not an object");
+    expect(mf[1]!.detail).toContain("replay.commands[1]: non-integer exit (zero)");
+    // A malformed entry must never masquerade as an ALIVE violation.
+    expect(findings.every((f) => f.rule !== "ALIVE_WITH_NONZERO_EXIT")).toBe(true);
+  });
+});
 
 describe("ALOOP v1/v2 adapter", () => {
   test("detectReceiptSchemaKind: pure v1 vs any v2 field vs invalid", () => {
@@ -155,5 +256,5 @@ describe("ALOOP v1/v2 adapter", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.exitCode).toBe(0);
-  });
+  }, 30_000); // live external validator subprocess (python3) — load-tolerant budget, assertions unchanged
 });

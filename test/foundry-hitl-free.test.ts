@@ -1,6 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -8,6 +8,7 @@ import {
   checkChatman5Structural,
   checkReceiptIntegrity,
 } from "../scripts/validate-receipts.ts";
+import { createZcodeAgentExecutor } from "../src/adapters/zcode-executor.ts";
 
 function initTempGitRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "zcode-hitl-free-"));
@@ -137,4 +138,323 @@ describe("HITL-free foundry loop (Chicago zero-mock)", () => {
       rmSync(repo, { recursive: true, force: true });
     }
   }, 25_000);
+});
+
+describe("A12 audit: foundry flag parsing + zcode-executor backpressure/timeout (real subprocesses)", () => {
+  test("fail-closed: unknown foundry flag is refused, never silently dropped", () => {
+    const repo = initTempGitRepo();
+    try {
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      const r = spawnSync("bun", [binPath, "foundry", "--dry-run", "--no-autocommit", "--repo", repo], {
+        cwd: resolve(import.meta.dir, ".."),
+        encoding: "utf8",
+        timeout: 15_000
+      });
+      // Pre-fix this typo was silently dropped and the dry-run ran to
+      // completion (stdout summary, empty stderr); refusal must preempt it.
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain("Error: unknown flag: --no-autocommit");
+      expect(r.stdout).toBe("");
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }, 25_000);
+
+  test("zcode-executor timeout: real SIGTERM kill yields exitCode 124 + transportBackpressure", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-exec-a12-timeout-"));
+    try {
+      // Real long-lived child: stays alive until the executor's stall timer
+      // SIGTERMs it (node has no default SIGTERM handler, so it dies).
+      const sleeper = join(dir, "sleeper.js");
+      writeFileSync(sleeper, "setTimeout(() => {}, 30000);\n");
+      const exec = createZcodeAgentExecutor({
+        workspaceDir: dir,
+        zcodeBin: sleeper,
+        runtimeBin: "node",
+        timeoutMs: 300,
+        maxTurns: 1
+      });
+      const outcome = await exec({ id: "t-timeout", label: "timeout probe", silent: false, objectType: "WorkOrder" });
+      expect(outcome.ok).toBe(false);
+      expect(outcome.exitCode).toBe(124);
+      expect(outcome.transportBackpressure).toBe(true);
+      expect(outcome.errorSignature).toBe("t-timeout:transport_backpressure");
+      expect(outcome.detail).toBe("zcode-agent-timeout");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("zcode-executor backpressure classification on real nonzero exits", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-exec-a12-bp-"));
+    try {
+      const exec = createZcodeAgentExecutor({
+        workspaceDir: dir,
+        zcodeBin: join(dir, "child.js"),
+        runtimeBin: "node",
+        maxTurns: 1
+      });
+      const t = { id: "t-bp", label: "bp probe", silent: false, objectType: "WorkOrder" };
+
+      // Transport-flavored failure (rate-limit signature on stderr) -> AIMD re-queue signal.
+      writeFileSync(join(dir, "child.js"), "console.error('ProviderBusinessError rate_limit_error 429'); process.exit(3);\n");
+      const bp = await exec(t);
+      expect(bp.ok).toBe(false);
+      expect(bp.exitCode).toBe(3);
+      expect(bp.transportBackpressure).toBe(true);
+      expect(bp.errorSignature).toBe("t-bp:transport_backpressure");
+
+      // Plain non-transport failure -> no backpressure signal, no signature.
+      writeFileSync(join(dir, "child.js"), "console.error('plain compile failure'); process.exit(3);\n");
+      const ctrl = await exec(t);
+      expect(ctrl.ok).toBe(false);
+      expect(ctrl.exitCode).toBe(3);
+      expect(ctrl.transportBackpressure).toBeFalsy();
+      expect(ctrl.errorSignature).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("fail-closed receipt: non-string workflow id must not crash `zcode run` without a receipt", () => {
+    // Pre-fix falsifier (witnessed 2026-12-08): {"id": 123} reached
+    // `(doc.id || "workflow").replace(...)` at src/run-cli.ts:106 — outside the
+    // fail-closed guard — and the uncaught TypeError exited 1 with NO
+    // run_receipt.json, violating the receipt contract at run-cli.ts:109-113.
+    const dir = mkdtempSync(join(tmpdir(), "zcode-hitl-free-id-"));
+    const outDir = join(dir, "out");
+    try {
+      // Valid powl (tau = silent transition, no executor invocation) is required
+      // to pass JSON.parse + validatePowlTree and reach the unguarded dirId line.
+      writeFileSync(join(dir, "wf.json"), `{"id": 123, "powl": {"kind": "tau", "id": "t1"}}\n`);
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      const r = spawnSync("bun", [binPath, "run", join(dir, "wf.json"), "--out-dir", outDir], {
+        cwd: resolve(import.meta.dir, ".."),
+        encoding: "utf8",
+        timeout: 15_000
+      });
+      // Fail-closed contract: the CLI must produce a receipt, not die without one.
+      expect(r.stderr).not.toContain("TypeError");
+      expect(r.status).toBe(0);
+      const parsed = JSON.parse(r.stdout) as { schema: string; standing: string; outDir: string };
+      expect(parsed.schema).toBe("zcode.powl.run_receipt/1");
+      expect(parsed.standing).toBe("ALIVE");
+      const receiptPath = join(outDir, "run_receipt.json");
+      expect(existsSync(receiptPath)).toBe(true);
+      const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as { standing: string };
+      expect(receipt.standing).toBe("ALIVE");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("fail-closed: unreadable zcode-cli.toml is refused by --all, never crashed un-receipted", () => {
+    const scratch = mkdtempSync(join(tmpdir(), "zcode-foundry-a12-toml-"));
+    const repo = initTempGitRepo();
+    try {
+      // A directory named zcode-cli.toml passes existsSync but throws EISDIR on
+      // readFileSync (witnessed 2026-12-08 crash at foundry-cli.ts:30 via the
+      // --all path: raw stack trace, no summary JSON, no receipt).
+      mkdirSync(join(scratch, "zcode-cli.toml"));
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      const r = spawnSync("bun", [binPath, "foundry", "--all", "--dry-run"], {
+        cwd: scratch,
+        encoding: "utf8",
+        timeout: 15_000
+      });
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain("Error: cannot read zcode-cli.toml for --all");
+      expect(r.stdout).toBe("");
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }, 25_000);
+
+  test("zcode-executor receipt survives unwritable transition log (fail-loud, not fail-dead)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-exec-a12-log-"));
+    const logDir = join(dir, "logs");
+    mkdirSync(logDir);
+    chmodSync(logDir, 0o555); // read-only dir: real EACCES on the async log open
+    const errSpy = mock((_fmt?: unknown) => {});
+    const origErr = console.error;
+    console.error = errSpy;
+    try {
+      writeFileSync(join(dir, "child.js"), "console.log('ok stdout'); process.exit(0);\n");
+      const exec = createZcodeAgentExecutor({
+        workspaceDir: dir,
+        zcodeBin: join(dir, "child.js"),
+        runtimeBin: "node",
+        logDir,
+        maxTurns: 1
+      });
+      // Pre-fix under node the unhandled stream 'error' crashed rc=1 with the
+      // outcome never landing; the receipt contract must survive log loss.
+      const t = { id: "t-logloss", label: "log-loss probe", silent: false, objectType: "WorkOrder" };
+      const outcome = await exec(t);
+      expect(outcome.ok).toBe(true);
+      expect(outcome.exitCode).toBe(0);
+      expect(outcome.detail).toBe("zcode-agent-ok");
+      // Fail-loud contract: the telemetry loss is disclosed on stderr exactly once.
+      expect(errSpy.mock.calls.length).toBe(1);
+      expect(String(errSpy.mock.calls[0]?.[0])).toContain("telemetry degraded");
+    } finally {
+      console.error = origErr;
+      chmodSync(logDir, 0o700);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("zcode-executor transition log captures child output on the happy path", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-exec-a12-logok-"));
+    const logDir = join(dir, "logs");
+    try {
+      writeFileSync(join(dir, "child.js"), "console.log('marker-ok'); process.exit(0);\n");
+      const exec = createZcodeAgentExecutor({
+        workspaceDir: dir,
+        zcodeBin: join(dir, "child.js"),
+        runtimeBin: "node",
+        logDir,
+        maxTurns: 1
+      });
+      const t = { id: "t-logok", label: "log-ok probe", silent: false, objectType: "WorkOrder" };
+      const outcome = await exec(t);
+      expect(outcome.ok).toBe(true);
+      // Real file content: the per-transition log must carry the child's stdout.
+      const logText = readFileSync(join(logDir, "t-logok.log"), "utf8");
+      expect(logText).toContain("marker-ok");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("fail-closed receipt: invalid orchestrator knob yields BLOCKED receipt, not crash", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-hitl-free-knob-"));
+    const outDir = join(dir, "out");
+    try {
+      // SignatureRetryLimiter refuses maxRetriesPerSignature < 1 with a typed
+      // ComplianceRefusalError; run-cli's fail-closed guard must convert that
+      // refusal into a BLOCKED run_receipt.json instead of an un-receipted crash.
+      writeFileSync(
+        join(dir, "wf.json"),
+        `{"id": "knob-probe", "powl": {"kind": "tau", "id": "t1"}, "orchestrator": {"maxRetriesPerSignature": 0}}\n`
+      );
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      const r = spawnSync("bun", [binPath, "run", join(dir, "wf.json"), "--out-dir", outDir], {
+        cwd: resolve(import.meta.dir, ".."),
+        encoding: "utf8",
+        timeout: 15_000
+      });
+      expect(r.status).toBe(2);
+      const receiptPath = join(outDir, "run_receipt.json");
+      expect(existsSync(receiptPath)).toBe(true);
+      const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as { standing: string };
+      expect(receipt.standing).toBe("BLOCKED");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
+
+  test("fail-closed: unexpected positional argument to foundry is refused, never silently dropped", () => {
+    const repo = initTempGitRepo();
+    try {
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      // Pre-fix the stray positional fell through the parser: a multi-repo
+      // intent (`--repo r1 r2`) silently narrowed to one repo behind a green
+      // summary. `zcode run` already refuses extras; foundry must mirror it.
+      const r = spawnSync("bun", [binPath, "foundry", "--dry-run", "--repo", repo, "repo-two"], {
+        cwd: resolve(import.meta.dir, ".."),
+        encoding: "utf8",
+        timeout: 15_000
+      });
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain("Error: unexpected extra argument: repo-two");
+      expect(r.stdout).toBe("");
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }, 25_000);
+
+  test("fail-closed: --timeout-ms beyond the node timer cap is refused (would collapse to 1 ms SIGTERM)", () => {
+    const repo = initTempGitRepo();
+    try {
+      const binPath = resolve(import.meta.dir, "../bin/zcode.ts");
+      // Pre-fix falsifier: node collapses timer delays > 2^31-1 ms to 1 ms, so
+      // a huge "never time out" knob silently became "SIGTERM every invocation
+      // instantly" (exit 124 on every transition, loop never advances).
+      const r = spawnSync(
+        "bun",
+        [binPath, "foundry", "--dry-run", "--timeout-ms", "2147483648", "--repo", repo],
+        {
+          cwd: resolve(import.meta.dir, ".."),
+          encoding: "utf8",
+          timeout: 15_000
+        }
+      );
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain("Error: --timeout-ms must be <= 2147483647");
+      expect(r.stdout).toBe("");
+      // Boundary acceptance: exactly the cap is a legal value and must reach
+      // the honest dry-run standing instead of the argument refusal.
+      const ok = spawnSync(
+        "bun",
+        [binPath, "foundry", "--dry-run", "--timeout-ms", "2147483647", "--repo", repo],
+        {
+          cwd: resolve(import.meta.dir, ".."),
+          encoding: "utf8",
+          timeout: 15_000
+        }
+      );
+      expect(ok.status).toBe(2);
+      expect(ok.stderr).not.toContain("--timeout-ms");
+      const parsed = JSON.parse(ok.stdout) as { repos: Array<{ aggregateStanding: string }> };
+      expect(parsed.repos[0]?.aggregateStanding).toBe("PARTIAL_ALIVE");
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }, 40_000);
+
+  test("zcode-executor continuation survives >512KiB output (sessionId captured from head window)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "zcode-exec-a12-head-"));
+    try {
+      // First invocation: sessionId in the stream-json init line FIRST, then
+      // 600 KiB of stream output that evicts it from the 512 KiB tail, then the
+      // max-turns failure at the end. Second invocation (--resume): exits 0.
+      const child = join(dir, "child.js");
+      writeFileSync(
+        child,
+        [
+          "const fs = require('fs');",
+          "if (fs.existsSync('resumed.marker')) { console.log('resumed-ok'); process.exit(0); }",
+          "fs.writeFileSync('resumed.marker', '1');",
+          "console.log('{\"type\":\"system\",\"sessionId\":\"sess-a12-head\"}');",
+          "process.stdout.write('x'.repeat(600 * 1024) + '\\n');",
+          "console.log('error_max_turns: Reached maximum number of turns');",
+          // exitCode (not process.exit): process.exit with ~536KiB still queued on
+          // the pipe discards the max-turns line (witnessed 2026-12-09: grep -c
+          // error_max_turns = 0 through a pipe), so the executor honestly saw a
+          // truncated plain failure and never resumed. Letting node flush makes
+          // the fixture deterministic on any runtime.
+          "process.exitCode = 3;"
+        ].join("\n") + "\n"
+      );
+      const exec = createZcodeAgentExecutor({
+        workspaceDir: dir,
+        zcodeBin: child,
+        runtimeBin: "node",
+        maxTurns: 1,
+        maxContinuations: 1
+      });
+      const t = { id: "t-head", label: "head-window probe", silent: false, objectType: "WorkOrder" };
+      const outcome = await exec(t);
+      // Pre-fix, the 600 KiB tail evicted the init line: sessionId was never
+      // captured, the resume continuation silently never ran (exactly one
+      // child invocation, ok=false with no marker file).
+      expect(existsSync(join(dir, "resumed.marker"))).toBe(true);
+      expect(outcome.ok).toBe(true);
+      expect(outcome.exitCode).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
 });

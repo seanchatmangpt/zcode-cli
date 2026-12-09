@@ -64,11 +64,25 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
     if (a === "--dry-run") {
       console.error("Error: --dry-run is forbidden in `zcode run`; all executions must be live.");
       return 2;
-    } else if (a === "--out-dir" && rest[i + 1]) {
+    } else if (a === "--out-dir") {
+      // Fail-closed: a value-taking flag with no value must be refused, not
+      // silently dropped (mirrors `zcode foundry` parsing).
+      if (!rest[i + 1]) {
+        console.error("Error: --out-dir requires a value");
+        return 2;
+      }
       outDirOverride = resolve(rest[i + 1]!);
       i += 1;
-    } else if (!a.startsWith("-") && !workflowPath) {
+    } else if (a.startsWith("-")) {
+      // Fail-closed: an unrecognized flag (e.g. a mistyped --dry_run) must be
+      // refused, never silently dropped — a dropped safety flag would run live.
+      console.error(`Error: unknown flag: ${a}`);
+      return 2;
+    } else if (!workflowPath) {
       workflowPath = resolve(a);
+    } else {
+      console.error(`Error: unexpected extra argument: ${a}`);
+      return 2;
     }
   }
 
@@ -86,20 +100,32 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
     return 2;
   }
 
-  const outDir = outDirOverride ?? resolve(process.cwd(), ".sjira", "run-out", doc.id || "workflow");
-  mkdirSync(outDir, { recursive: true });
+  // Path-safe directory id: doc.id is untrusted workflow input and must never
+  // traverse out of .sjira/run-out (same sanitization convention as executor
+  // safeId). The receipt's workflowId keeps the raw id. Non-string truthy ids
+  // (e.g. `"id": 123`) fall back to "workflow" instead of throwing on .replace
+  // — this line sits before the fail-closed guard below, so a throw here would
+  // crash the CLI without ever writing run_receipt.json.
+  const dirId = (typeof doc.id === "string" && doc.id ? doc.id : "workflow").replace(
+    /[^a-zA-Z0-9._-]+/g,
+    "_"
+  );
+  const outDir = outDirOverride ?? resolve(process.cwd(), ".sjira", "run-out", dirId);
 
-  const executor = createCompositeExecutor({
-    executors: doc.executors ?? {},
-    logDir: join(outDir, "logs")
-  });
-
-  // Receipt path is fail-closed: a thrown run (executor failure, step timeout,
-  // rollback error) must still produce run_receipt.json with standing BLOCKED
-  // instead of crashing the CLI without a receipt.
-  let run: Awaited<ReturnType<typeof executePowlWithTokenReplay>>;
+  // Receipt path is fail-closed: any throw from outDir preparation, executor
+  // construction, the run itself (executor failure, step timeout, rollback
+  // error), or the post-run artifact/receipt writes must still produce
+  // run_receipt.json with standing BLOCKED instead of crashing the CLI
+  // without a receipt.
   try {
-    run = await executePowlWithTokenReplay(doc.powl, executor, {
+    mkdirSync(outDir, { recursive: true });
+
+    const executor = createCompositeExecutor({
+      executors: doc.executors ?? {},
+      logDir: join(outDir, "logs")
+    });
+
+    const run = await executePowlWithTokenReplay(doc.powl, executor, {
       outputDir: join(outDir, "ocel"),
       ...(doc.orchestrator?.initialWip !== undefined
         ? { initialWip: doc.orchestrator.initialWip }
@@ -108,6 +134,34 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
       maxRetriesPerSignature: doc.orchestrator?.maxRetriesPerSignature ?? 6,
       backpressureCooldownMs: doc.orchestrator?.backpressureCooldownMs ?? 2000
     });
+
+    const mermaidPath = join(outDir, "ocel", "workflow.ocel.mmd");
+    writeFileSync(mermaidPath, ocelToMermaid(run.ocel, run.workflowId));
+    const xaasOcelPath = join(outDir, "ocel", "workflow.xaas-ocel2.json");
+    writeFileSync(xaasOcelPath, `${JSON.stringify(projectToXaasOcel2(run.ocel), null, 2)}\n`);
+
+    const allAlive = run.replay.soundTermination && run.replay.fitness === 1.0;
+    const standing = allAlive ? "ALIVE" : "REFUSED";
+    const exitCode = allAlive ? 0 : 1;
+
+    const receiptPath = join(outDir, "run_receipt.json");
+    const summary = {
+      schema: "zcode.powl.run_receipt/1",
+      workflowId: run.workflowId,
+      standing,
+      exitCode,
+      fitness: run.replay.fitness,
+      soundTermination: run.replay.soundTermination,
+      equilibriumWip: run.equilibriumWip,
+      ocelSha256: run.ocelSha256,
+      ocelPath: join(outDir, "ocel", "workflow.ocel.json"),
+      xaasOcelPath,
+      mermaidPath,
+      outDir
+    };
+    writeFileSync(receiptPath, `${JSON.stringify(summary, null, 2)}\n`);
+    console.log(JSON.stringify(summary, null, 2));
+    return exitCode;
   } catch (err) {
     const blockedSummary = {
       schema: "zcode.powl.run_receipt/1",
@@ -118,36 +172,16 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
       ocelPath: join(outDir, "ocel", "workflow.ocel.json"),
       outDir
     };
-    writeFileSync(join(outDir, "run_receipt.json"), `${JSON.stringify(blockedSummary, null, 2)}\n`);
-    console.log(JSON.stringify(blockedSummary, null, 2));
+    try {
+      writeFileSync(join(outDir, "run_receipt.json"), `${JSON.stringify(blockedSummary, null, 2)}\n`);
+      console.log(JSON.stringify(blockedSummary, null, 2));
+    } catch {
+      // Receipt itself unwritable (e.g. --out-dir is a regular file): report on
+      // stderr with a nonzero exit instead of crashing the CLI without a code.
+      console.error(
+        `Error: ${err instanceof Error ? err.message : String(err)} (run_receipt.json could not be written to ${outDir})`
+      );
+    }
     return 2;
   }
-
-  const mermaidPath = join(outDir, "ocel", "workflow.ocel.mmd");
-  writeFileSync(mermaidPath, ocelToMermaid(run.ocel, run.workflowId));
-  const xaasOcelPath = join(outDir, "ocel", "workflow.xaas-ocel2.json");
-  writeFileSync(xaasOcelPath, `${JSON.stringify(projectToXaasOcel2(run.ocel), null, 2)}\n`);
-
-  const allAlive = run.replay.soundTermination && run.replay.fitness === 1.0;
-  const standing = allAlive ? "ALIVE" : "REFUSED";
-  const exitCode = allAlive ? 0 : 1;
-
-  const receiptPath = join(outDir, "run_receipt.json");
-  const summary = {
-    schema: "zcode.powl.run_receipt/1",
-    workflowId: run.workflowId,
-    standing,
-    exitCode,
-    fitness: run.replay.fitness,
-    soundTermination: run.replay.soundTermination,
-    equilibriumWip: run.equilibriumWip,
-    ocelSha256: run.ocelSha256,
-    ocelPath: join(outDir, "ocel", "workflow.ocel.json"),
-    xaasOcelPath,
-    mermaidPath,
-    outDir
-  };
-  writeFileSync(receiptPath, `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(JSON.stringify(summary, null, 2));
-  return exitCode;
 }
