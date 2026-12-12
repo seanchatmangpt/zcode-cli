@@ -387,6 +387,26 @@ describe("F02 compliance config schema & strict TOML parser (zero-mock Chicago)"
     });
   });
 
+  test("falsifier: array-of-tables and non-table redefinition refuse as typed errors (A06 tripwire)", () => {
+    // clean-room-drift's sibling parser guardrails, anchored: '[[' is unsupported
+    // syntax (a config relying on array-of-tables must fail loudly at parse, never
+    // silently drop rows), and redefining a scalar key as a table must refuse —
+    // both before any record write, so no pollution/redefinition channel opens.
+    for (const badToml of [
+      "[[compliance]]\nprofile = \"standard\"\n", // array-of-tables
+      "[compliance]\nprofile = \"standard\"\n[compliance.profile]\nx = 1\n" // scalar → table redefinition
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml.slice(0, 40)}…`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+    expect(({} as Record<string, unknown>).profile).toBeUndefined();
+  });
+
   test("falsifier: table-header dedup key is injective — NUL-decoded quoted header never collides with a dotted path (A06 tripwire)", () => {
     // Witnessed A06 probe 2026-12-09 (config.ts dedup comment): a flat
     // join("\u0000") dedup key collided `["a\u0000b"]` (basic-string quoted

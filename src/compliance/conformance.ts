@@ -219,6 +219,11 @@ export function normalizeWorkflowNet(input: WorkflowNetLike | PowlNode): Normali
   if (typeof wf.sinkPlace !== "string" || wf.sinkPlace.length === 0) {
     throw new Error("Invalid wfnet: sinkPlace must be a non-empty string");
   }
+  const hasArcMap = (m: unknown): m is Map<string, string[]> | Record<string, string[]> =>
+    m instanceof Map || (typeof m === "object" && m !== null);
+  if (!hasArcMap(wf.pre) || !hasArcMap(wf.post)) {
+    throw new Error("Invalid wfnet: pre/post arc maps must be a Map or object");
+  }
 
   const placeIndex = new Map<string, number>();
   const places: Place[] = [];
@@ -671,7 +676,9 @@ function solveMarkingEquationLP(
       }
       if (enter === -1) return true; // optimal
 
-      // Minimum ratio test with Bland's tie-breaking (smallest row index)
+      // Minimum ratio test with true Bland's tie-breaking: among min-ratio ties the
+      // leaving variable is the one with the smallest variable index (basis[i]), not
+      // the smallest row index — only that rule guarantees termination without cycling.
       let leave = -1;
       let minRatio = Number.POSITIVE_INFINITY;
       for (let i = 0; i < m; i++) {
@@ -680,6 +687,8 @@ function solveMarkingEquationLP(
           const ratio = T[i]![totalCols]! / aij;
           if (ratio < minRatio - EPS) {
             minRatio = ratio;
+            leave = i;
+          } else if (ratio - minRatio <= EPS && basis[i]! < basis[leave]!) {
             leave = i;
           }
         }

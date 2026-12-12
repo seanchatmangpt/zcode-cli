@@ -1,10 +1,10 @@
 {
   "ok": false,
-  "elapsedMs": 30962,
+  "elapsedMs": 30818,
   "genOcelPass1Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "genOcelPass2Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "projectionZeroByteDiff": true,
-  "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
+  "fixedPointSha256": "6678abc8ad99a397e841d047b0f4c7632f324fe275ecf5b740aba458a9d73392",
   "checks": [
     {
       "name": "gen-ocel-pass-1",
@@ -14,7 +14,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 4751,
+      "elapsedMs": 5716,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -26,7 +26,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 4595,
+      "elapsedMs": 5139,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -37,10 +37,10 @@
         "run",
         "typecheck"
       ],
-      "exitCode": 0,
-      "elapsedMs": 2836,
-      "ok": true,
-      "outputTail": "$ tsc --noEmit"
+      "exitCode": 2,
+      "elapsedMs": 3853,
+      "ok": false,
+      "outputTail": "error TS2688: Cannot find type definition file for 'bun-types'.\n  The file is in the program because:\n    Entry point of type library 'bun-types' specified in compilerOptions\n\n$ tsc --noEmit"
     },
     {
       "name": "build",
@@ -49,10 +49,10 @@
         "run",
         "build"
       ],
-      "exitCode": 0,
-      "elapsedMs": 2119,
-      "ok": true,
-      "outputTail": "ℹ tsdown v0.22.7 powered by rolldown v1.1.5\nℹ config file: /Users/sac/zcode-cli/tsdown.config.ts \nℹ [runtime-config] entry: src/runtime-config-bridge.ts\nℹ [runtime-config] target: node22.19\nℹ [runtime-config] tsconfig: tsconfig.json\nℹ [launcher] entry: bin/zcode.ts\nℹ [launcher] target: node22.19\nℹ [launcher] tsconfig: tsconfig.json\nℹ [tui] entry: packages/zcode-tui/src/index.ts\nℹ [tui] target: node22.19\nℹ [tui] tsconfig: tsconfig.json\nℹ Build start\nℹ Cleaning 1 files\nℹ [runtime-config] [CJS] bin/runtime-config.cjs  11.19 kB │ gzip: 3.66 kB\nℹ [runtime-config] [CJS] 1 files, total: 11.19 kB\n✔ [runtime-config] Build complete in 196ms\nℹ [launcher] [ESM] Granting execute permission to bin/zcode.js\nℹ [launcher] [ESM] bin/zcode.js  1.05 MB\nℹ [launcher] [ESM] 1 files, total: 1.05 MB\n✔ [launcher] Build complete in 364ms\nℹ [tui] [ESM] packages/zcode-tui/dist/index.js  4.98 MB\nℹ [tui] [ESM] 1 files, total: 4.98 MB\n✔ [tui] Build complete in 1508ms\n\n$ node node_modules/.bin/tsdown\n\n WARN  We recommend using the ESM format instead of CommonJS.\nThe ESM format is compatible with modern platforms and runtimes, and most new libraries are now distributed only in ESM format.\nLearn more at https://nodejs.org/en/learn/modules/publishing-a-package#how-did-we-get-here"
+      "exitCode": 1,
+      "elapsedMs": 113,
+      "ok": false,
+      "outputTail": "$ node node_modules/.bin/tsdown\nnode:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/Users/sac/zcode-cli/node_modules/.bin/tsdown'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.23.4\nerror: script \"build\" exited with code 1"
     },
     {
       "name": "chicago-gate-suite",
@@ -73,13 +73,15 @@
         "test/handwritten-residue.test.ts",
         "test/operation-0xdec25-cybernetics.test.ts"
       ],
-      "exitCode": 0,
-      "elapsedMs": 16529,
-      "ok": true,
-      "outputTail": " Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > fail-closed validation rejects malformed and unreachable WF-nets [0.32ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > wires A* alignment and completionHeuristic into executePowlWithTokenReplay & replay-conformance.json [7.87ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > regression F11: normalizeWorkflowNet rejects disconnected islands, dead-end traps, and AND-split traps while accepting sound XOR/Loop/PO nets [1.66ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC CREATE: marking-equation LP heuristic handles activity multiplicity and enforces cost admissibility guards [0.66ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC RAISE: tau*-closure Align-ETC captures silent-gated XOR branches and keeps precision orthogonal to fitness [0.53ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC REDUCE: computeAlignmentConformance deduplicates trace variants while preserving per-case eventIds [0.34ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC ELIMINATE: missing explicit objectType returns empty 0-case report instead of __full_log__ fallback [0.09ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: multi-arc preset requires full token multiplicity and never produces negative markings [0.63ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [3.39ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.58ms]\n\n 257 pass\n 0 fail\n 5182 expect() calls\nRan 257 tests across 13 files. [16.51s]"
+      "exitCode": 1,
+      "elapsedMs": 15901,
+      "ok": false,
+      "outputTail": " & Escaping-Edges Precision (Chicago) > fail-closed validation rejects malformed and unreachable WF-nets [0.36ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > wires A* alignment and completionHeuristic into executePowlWithTokenReplay & replay-conformance.json [36.09ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > regression F11: normalizeWorkflowNet rejects disconnected islands, dead-end traps, and AND-split traps while accepting sound XOR/Loop/PO nets [1.67ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC CREATE: marking-equation LP heuristic handles activity multiplicity and enforces cost admissibility guards [0.74ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC RAISE: tau*-closure Align-ETC captures silent-gated XOR branches and keeps precision orthogonal to fitness [0.63ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC REDUCE: computeAlignmentConformance deduplicates trace variants while preserving per-case eventIds [0.68ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC ELIMINATE: missing explicit objectType returns empty 0-case report instead of __full_log__ fallback [0.15ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: multi-arc preset requires full token multiplicity and never produces negative markings [0.48ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [4.70ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.74ms]\n\n1 tests failed:\n\n 266 pass\n 1 fail\n 1 error\n 5557 expect() calls\nRan 267 tests across 13 files. [15.88s]"
     }
   ],
   "newJunkFiles": [
-    "M src/compliance/disclosure.ts"
+    "M src/compliance/ocpn.ts",
+    "M test/autonomic-swarm-orchestrator.test.ts",
+    "M test/compliance-ocel2.test.ts"
   ]
 }

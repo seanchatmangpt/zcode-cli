@@ -248,11 +248,14 @@ export class ReceiptSink {
    * Populates consequence and replay.commands from transition receipts and
    * fails closed if git HEAD cannot be resolved (R_missing_identity).
    * Still emits admit:false / non_admit:true — not Chatman-5 / ALOOP v2.
+   * Honesty parity: the body aggregate standing and exit code are derived from
+   * the flag-adjusted transition standings, never taken from caller arguments —
+   * the stub cannot claim a higher standing than its own recorded evidence.
    */
   writeDfcmReceipt(
     input: CycleCloseInput,
-    standing: Standing,
-    exitCode: ExitCode,
+    _standing: Standing,
+    _exitCode: ExitCode,
     adjustedStandings?: readonly Standing[]
   ): string {
     const path = this.opts.dfcmReceiptPath!;
@@ -265,6 +268,28 @@ export class ReceiptSink {
     }
     mkdirSync(dirname(path), { recursive: true });
     const loopReceiptPath = join(this.opts.outDir, "loop_receipt.json");
+    // Honesty parity (falsifier F1, 2026-12-09): derive the stub aggregate from
+    // the flag-adjusted standings instead of trusting caller arguments — a
+    // direct call asserting ALIVE over REFUSED/BLOCKED transitions must not
+    // persist a higher standing than its own recorded evidence. A caller-supplied
+    // adjustedStandings array is merged per index so it can only LOWER a
+    // transition's standing, never raise it above the flag-adjusted evidence
+    // (ties keep the derived value; closeCycle passes exactly the derived array,
+    // so the closeCycle path stays byte-identical).
+    const derivedStandings = flagAdjustedStandings(input);
+    // Per-index merge uses the file's own aggregate precedence law
+    // (aggregateStanding: REFUSED/TIMED_OUT > BLOCKED > PARTIAL_ALIVE > UNVERIFIED
+    // > UNSUPPORTED > ALIVE), not the numeric exit-code order the two disagree on
+    // (REFUSED=1 < BLOCKED=2): a caller-adjusted REFUSED over derived BLOCKED must
+    // win by dominance, while a caller-adjusted ALIVE over any derived evidence
+    // must never — aggregateStanding is monotone, so the caller can only worsen.
+    const effectiveStandings = adjustedStandings
+      ? derivedStandings.map((derived, i) =>
+          aggregateStanding([adjustedStandings[i] ?? derived, derived])
+        )
+      : derivedStandings;
+    const honestStanding = aggregateStanding(effectiveStandings);
+    const honestExitCode = exitCodeForStanding(honestStanding);
     // Ingest redaction parity with closeCycle's ledger/loop_receipt writers:
     // caller free text (cycleId, workOrderId, outcome) is redacted here, never
     // persisted raw; the egress gate below stays as defense-in-depth.
@@ -278,7 +303,7 @@ export class ReceiptSink {
         // Flag parity with closeCycle's ledger/loop_receipt rows: the stub must
         // never show a transition ALIVE that the ledger recorded BLOCKED/PARTIAL_ALIVE/
         // UNVERIFIED under cycle-close flags (honesty parity, not raw caller claim).
-        standing: adjustedStandings?.[i] ?? flagAdjustedStandings(input)[i] ?? r.standing,
+        standing: effectiveStandings[i] ?? r.standing,
         sha256_receipt: r.sha256Receipt,
         ...(r.baseSha ? { base_sha: r.baseSha } : {}),
         ...(r.ocelSha256 ? { ocel_sha256: r.ocelSha256 } : {}),
@@ -294,10 +319,9 @@ export class ReceiptSink {
     };
     const replayCommands: string[] = [`git -C ${cwd} rev-parse --verify ${head}`];
     const seenBaseShas = new Set<string>();
-    // Honesty parity: replay comments cite flag-adjusted standings, never raw
-    // caller claims — no replay line may read ALIVE where the ledger recorded
-    // BLOCKED/PARTIAL_ALIVE/UNVERIFIED under cycle-close flags.
-    const effectiveStandings = adjustedStandings ?? flagAdjustedStandings(input);
+    // Honesty parity: replay comments cite the flag-adjusted standings derived
+    // above, never raw caller claims — no replay line may read ALIVE where the
+    // ledger recorded BLOCKED/PARTIAL_ALIVE/UNVERIFIED under cycle-close flags.
     for (let i = 0; i < input.receipts.length; i++) {
       const r = input.receipts[i]!;
       if (r.baseSha && /^[0-9a-f]{40}$/i.test(r.baseSha) && !seenBaseShas.has(r.baseSha)) {
@@ -316,8 +340,8 @@ export class ReceiptSink {
         "cycle-close stub: missing ALOOP work_order_id/origin_authority/provider/provider_execution_id; not admitted by dfcm validate_receipt",
       subject_sha: head,
       cycle_id: redactIngestText(input.cycleId),
-      standing,
-      exit_code: exitCode,
+      standing: honestStanding,
+      exit_code: honestExitCode,
       authority: "NONE",
       external_do_count: 0,
       consequence,
@@ -349,7 +373,7 @@ export class ReceiptSink {
    */
   writeAloopV2Receipt(
     input: CycleCloseInput,
-    standing: Standing,
+    _standing: Standing,
     _exitCode: ExitCode,
     aloopOverride?: AloopV2Provenance
   ): string {
@@ -359,6 +383,13 @@ export class ReceiptSink {
         "R_missing_authority: ALOOP v2 provenance is required to emit a Chatman-5 / ALOOP v2 receipt"
       );
     }
+    // Honesty parity (falsifier F2, 2026-12-10): the emitted standing derives
+    // from the cycle's own flag-adjusted transition evidence via the shared
+    // aggregate law — never from the caller argument. A direct call asserting
+    // ALIVE over REFUSED/BLOCKED transitions (or over zero receipts) must not
+    // persist a Chatman-5 receipt above its own recorded evidence. closeCycle
+    // passes exactly this aggregate, so the closeCycle path stays byte-identical.
+    const derivedStanding = aggregateStanding(flagAdjustedStandings(input));
     const path = this.opts.dfcmReceiptPath;
     if (!path) {
       throw new Error("R_missing_consequence: dfcmReceiptPath must be configured");
@@ -418,7 +449,13 @@ export class ReceiptSink {
     }
 
     const hasNonZeroReplay = commands.some((c) => c.exit !== 0);
-    const standingObj = toAloopStanding(standing, head, commands, hasNonZeroReplay, aloop.brokenTerm);
+    const standingObj = toAloopStanding(
+      derivedStanding,
+      head,
+      commands,
+      hasNonZeroReplay,
+      aloop.brokenTerm
+    );
 
     const authorityCeiling: AloopAuthorityCeiling =
       aloop.authority?.ceiling ?? aloop.originAuthority.ceiling ?? "CONSTRUCT";

@@ -669,4 +669,275 @@ describe("F04 unified redactor & capability-snapshot alignment (zero-mock Chicag
     // Defense-in-depth egress gate agrees: nothing credential-shaped remains
     expect(containsUnredactedSecretsOrPii(JSON.stringify(stub), { redactPii: false })).toBe(false);
   });
+
+  test("Suite 10c: DFCM stub aggregate honesty — direct call cannot persist a standing above its own evidence", () => {
+    const home = makeTempDir("receipt-sink-stub-honesty-");
+    const sink = new ReceiptSink({
+      ledgerPath: join(home, "ledger.jsonl"),
+      outDir: home,
+      dfcmReceiptPath: join(home, "dfcm-stub.json"),
+      cwd: resolve(import.meta.dir, "..")
+    });
+
+    // F1 falsifier (2026-12-09): caller asserts aggregate ALIVE over a REFUSED
+    // transition; the stub must derive its aggregate from flag-adjusted
+    // standings, never trust the caller arguments.
+    const path = sink.writeDfcmReceipt(
+      {
+        cycleId: "cycle-10c",
+        startedAt: "2026-12-09T00:00:00.000Z",
+        receipts: [
+          {
+            cycleId: "cycle-10c",
+            workOrderId: "W-refused",
+            outcome: "REFUSED",
+            standing: "REFUSED",
+            sha256Receipt: "a".repeat(64)
+          }
+        ]
+      },
+      "ALIVE", // lying caller-asserted aggregate
+      0, // lying caller-asserted exit
+      ["REFUSED"]
+    );
+    const stub = JSON.parse(readFileSync(path, "utf8")) as {
+      standing: string;
+      exit_code: number;
+      consequence: { outcomes: Array<{ standing: string }> };
+    };
+    expect(stub.standing).toBe("REFUSED");
+    expect(stub.exit_code).toBe(1);
+    expect(stub.consequence.outcomes[0]!.standing).toBe("REFUSED");
+    expect(isDfcmStubNonAdmit(stub)).toBe(true);
+
+    // Empty evidence cannot read ALIVE: zero receipts -> UNKNOWN / exit 2.
+    const emptyPath = sink.writeDfcmReceipt(
+      { cycleId: "cycle-10c-empty", startedAt: "2026-12-09T00:00:00.000Z", receipts: [] },
+      "ALIVE",
+      0
+    );
+    const emptyStub = JSON.parse(readFileSync(emptyPath, "utf8")) as { standing: string; exit_code: number };
+    expect(emptyStub.standing).toBe("UNKNOWN");
+    expect(emptyStub.exit_code).toBe(2);
+
+    // Flag parity on the derived aggregate: blocked flag drives BLOCKED / exit 2.
+    const blockedPath = sink.writeDfcmReceipt(
+      {
+        cycleId: "cycle-10c-blocked",
+        startedAt: "2026-12-09T00:00:00.000Z",
+        blocked: true,
+        receipts: [
+          {
+            cycleId: "cycle-10c-blocked",
+            workOrderId: "W-blocked",
+            outcome: "ALIVE",
+            standing: "ALIVE",
+            sha256Receipt: "b".repeat(64)
+          }
+        ]
+      },
+      "ALIVE",
+      0
+    );
+    const blockedStub = JSON.parse(readFileSync(blockedPath, "utf8")) as {
+      standing: string;
+      exit_code: number;
+      consequence: { outcomes: Array<{ standing: string }> };
+    };
+    expect(blockedStub.standing).toBe("BLOCKED");
+    expect(blockedStub.exit_code).toBe(2);
+    expect(blockedStub.consequence.outcomes[0]!.standing).toBe("BLOCKED");
+  });
+
+  test("Suite 10d: ALOOP v2 standing honesty + stub merge dominance (F2 falsifiers)", () => {
+    const home = makeTempDir("receipt-sink-aloop-honesty-");
+    const repoRoot = resolve(import.meta.dir, "..");
+    const sink = new ReceiptSink({
+      ledgerPath: join(home, "ledger.jsonl"),
+      outDir: home,
+      dfcmReceiptPath: join(home, "aloop-v2.json"),
+      cwd: repoRoot
+    });
+
+    // F2-A: caller asserts aggregate ALIVE over a REFUSED transition; the
+    // Chatman-5 receipt must derive its standing from the flag-adjusted
+    // evidence, never from the caller argument (parity with stub F1, 2026-12-09).
+    sink.writeAloopV2Receipt(
+      {
+        cycleId: "cycle-10d",
+        startedAt: "2026-12-10T00:00:00.000Z",
+        receipts: [
+          {
+            cycleId: "cycle-10d",
+            workOrderId: "W-refused-aloop",
+            outcome: "REFUSED",
+            standing: "REFUSED",
+            sha256Receipt: "a".repeat(64)
+          }
+        ]
+      },
+      "ALIVE", // lying caller-asserted aggregate
+      0, // lying caller-asserted exit
+      {
+        workOrderId: "WO-10D-REFUSED",
+        originAuthority: { grant: "lease-10d", actor: "zcode-cli-construct" },
+        provider: { name: "zcode-cli" },
+        providerExecutionId: "exec-10d-001"
+      }
+    );
+    const refused = JSON.parse(readFileSync(join(home, "aloop-v2.json"), "utf8")) as {
+      standing: { value: string };
+    };
+    expect(refused.standing.value).toBe("REFUSED(cycle_refused)");
+
+    // F2-B: empty evidence cannot read ALIVE — zero receipts derive UNKNOWN.
+    sink.writeAloopV2Receipt(
+      { cycleId: "cycle-10d-empty", startedAt: "2026-12-10T00:00:00.000Z", receipts: [] },
+      "ALIVE",
+      0,
+      {
+        workOrderId: "WO-10D-EMPTY",
+        originAuthority: { grant: "lease-10d-empty", actor: "zcode-cli-construct" },
+        provider: { name: "zcode-cli" },
+        providerExecutionId: "exec-10d-002"
+      }
+    );
+    const empty = JSON.parse(readFileSync(join(home, "aloop-v2.json"), "utf8")) as {
+      standing: { value: string };
+    };
+    expect(empty.standing.value).toBe("UNKNOWN");
+
+    // F2-C: stub per-index merge follows severity dominance, not the numeric
+    // exit-code order the two disagree on (REFUSED=1 < BLOCKED=2): a
+    // court-adjusted REFUSED over derived BLOCKED must win (REFUSED / exit 1).
+    const dominancePath = sink.writeDfcmReceipt(
+      {
+        cycleId: "cycle-10d-dominance",
+        startedAt: "2026-12-10T00:00:00.000Z",
+        blocked: true,
+        receipts: [
+          {
+            cycleId: "cycle-10d-dominance",
+            workOrderId: "W-dominance",
+            outcome: "ALIVE",
+            standing: "ALIVE",
+            sha256Receipt: "c".repeat(64)
+          }
+        ]
+      },
+      "ALIVE",
+      0,
+      ["REFUSED"]
+    );
+    const dominance = JSON.parse(readFileSync(dominancePath, "utf8")) as {
+      standing: string;
+      exit_code: number;
+      consequence: { outcomes: Array<{ standing: string }> };
+    };
+    expect(dominance.standing).toBe("REFUSED");
+    expect(dominance.exit_code).toBe(1);
+    expect(dominance.consequence.outcomes[0]!.standing).toBe("REFUSED");
+
+    // Anti-raise twin: caller-adjusted ALIVE over derived BLOCKED keeps BLOCKED —
+    // the merge must never let the caller lift a transition above its evidence.
+    const antiRaisePath = sink.writeDfcmReceipt(
+      {
+        cycleId: "cycle-10d-anti-raise",
+        startedAt: "2026-12-10T00:00:00.000Z",
+        blocked: true,
+        receipts: [
+          {
+            cycleId: "cycle-10d-anti-raise",
+            workOrderId: "W-anti-raise",
+            outcome: "ALIVE",
+            standing: "ALIVE",
+            sha256Receipt: "d".repeat(64)
+          }
+        ]
+      },
+      "REFUSED",
+      1,
+      ["ALIVE"]
+    );
+    const antiRaise = JSON.parse(readFileSync(antiRaisePath, "utf8")) as {
+      standing: string;
+      exit_code: number;
+    };
+    expect(antiRaise.standing).toBe("BLOCKED");
+    expect(antiRaise.exit_code).toBe(2);
+  });
+
+  test("Suite 11: RFC 7519 alg:none (empty-signature) JWTs redact + detect like signed JWTs, idempotent", () => {
+    // Falsifier (A09 audit 2026-12-10): JWT_RE required a >=4-char signature
+    // segment, so an alg:none token ("header.payload." — empty signature, a
+    // live bearer credential under classic alg-none acceptance) escaped BOTH
+    // ingest redaction and every ReceiptSink / Art. 50 egress gate.
+    const algNoneTrailingDot = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyMSJ9.";
+    const algNoneInline = "tok eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyMSJ9 end";
+    for (const raw of [algNoneTrailingDot, algNoneInline]) {
+      expect(containsUnredactedSecretsOrPii(raw, { redactPii: false })).toBe(true);
+      const out = redactComplianceText(raw, { redactPii: false });
+      expect(out).not.toContain("eyJhbGciOiJub25lIn0");
+      expect(out).not.toContain("eyJzdWIiOiJ1c2VyMSJ9");
+      // Idempotent second pass
+      expect(redactComplianceText(out, { redactPii: false })).toBe(out);
+      expect(containsUnredactedSecretsOrPii(out, { redactPii: false })).toBe(false);
+    }
+
+    // Controls: signed JWT and empty-payload JWT stay detected + fully redacted
+    const signed = `Bearer ${TEST_JWT}`;
+    const emptyPayload = "eyJhbGciOiJIUzI1NiJ9.e30.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+    for (const raw of [signed, emptyPayload]) {
+      expect(containsUnredactedSecretsOrPii(raw, { redactPii: false })).toBe(true);
+      const out = redactComplianceText(raw, { redactPii: false });
+      expect(out).not.toContain("eyJ");
+      expect(containsUnredactedSecretsOrPii(out, { redactPii: false })).toBe(false);
+    }
+
+    // Structural parity under a non-secret key: shape-level redaction still fires
+    const wrapped = redactComplianceData({ state: algNoneTrailingDot }, { redactPii: false });
+    expect(JSON.stringify(wrapped)).not.toContain("eyJzdWIiOiJ1c2VyMSJ9");
+    expect(containsUnredactedSecretsOrPii(JSON.stringify(wrapped), { redactPii: false })).toBe(false);
+  });
+
+  test("Suite 12: mid-line quoted secret assignments scrub + detect + idempotent; bare mid-line boundary pinned", () => {
+    // Falsifier (A09 audit 2026-12-10): the TOML/COLON patterns are line-anchored,
+    // so a quoted secret pasted mid-sentence into free text (Art. 50 notice, error
+    // message, court summary) evaded ingest redaction AND every egress gate.
+    // MIDLINE_DQ/SQ own quoted mid-line assignments — both quote styles:
+    const midlineSamples = [
+      ['leak api_key="sk-live-9ce8af97" suffix', 'leak api_key="REDACTED" suffix'],
+      ["notice: token='sk-single-9ce8af97' embedded", "notice: token='REDACTED' embedded"],
+      ['summary password = "p4ssw0rd-tail" mid', 'summary password = "REDACTED" mid']
+    ] as const;
+    for (const [raw, expected] of midlineSamples) {
+      expect(containsUnredactedSecretsOrPii(raw, { redactPii: false })).toBe(true);
+      const out = redactComplianceText(raw, { redactPii: false });
+      expect(out).toBe(expected);
+      expect(out).not.toContain("9ce8af97");
+      // Egress-gate parity: redacted output passes the gate, idempotent on re-run
+      expect(containsUnredactedSecretsOrPii(out, { redactPii: false })).toBe(false);
+      expect(redactComplianceText(out, { redactPii: false })).toBe(out);
+    }
+
+    // Line-anchored behavior is unchanged by MIDLINE (regression control)
+    expect(redactComplianceText('api_key = "sk_line_start"\n', { redactPii: false })).toBe(
+      'api_key = "REDACTED"\n'
+    );
+
+    // Lawful bare mid-line assignments stay preserved: quotes imply assignment
+    // context; bare mid-line values stay with the line-anchored patterns so
+    // `max_tokens=512`-class log fields cannot collide (redactor.ts law).
+    const lawfulBare = "set max_tokens=512 and tokenizer=o200k_base";
+    expect(redactComplianceText(lawfulBare, { redactPii: false })).toBe(lawfulBare);
+    expect(containsUnredactedSecretsOrPii(lawfulBare, { redactPii: false })).toBe(false);
+
+    // RECORDED FAILED EDGE (boundary pin, A09 audit 2026-12-10): an UNQUOTED
+    // mid-line bare secret assignment (`cookie=ses_…` mid-prose) is symmetrically
+    // missed by redact AND detect — the documented quotes-only MIDLINE boundary.
+    // Widening this requires a conscious redactor-recall decision, not a silent
+    // one; if this test flips, the redactor recall surface changed deliberately.
+    const unquotedMidlineBare = "err: cookie=ses_9ce8af974b; path=/";
+    expect(redactComplianceText(unquotedMidlineBare, { redactPii: false })).toBe(unquotedMidlineBare);
+  });
 });

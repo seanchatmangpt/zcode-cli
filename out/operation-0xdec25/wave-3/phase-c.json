@@ -1,6 +1,6 @@
 {
   "ok": false,
-  "elapsedMs": 32167,
+  "elapsedMs": 302401,
   "genOcelPass1Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "genOcelPass2Sha256": "92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f",
   "projectionZeroByteDiff": true,
@@ -14,7 +14,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 4751,
+      "elapsedMs": 15788,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -26,7 +26,7 @@
         "--check"
       ],
       "exitCode": 0,
-      "elapsedMs": 4394,
+      "elapsedMs": 9051,
       "ok": true,
       "outputTail": "src/generated matches a fresh ggen sync run"
     },
@@ -38,7 +38,7 @@
         "typecheck"
       ],
       "exitCode": 0,
-      "elapsedMs": 2594,
+      "elapsedMs": 6145,
       "ok": true,
       "outputTail": "$ tsc --noEmit"
     },
@@ -50,9 +50,9 @@
         "build"
       ],
       "exitCode": 0,
-      "elapsedMs": 2276,
+      "elapsedMs": 2038,
       "ok": true,
-      "outputTail": "ℹ tsdown v0.22.7 powered by rolldown v1.1.5\nℹ config file: /Users/sac/zcode-cli/tsdown.config.ts \nℹ [runtime-config] entry: src/runtime-config-bridge.ts\nℹ [runtime-config] target: node22.19\nℹ [runtime-config] tsconfig: tsconfig.json\nℹ [launcher] entry: bin/zcode.ts\nℹ [launcher] target: node22.19\nℹ [launcher] tsconfig: tsconfig.json\nℹ [tui] entry: packages/zcode-tui/src/index.ts\nℹ [tui] target: node22.19\nℹ [tui] tsconfig: tsconfig.json\nℹ Build start\nℹ Cleaning 1 files\nℹ [runtime-config] [CJS] bin/runtime-config.cjs  11.19 kB │ gzip: 3.66 kB\nℹ [runtime-config] [CJS] 1 files, total: 11.19 kB\n✔ [runtime-config] Build complete in 310ms\nℹ [launcher] [ESM] Granting execute permission to bin/zcode.js\nℹ [launcher] [ESM] bin/zcode.js  1.05 MB\nℹ [launcher] [ESM] 1 files, total: 1.05 MB\n✔ [launcher] Build complete in 422ms\nℹ [tui] [ESM] packages/zcode-tui/dist/index.js  4.98 MB\nℹ [tui] [ESM] 1 files, total: 4.98 MB\n✔ [tui] Build complete in 1589ms\n\n$ node node_modules/.bin/tsdown\n\n WARN  We recommend using the ESM format instead of CommonJS.\nThe ESM format is compatible with modern platforms and runtimes, and most new libraries are now distributed only in ESM format.\nLearn more at https://nodejs.org/en/learn/modules/publishing-a-package#how-did-we-get-here"
+      "outputTail": "ℹ tsdown v0.22.7 powered by rolldown v1.1.5\nℹ config file: /Users/sac/zcode-cli/tsdown.config.ts \nℹ [runtime-config] entry: src/runtime-config-bridge.ts\nℹ [runtime-config] target: node22.19\nℹ [runtime-config] tsconfig: tsconfig.json\nℹ [launcher] entry: bin/zcode.ts\nℹ [launcher] target: node22.19\nℹ [launcher] tsconfig: tsconfig.json\nℹ [tui] entry: packages/zcode-tui/src/index.ts\nℹ [tui] target: node22.19\nℹ [tui] tsconfig: tsconfig.json\nℹ Build start\nℹ Cleaning 1 files\nℹ [runtime-config] [CJS] bin/runtime-config.cjs  11.19 kB │ gzip: 3.66 kB\nℹ [runtime-config] [CJS] 1 files, total: 11.19 kB\n✔ [runtime-config] Build complete in 369ms\nℹ [launcher] [ESM] Granting execute permission to bin/zcode.js\nℹ [launcher] [ESM] bin/zcode.js  1.05 MB\nℹ [launcher] [ESM] 1 files, total: 1.05 MB\n✔ [launcher] Build complete in 472ms\nℹ [tui] [ESM] packages/zcode-tui/dist/index.js  4.98 MB\nℹ [tui] [ESM] 1 files, total: 4.98 MB\n✔ [tui] Build complete in 1331ms\n\n$ node node_modules/.bin/tsdown\n\n WARN  We recommend using the ESM format instead of CommonJS.\nThe ESM format is compatible with modern platforms and runtimes, and most new libraries are now distributed only in ESM format.\nLearn more at https://nodejs.org/en/learn/modules/publishing-a-package#how-did-we-get-here"
     },
     {
       "name": "chicago-gate-suite",
@@ -74,12 +74,13 @@
         "test/operation-0xdec25-cybernetics.test.ts"
       ],
       "exitCode": 1,
-      "elapsedMs": 18030,
+      "elapsedMs": 268721,
       "ok": false,
-      "outputTail": "Precision (Chicago) > wires A* alignment and completionHeuristic into executePowlWithTokenReplay & replay-conformance.json [10.95ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > regression F11: normalizeWorkflowNet rejects disconnected islands, dead-end traps, and AND-split traps while accepting sound XOR/Loop/PO nets [2.12ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC CREATE: marking-equation LP heuristic handles activity multiplicity and enforces cost admissibility guards [0.82ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC RAISE: tau*-closure Align-ETC captures silent-gated XOR branches and keeps precision orthogonal to fitness [0.65ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC REDUCE: computeAlignmentConformance deduplicates trace variants while preserving per-case eventIds [0.58ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > ERRC ELIMINATE: missing explicit objectType returns empty 0-case report instead of __full_log__ fallback [0.18ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: multi-arc preset requires full token multiplicity and never produces negative markings [0.74ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [3.40ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.77ms]\n\n1 tests failed:\n(fail) Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks) > leased falsifier files are themselves free of mock APIs, vacuous assertions, and skip gates [12.72ms]\n\n 256 pass\n 1 fail\n 5129 expect() calls\nRan 257 tests across 13 files. [18.00s]"
+      "outputTail": "gression: A* heap tie-breaking dives toward goal on 6-way parallel AND-split plateaus [24.19ms]\n(pass) F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago) > v27.1.1 regression: computeAlignmentConformance auto-groups by session when objectType is omitted and projects tool attributes [0.93ms]\n\n7 tests failed:\n(fail) recorder-level redaction > chain_intact reflects OCEL verifyChain, not only receipt ALOOP seal [5471.05ms]\n  ^ this test timed out after 5000ms.\n(fail) F12 Transactional Nets, Atomic Rollback & Retry Cap (Chicago) > runAutonomicLoop enforces cross-cycle retry cap instead of looping indefinitely [46374.03ms]\n  ^ a beforeEach/afterEach hook timed out for this test.\n(fail) F13 Kingman Variance-Law Scheduler (Chicago) > regression F12: symlink safety on rollback (unlinks created & clobbering symlinks without overwriting external target) + clean git rollback counts [34189.52ms]\n  ^ this test timed out after 25000ms.\n(fail) F08: EU AI Act Art. 50(2) machine-readable provenance marking > ERRC REDUCE: snapshotWorkspaceFiles signals truncation, catches same-mtime/same-size edits, and uses git fallback or fails closed [12693.92ms]\n  ^ this test timed out after 5000ms.\n(fail) F08: EU AI Act Art. 50(2) machine-readable provenance marking > ERRC RAISE: runRuntime records Art. 50 disclosure O2O/E2O objects, notice_sha256, and provenance_marked in session OCEL [10244.86ms]\n  ^ this test timed out after 5000ms.\n(fail) F08: EU AI Act Art. 50(2) machine-readable provenance marking > ERRC CREATE: runRuntime delivers Art. 50(1) disclosure on plain-text headless, TUI, non-object --json, and unparseable --json channels [16134.33ms]\n  ^ this test timed out after 5000ms.\n(fail) Autonomic multi-agent orchestration (zero mocks) > 12 concurrent disjoint writeScope transitions on one canonical workspaceDir reach >= 10 peak WIP [39326.89ms]\n  ^ this test timed out after 25000ms.\n\n 274 pass\n 7 fail\n 3 errors\n 5728 expect() calls\nRan 281 tests across 13 files. [268.70s]"
     }
   ],
   "newJunkFiles": [
-    "M src/compliance/disclosure.ts"
+    "M src/compliance/ocpn.ts",
+    "M test/compliance-ocel2.test.ts"
   ]
 }

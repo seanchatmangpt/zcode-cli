@@ -638,7 +638,7 @@ describe("F06: IEEE OCEL 2.0 SQLite WAL storage, lossless round-trip & Art. 12 r
         { name: "__proto__", value: "alice@example.eu" },
         { name: "dup", value: "first" },
         { name: "dup", value: "second" },
-        { name: "ctrl", value: "abc\u0000\u0001\u0007\u000B\u000C\u001F\uFFFE\uFFFFxyz" }
+        { name: "ctrl", value: "abc\u0000\u0001\u0007\u000B\u000C\u001F\uFDD0mid\uFDEF\uFFFE\uFFFFxyz" }
       ],
       relationships: [{ objectId: "sess_p", qualifier: "owner_bob@example.eu" }]
     });
@@ -653,8 +653,10 @@ describe("F06: IEEE OCEL 2.0 SQLite WAL storage, lossless round-trip & Art. 12 r
     expect(dupAttrs).toEqual(["first", "second"]);
 
     const xml = serializeOcel2Xml(doc);
-    expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/);
-    expect(xml).toContain("abcxyz");
+    // XML 1.0 Char class: C0 controls + noncharacters U+FDD0..U+FDEF + U+FFFE/U+FFFF must
+    // never reach the wire (strict parsers reject the whole document on any one of them).
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFDD0-\uFDEF\uFFFE\uFFFF]/);
+    expect(xml).toContain("abcmidxyz");
 
     // Verify with Python XML 1.0 parser if python3 is present
     const pyCheck = spawnSync("python3", ["-c", "import sys, xml.etree.ElementTree as ET; ET.fromstring(sys.stdin.read()); print('XML_OK')"], {

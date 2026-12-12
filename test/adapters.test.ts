@@ -422,6 +422,34 @@ describe("adapters/clean-room-drift admit-grammar crosswalk (A06 tripwires)", ()
     expect(isGgenDryRunCmd(["ggen", "sync", "run", "--dry-run", "--format", "json"])).toBe(true);
   });
 
+  test("falsifier: igniter task name is EXACT equality — sibling task names never admit (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-09: the task slot used a substring scan
+    // (`unwrapped[1].includes("ggen_igniter")`) while the law comment declared an
+    // EXACT grammar — so `mix ggen_igniter --check` (umbrella task) or a sibling
+    // like `mix ggen_igniter.sync_quiet --check` that skips/softens the check would
+    // fabricate a whole-repo clean under this gate's exit-0 verdict. Only the exact
+    // admitted task `ggen_igniter.sync` may sit at argv[1].
+    for (const cmd of [
+      ["mix", "ggen_igniter", "--check"], // umbrella task, not the sync check
+      ["mix", "ggen_igniter.sync_quiet", "--check"], // softened sibling
+      ["mix", "ggen_igniter.syncX", "--check"], // suffix superset
+      ["mix", "xggen_igniter.sync", "--check"], // prefix superset
+      ["mix", "other.ggen_igniter.sync", "--check"] // namespaced sibling
+    ]) {
+      expect(isIgniterCheckCmd(cmd)).toBe(false);
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "clean", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.exitCode).toBe(1);
+      expect(v.diagnostics.join(" ")).toMatch(/unadmitted sync cmd/);
+    }
+    // Non-vacuity twin: the exact task (env-wrapped / path'd) still admits.
+    expect(isIgniterCheckCmd(["mix", "ggen_igniter.sync", "--check"])).toBe(true);
+    expect(isIgniterCheckCmd(["env", "MIX_ENV=prod", "mix", "ggen_igniter.sync", "--check"])).toBe(
+      true
+    );
+    expect(isIgniterCheckCmd(["/usr/local/bin/mix", "ggen_igniter.sync", "--check"])).toBe(true);
+  });
+
   test("falsifier: multi-line / CR-boundary git inside sh -c hits the fallacy crosswalk (A06 tripwire)", () => {
     // Witnessed A06 probe 2026-12-08: the crosswalk regex's `\s` boundary class must
     // keep covering \n / \r — git on its own line of a multi-line script, or after a
@@ -475,6 +503,67 @@ describe("adapters/clean-room-drift admit-grammar crosswalk (A06 tripwires)", ()
     expect(v.exitCode).toBe(1);
     expect(v.noopStub).toBeUndefined();
     expect(v.diagnostics.join(" ")).toMatch(/unadmitted sync cmd/);
+  });
+
+  test("falsifier: env separate-value flags (-u/--unset) consume their value token (A06 tripwire)", () => {
+    // Witnessed A06 probe 2026-12-10 (clean-room-drift.ts:47-54): `env -u FOO git diff`
+    // previously unwrapped to ["FOO","git","diff"] — the value token masqueraded as the
+    // binary, demoting the git fallacy to a generic unadmitted refusal and false-refusing
+    // lawful `env -u NAME mix ggen_igniter.sync --check` checks. Attached forms
+    // (-uNAME, --unset=NAME) stay single-token skips.
+    const gitCmd = ["env", "-u", "FOO", "git", "diff"];
+    expect(isGitSyncCmd(gitCmd)).toBe(true);
+    const v = evaluateCleanRoomDrift(gitCmd, { status: 0, stdout: "", stderr: "" });
+    expect(v.kind).toBe("refuse");
+    expect(v.diagnostics.join(" ")).toMatch(/git\* sync cmd is the clean-room fallacy/);
+
+    // Lawful class: the same unwrap must not false-refuse the admitted igniter grammar.
+    expect(isIgniterCheckCmd(["env", "-u", "FOO", "mix", "ggen_igniter.sync", "--check"])).toBe(true);
+    expect(isIgniterCheckCmd(["env", "--unset", "FOO", "mix", "ggen_igniter.sync", "--check"])).toBe(true);
+
+    // Attached forms are self-contained: still crosswalk to git after the skip.
+    expect(isGitSyncCmd(["env", "-uFOO", "git", "diff"])).toBe(true);
+    expect(isGitSyncCmd(["env", "--unset=FOO", "git", "diff"])).toBe(true);
+
+    // Overshoot (missing value) slices past the end ⇒ empty tail ⇒ LOUD_SKIP
+    // (default-deny: never admit, never pass) — not a fake-clean, not a pass.
+    const v2 = evaluateCleanRoomDrift(["env", "-u"], { status: 0, stdout: "", stderr: "" });
+    expect(v2.kind).toBe("loud_skip");
+    expect(v2.exitCode).toBe(3);
+    expect(v2.noopStub).toBe(true);
+  });
+
+  test("falsifier: repeated env wrappers and case/path variants still hit the git crosswalk (A06 tripwire)", () => {
+    // clean-room-drift.ts:67-70: `env env git diff` (and `env FOO=1 env git …`) must
+    // reach the git crosswalk, not fall through to a misdiagnosed unadmitted refusal.
+    // Case-insensitive FS: GIT/Git basename is real git and deserves the fallacy law.
+    for (const cmd of [
+      ["env", "env", "git", "diff"],
+      ["env", "FOO=1", "env", "git", "diff"],
+      ["env", "GIT_DIR=/tmp", "/usr/bin/GIT", "diff"],
+      ["Git", "status"]
+    ]) {
+      expect(isGitSyncCmd(cmd)).toBe(true);
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.diagnostics.join(" ")).toMatch(/git\* sync cmd is the clean-room fallacy/);
+    }
+  });
+
+  test("falsifier: combined shell-flag clusters carrying -c stay inside the script scan (A06 tripwire)", () => {
+    // clean-room-drift.ts:105-107: `-ec`/`-lc`/`-xc` clusters take the next argument as
+    // the inline script — git inside them must hit the fallacy crosswalk, not escape
+    // with a generic label; the diagnostic must name the actual law.
+    for (const cmd of [
+      ["sh", "-ec", "true; git diff --exit-code"],
+      ["bash", "-lc", "git status"],
+      ["zsh", "-xc", "git log"]
+    ]) {
+      expect(isGitSyncCmd(cmd)).toBe(true);
+      const v = evaluateCleanRoomDrift(cmd, { status: 0, stdout: "", stderr: "" });
+      expect(v.kind).toBe("refuse");
+      expect(v.diagnostics.join(" ")).toMatch(/git\* sync cmd is the clean-room fallacy/);
+    }
   });
 
   test("falsifier: env -- stop-token unwrap admits the exact igniter grammar (non-vacuity)", () => {

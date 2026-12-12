@@ -44,6 +44,26 @@ function basenameOf(bin: string): string {
   return bin.includes("/") ? bin.slice(bin.lastIndexOf("/") + 1) : bin;
 }
 
+/**
+ * env flags whose value is a SEPARATE argv token (`env -u NAME git …`). The unwrap
+ * must consume the value token with the flag, or the value masquerades as the
+ * binary: `env -u FOO git diff` previously unwrapped to ["FOO","git","diff"] —
+ * demoting the git fallacy to a generic unadmitted refusal and false-refusing
+ * lawful `env -u NAME mix ggen_igniter.sync --check` checks (witnessed A06 probe
+ * 2026-12-10). Attached forms (-uNAME, --unset=NAME) stay single-token skips.
+ */
+const ENV_FLAGS_WITH_SEPARATE_VALUE: ReadonlySet<string> = new Set([
+  "-u",
+  "--unset", // unset NAME
+  "-C",
+  "--chdir", // GNU: chdir DIR
+  "-f",
+  "--file", // GNU: read NAME=VALUE pairs from PATH
+  "-S",
+  "--split-string", // GNU: split S into words
+  "--argv0" // GNU: set argv[0]
+]);
+
 function unwrapEnvCmd(cmd: string[]): string[] {
   // Repeatedly strip `env` wrappers: `env env git diff` (and `env FOO=1 env git …`)
   // must hit the git crosswalk, not fall through to a misdiagnosed unadmitted refusal.
@@ -57,8 +77,14 @@ function unwrapEnvCmd(cmd: string[]): string[] {
         i += 1;
         break;
       }
-      if (tok.startsWith("-") || tok.includes("=")) {
-        i += 1;
+      if (tok.includes("=")) {
+        i += 1; // inline value (-X=v / KEY=v) — self-contained
+        continue;
+      }
+      if (tok.startsWith("-")) {
+        // Separate-value flags consume their value token too; overshoot (missing
+        // value) slices past the end ⇒ empty tail ⇒ default-deny, never admit.
+        i += ENV_FLAGS_WITH_SEPARATE_VALUE.has(tok) ? 2 : 1;
         continue;
       }
       break;
@@ -155,13 +181,16 @@ export function isIgniterCheckCmd(cmd: string[]): boolean {
   // EXACT grammar, not a token scan: the check has no proof payload (exit-0 alone is
   // the clean verdict), so any argv superset (extra flag, positional scope like
   // `--check lib/`, extra task argument) could alter or scope the check while still
-  // fabricating a whole-repo clean (witnessed A06 probe 2026-12-09). env/path wrappers
+  // fabricating a whole-repo clean (witnessed A06 probe 2026-12-09). The task name
+  // itself is exact equality too — a substring scan admitted task-name supersets
+  // (`mix ggen_igniter --check`, `mix ggen_igniter.sync_quiet --check`): a sibling
+  // task that skips or softens the check would fabricate a whole-repo clean under
+  // this gate's exit-0 verdict (witnessed A06 probe 2026-12-09). env/path wrappers
   // unwrap away; nothing else is admitted. The dry-run side is deliberately looser —
   // its pass is bound to the planned_writes proof payload, not the bare exit code.
   const unwrapped = unwrapEnvCmd(cmd);
   if (unwrapped.length !== 3 || basenameOf(unwrapped[0]!) !== "mix") return false;
-  if (!unwrapped[1]!.includes("ggen_igniter")) return false;
-  return unwrapped[2] === "--check";
+  return unwrapped[1] === "ggen_igniter.sync" && unwrapped[2] === "--check";
 }
 
 /** `ggen sync run --dry-run` (planned_writes JSON contract). */

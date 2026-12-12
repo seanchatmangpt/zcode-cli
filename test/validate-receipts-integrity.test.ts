@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -257,4 +257,62 @@ describe("ALOOP v1/v2 adapter", () => {
     expect(result.ok).toBe(true);
     expect(result.exitCode).toBe(0);
   }, 30_000); // live external validator subprocess (python3) — load-tolerant budget, assertions unchanged
+});
+
+// Zero-mock differential controls for the REAL sha oracle (defaultShaExists ->
+// `git cat-file -t`): omitting the options object routes walkIntegrity through
+// the module's genuine repository-object-store probe, never a stub. The admit
+// control harvests real 40-hex commits from the live committed receipt; the
+// refusal control witnesses the oracle's BOGUS_SHA firing — the gate must be
+// able to refuse or it validates nothing (anti-vacuity).
+describe("checkReceiptIntegrity real sha-oracle differential controls (defaultShaExists)", () => {
+  const liveReceipt = JSON.parse(
+    readFileSync(
+      join(import.meta.dir, "..", "receipts", "v26.9.23", "ZCODE-26923-01.json"),
+      "utf8",
+    ),
+  ) as { identity?: { subject_sha?: string; base_sha?: string } };
+  const realSubjectSha = liveReceipt.identity?.subject_sha ?? "";
+  const realBaseSha = liveReceipt.identity?.base_sha ?? "";
+
+  test("real oracle admits a receipt whose SHAs are genuine commits in this repository", () => {
+    // Guard the guard: anchors must be format-valid before the oracle runs.
+    expect(realSubjectSha).toMatch(/^[0-9a-f]{40}$/);
+    expect(realBaseSha).toMatch(/^[0-9a-f]{40}$/);
+    const raw = JSON.stringify({
+      identity: {
+        subject: "zero-mock admit control",
+        repo: ".",
+        subject_sha: realSubjectSha,
+        base_sha: realBaseSha,
+      },
+      standing: { value: "PARTIAL_ALIVE", derived_from: "real git object database" },
+      replay: {
+        commands: [
+          { cmd: "bun test test/validate-receipts-integrity.test.ts", exit: 0 },
+        ],
+      },
+    });
+    // No options injection: the real defaultShaExists decides.
+    expect(checkReceiptIntegrity("zero-mock-admit.json", { raw })).toEqual([]);
+  });
+
+  test("real oracle refuses a format-valid 40-hex that is not a commit in this repository", () => {
+    const fabricated = "0123456789abcdef0123456789abcdef01234567";
+    const raw = JSON.stringify({
+      identity: {
+        subject: "zero-mock refusal control",
+        repo: ".",
+        subject_sha: realSubjectSha,
+        base_sha: fabricated,
+      },
+      standing: { value: "PARTIAL_ALIVE", derived_from: "fabricated sha" },
+      replay: { commands: [{ cmd: "true", exit: 0 }] },
+    });
+    const findings = checkReceiptIntegrity("zero-mock-refuse.json", { raw });
+    const bogus = findings.filter((f) => f.rule === "BOGUS_SHA");
+    expect(bogus).toHaveLength(1);
+    expect(bogus[0]!.detail).toContain(fabricated);
+    expect(bogus[0]!.detail).toContain("is not a commit in this repository");
+  });
 });

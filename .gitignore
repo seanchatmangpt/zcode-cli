@@ -28,3 +28,7 @@ workflow.ocel.json
 powl-tree.json
 replay-conformance.json
 dist/
+
+# save pass 2026-12-11: patterns the repo markers imply and no tracked file matches
+*.swp
+.env

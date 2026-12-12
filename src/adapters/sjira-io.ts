@@ -37,18 +37,19 @@ import type {
 export const MIN_GGEN_HANDS_FREE_ANCESTOR = "fd4f99bbd4971fb1ca5a0f3a3a2382aaba32261e";
 
 /**
- * Pessimistic standings that cap ledger admission (standing honesty: no
- * promotion through recordOutcome). BUILD_BROKEN is a raw executor outcome not
- * yet in types.ts Standing; receipts cross the seam as JSON strings, so the
- * cap stays live at runtime even while the TS union lags. Widening Standing
- * must never launder BUILD_BROKEN through recordOutcome as ALIVE.
+ * Standing honesty: no promotion through recordOutcome. The gate is a positive
+ * ALLOWLIST — only these three standings may reach the honest egress path.
+ * Everything else caps pessimistically, so a raw executor outcome outside the
+ * types.ts Standing union (receipts cross the seam as JSON strings;
+ * BUILD_BROKEN was the witnessed instance) can never be laundered into an
+ * ALIVE ledger row — the enumerated-denylist form silently admitted any
+ * future/untyped standing into the optimistic branch (witnessed A11 probe
+ * 2026-12-10: standing "PARTIAL_BROKEN" produced a ledger row ALIVE/ALIVE).
  */
-const PESSIMISTIC_CAP_STANDINGS: ReadonlySet<string> = new Set([
-  "BLOCKED",
-  "UNSUPPORTED",
-  "REFUSED",
-  "TIMED_OUT",
-  "BUILD_BROKEN"
+const HONEST_LEDGER_ADMITTABLE_STANDINGS: ReadonlySet<string> = new Set([
+  "ALIVE",
+  "PARTIAL_ALIVE",
+  "UNVERIFIED"
 ]);
 
 export interface SjiraIoAdapterOptions {
@@ -178,20 +179,14 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
     let entry: SjiraLedgerEntry;
 
     // Pessimistic standing is authoritative for ledger admission (types.ts
-    // TransitionReceipt.standing): REFUSED / TIMED_OUT / BUILD_BROKEN must cap the
-    // ledger like BLOCKED / UNSUPPORTED — a raw pre-court outcome "ALIVE" may never
-    // overwrite them (standing honesty: no promotion through the recordOutcome seam).
+    // TransitionReceipt.standing): default-closed allowlist — a receipt whose
+    // standing is not provably honest (ALIVE / PARTIAL_ALIVE / UNVERIFIED) caps
+    // the ledger. REFUSED / TIMED_OUT / BUILD_BROKEN / BLOCKED / UNSUPPORTED /
+    // UNKNOWN and any foreign/untyped raw outcome take the capped branch — a
+    // raw pre-court "ALIVE" outcome may never overwrite a pessimistic standing
+    // (standing honesty: no promotion through the recordOutcome seam).
     const standing = receipt.standing;
-    const capped =
-      PESSIMISTIC_CAP_STANDINGS.has(standing) ||
-      // UNKNOWN final standing is non-confirmable: a raw pre-court ALIVE outcome
-      // must never be laundered into a ledger ALIVE row through
-      // resolveHonestStanding's UNKNOWN→ALIVE fresh-run path (types.ts: standing
-      // is authoritative for ledger admission). Recorded pessimistically —
-      // UNVERIFIED outcome, authoritative standing UNKNOWN (optimism rank
-      // UNKNOWN(2) < UNVERIFIED(3), so the ledger never claims more than the
-      // receipt proved).
-      standing === "UNKNOWN";
+    const capped = !HONEST_LEDGER_ADMITTABLE_STANDINGS.has(standing);
     if (capped) {
       const outcome: SjiraTransitionOutcome =
         standing === "TIMED_OUT"

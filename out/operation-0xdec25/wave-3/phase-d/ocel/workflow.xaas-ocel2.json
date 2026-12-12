@@ -59,14 +59,14 @@
       "id": "wf:operation-0xdec25-wave-3",
       "type": "Workflow",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       }
     },
     {
       "id": "art:A18",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
         {
@@ -83,25 +83,9 @@
       "id": "art:A19",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "RUNNING"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-3",
           "qualifier": "part_of"
@@ -112,7 +96,7 @@
       "id": "art:A20",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "RUNNING"
       },
       "relationships": [
         {
@@ -126,7 +110,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-09T19:48:21.780Z",
+      "time": "2026-12-11T22:57:40.626Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
         "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
@@ -146,7 +130,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-09T19:48:21.783Z",
+      "time": "2026-12-11T22:57:40.631Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
         "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
@@ -166,7 +150,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-09T19:48:21.784Z",
+      "time": "2026-12-11T22:57:40.637Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
         "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
@@ -186,73 +170,11 @@
     {
       "id": "e_00004",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:51:03.237Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "old_wip": "4",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A19:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00005",
-      "type": "transition_completed",
-      "time": "2026-12-09T19:51:17.310Z",
-      "attributes": {
-        "transition": "__powl_t_act_A20_13",
-        "service_ms": "175526",
-        "wip": "2",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0000",
-        "rho": "87763.0000",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A20",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00006",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:51:17.310Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A19",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00007",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:51:35.806Z",
+      "time": "2026-12-11T23:02:42.846Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
-        "old_wip": "2",
-        "new_wip": "1",
+        "old_wip": "4",
+        "new_wip": "2",
         "reason": "transport_timeout_md",
         "signature": "A18:transport_backpressure"
       },
@@ -264,9 +186,27 @@
       ]
     },
     {
-      "id": "e_00008",
+      "id": "e_00005",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:56:17.895Z",
+      "time": "2026-12-11T23:02:42.866Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "old_wip": "2",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A20:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "wip_backoff",
+      "time": "2026-12-11T23:02:43.128Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
         "old_wip": "1",
@@ -282,9 +222,9 @@
       ]
     },
     {
-      "id": "e_00009",
+      "id": "e_00007",
       "type": "transition_fired",
-      "time": "2026-12-09T19:56:17.895Z",
+      "time": "2026-12-11T23:02:48.256Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
         "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
@@ -302,17 +242,14 @@
       ]
     },
     {
-      "id": "e_00010",
-      "type": "transition_completed",
-      "time": "2026-12-09T20:01:05.210Z",
+      "id": "e_00008",
+      "type": "transition_refused",
+      "time": "2026-12-11T23:06:14.224Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
-        "service_ms": "287315",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.1167",
-        "rho": "1.5398",
-        "lambda_alive": "0.0000"
+        "reason": "(node:51716) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn execution failed (traceId: c053b80b-f946-41e7-b399-43b69eaf1136)",
+        "signature": "(node:51716) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn execution failed (traceId: c053b80b-f946-41e7-b399-43b69eaf1136)",
+        "detail": "(node:51716) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn execution failed (traceId: c053b80b-f946-41e7-b399-43b69eaf1136)"
       },
       "relationships": [
         {
@@ -321,127 +258,7 @@
         },
         {
           "objectId": "art:A18",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00011",
-      "type": "transition_fired",
-      "time": "2026-12-09T20:01:05.211Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A19",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00012",
-      "type": "wip_backoff",
-      "time": "2026-12-09T20:05:45.197Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A19:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00013",
-      "type": "transition_fired",
-      "time": "2026-12-09T20:06:05.201Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A19",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00014",
-      "type": "wip_backoff",
-      "time": "2026-12-09T20:11:05.755Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A19:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00015",
-      "type": "transition_fired",
-      "time": "2026-12-09T20:11:35.757Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A19",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00016",
-      "type": "transition_completed",
-      "time": "2026-12-09T20:15:55.504Z",
-      "attributes": {
-        "transition": "__powl_t_act_A19_10",
-        "service_ms": "259747",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0585",
-        "rho": "1.1449",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A19",
-          "qualifier": "verifies"
+          "qualifier": "blocks"
         }
       ]
     }

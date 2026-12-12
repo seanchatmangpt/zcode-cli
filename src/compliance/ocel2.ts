@@ -2001,7 +2001,10 @@ export function validateOcel2(
   return { ok: errors.length === 0, errors, warnings };
 }
 
-const XML_STRIP_CLASS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/gu;
+// XML 1.0 Char excludes C0 controls (except tab/LF/CR), the noncharacter blocks
+// U+FDD0..U+FDEF, and U+FFFE/U+FFFF — a serialized log containing any of these is
+// rejected by strict XML parsers, so strip the full class before escaping.
+const XML_STRIP_CLASS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFDD0-\uFDEF\uFFFE\uFFFF]/gu;
 
 function escapeXml(value: string): string {
   // Strip XML 1.0 disallowed control/noncharacter code points before escaping
@@ -2132,6 +2135,7 @@ function unescapeXml(value: string): string {
           cp <= 0x10ffff &&
           cp !== 0xfffe &&
           cp !== 0xffff &&
+          !(cp >= 0xfdd0 && cp <= 0xfdef) &&
           (cp >= 0x20 || cp === 0x09 || cp === 0x0a || cp === 0x0d) &&
           !(cp >= 0xd800 && cp <= 0xdfff);
         if (!xml1Legal) {
@@ -2424,6 +2428,44 @@ function sqliteDeclToOcel2Type(decl: string): Ocel2AttributeType {
   return "string";
 }
 
+// SQLite identifiers are case-insensitive: an attribute whose name case-insensitively
+// collides with a reserved projection column or with a sibling attribute cannot live in
+// the single-row projection — INSERT would silently drop or rewrite it (witnessed:
+// INSERT INTO t(a,"a") keeps the first value; INSERT INTO t(ocel_id,"OCEL_ID") discards
+// the attribute). Such entities overflow wholesale into the zcode_ocel_*_attr_multi
+// tables instead, keeping exportOcel2Sqlite -> importOcel2Sqlite lossless.
+const SQLITE_EVENT_RESERVED_COLS: ReadonlySet<string> = new Set(["ocel_id", "ocel_time"]);
+const SQLITE_OBJECT_RESERVED_COLS: ReadonlySet<string> = new Set([
+  "ocel_id",
+  "ocel_time",
+  "ocel_changed_field"
+]);
+
+function projectableAttrNames(
+  attributes: readonly { name: string }[],
+  reserved: ReadonlySet<string>
+): string[] {
+  const seenLower = new Set<string>();
+  const kept: string[] = [];
+  for (const a of attributes) {
+    const key = a.name.toLowerCase();
+    if (reserved.has(key) || seenLower.has(key)) continue;
+    seenLower.add(key);
+    kept.push(a.name);
+  }
+  return kept;
+}
+
+function sqliteProjectableAttrColumns(
+  attributes: readonly Ocel2AttributeSchema[],
+  reserved: ReadonlySet<string>
+): string {
+  const typeByName = new Map(attributes.map((a) => [a.name, a.type]));
+  return projectableAttrNames(attributes, reserved)
+    .map((name) => `${quoteSqlIdent(name)} ${ocel2TypeToSqliteDecl(String(typeByName.get(name)))}`)
+    .join(", ");
+}
+
 export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
   const check = validateOcel2(doc);
   if (!check.ok) {
@@ -2471,20 +2513,35 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
         attr_value TEXT NOT NULL,
         PRIMARY KEY (ocel_event_id, attr_seq)
       );
+      CREATE TABLE IF NOT EXISTS zcode_ocel_object_attr_multi (
+        ocel_object_id TEXT NOT NULL REFERENCES object(ocel_id),
+        attr_seq INTEGER NOT NULL,
+        attr_name TEXT NOT NULL,
+        attr_time TEXT NOT NULL,
+        attr_value TEXT NOT NULL,
+        PRIMARY KEY (ocel_object_id, attr_seq)
+      );
     `);
 
     const usedEventMaps = new Set<string>();
-    const eventTypeMap = new Map<string, { mapName: string; schema: Ocel2TypeSchema }>();
+    const eventTypeMap = new Map<
+      string,
+      { mapName: string; schema: Ocel2TypeSchema; projected: ReadonlySet<string> }
+    >();
     const insertEventMapStmt = db.prepare(
       "INSERT INTO event_map_type (ocel_type, ocel_type_map) VALUES (?, ?)"
     );
     for (const et of doc.eventTypes) {
       const mapName = makeSqliteTypeMapName(et.name, usedEventMaps);
-      eventTypeMap.set(et.name, { mapName, schema: et });
+      eventTypeMap.set(et.name, {
+        mapName,
+        schema: et,
+        projected: new Set(
+          projectableAttrNames(et.attributes, SQLITE_EVENT_RESERVED_COLS).map((n) => n.toLowerCase())
+        )
+      });
       insertEventMapStmt.run(et.name, mapName);
-      const attrCols = et.attributes
-        .map((a) => `${quoteSqlIdent(a.name)} ${ocel2TypeToSqliteDecl(String(a.type))}`)
-        .join(", ");
+      const attrCols = sqliteProjectableAttrColumns(et.attributes, SQLITE_EVENT_RESERVED_COLS);
       const tableIdent = quoteSqlIdent(`event_${mapName}`);
       db.exec(
         `CREATE TABLE ${tableIdent} (ocel_id TEXT PRIMARY KEY, ocel_time TEXT NOT NULL${attrCols ? `, ${attrCols}` : ""})`
@@ -2492,17 +2549,24 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
     }
 
     const usedObjectMaps = new Set<string>();
-    const objectTypeMap = new Map<string, { mapName: string; schema: Ocel2TypeSchema }>();
+    const objectTypeMap = new Map<
+      string,
+      { mapName: string; schema: Ocel2TypeSchema; projected: ReadonlySet<string> }
+    >();
     const insertObjectMapStmt = db.prepare(
       "INSERT INTO object_map_type (ocel_type, ocel_type_map) VALUES (?, ?)"
     );
     for (const ot of doc.objectTypes) {
       const mapName = makeSqliteTypeMapName(ot.name, usedObjectMaps);
-      objectTypeMap.set(ot.name, { mapName, schema: ot });
+      objectTypeMap.set(ot.name, {
+        mapName,
+        schema: ot,
+        projected: new Set(
+          projectableAttrNames(ot.attributes, SQLITE_OBJECT_RESERVED_COLS).map((n) => n.toLowerCase())
+        )
+      });
       insertObjectMapStmt.run(ot.name, mapName);
-      const attrCols = ot.attributes
-        .map((a) => `${quoteSqlIdent(a.name)} ${ocel2TypeToSqliteDecl(String(a.type))}`)
-        .join(", ");
+      const attrCols = sqliteProjectableAttrColumns(ot.attributes, SQLITE_OBJECT_RESERVED_COLS);
       const tableIdent = quoteSqlIdent(`object_${mapName}`);
       db.exec(
         `CREATE TABLE ${tableIdent} (ocel_id TEXT NOT NULL, ocel_time TEXT NOT NULL, ocel_changed_field TEXT${attrCols ? `, ${attrCols}` : ""})`
@@ -2520,12 +2584,39 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
       }
       const entry = objectTypeMap.get(obj.type);
       if (entry && obj.attributes.length > 0) {
-        const tableIdent = quoteSqlIdent(`object_${entry.mapName}`);
+        // Same projection law as events: reserved names and case-insensitive collisions
+        // cannot live in the typed projection (a case variant resolves to the wrong
+        // column, an exact duplicate keeps only the first value), so any non-projectable
+        // attribute overflows the object's FULL attribute history into
+        // zcode_ocel_object_attr_multi (seq = original index) for wholesale restore.
+        const seenLower = new Set<string>();
+        const projectedAttrs: Ocel2ObjectAttribute[] = [];
+        let needsOverflow = false;
         for (const attr of obj.attributes) {
-          const colIdent = quoteSqlIdent(attr.name);
-          db.prepare(
-            `INSERT INTO ${tableIdent} (ocel_id, ocel_time, ocel_changed_field, ${colIdent}) VALUES (?, ?, ?, ?)`
-          ).run(obj.id, attr.time, attr.name, attr.value);
+          const key = attr.name.toLowerCase();
+          if (SQLITE_OBJECT_RESERVED_COLS.has(key) || !entry.projected.has(key) || seenLower.has(key)) {
+            needsOverflow = true;
+            continue;
+          }
+          seenLower.add(key);
+          projectedAttrs.push(attr);
+        }
+        if (needsOverflow) {
+          const insertMultiStmt = db.prepare(
+            "INSERT INTO zcode_ocel_object_attr_multi (ocel_object_id, attr_seq, attr_name, attr_time, attr_value) VALUES (?, ?, ?, ?, ?)"
+          );
+          for (let idx = 0; idx < obj.attributes.length; idx++) {
+            const attr = obj.attributes[idx]!;
+            insertMultiStmt.run(obj.id, idx, attr.name, attr.time, attr.value);
+          }
+        } else {
+          const tableIdent = quoteSqlIdent(`object_${entry.mapName}`);
+          for (const attr of projectedAttrs) {
+            const colIdent = quoteSqlIdent(attr.name);
+            db.prepare(
+              `INSERT INTO ${tableIdent} (ocel_id, ocel_time, ocel_changed_field, ${colIdent}) VALUES (?, ?, ?, ?)`
+            ).run(obj.id, attr.time, attr.name, attr.value);
+          }
         }
       }
     }

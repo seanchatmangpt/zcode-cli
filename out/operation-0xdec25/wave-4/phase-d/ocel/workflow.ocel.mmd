@@ -1,8 +1,8 @@
 %% operation-0xdec25-wave-4
 flowchart LR
   subgraph Objects["OCEL 2.0 Objects"]
-    obj_wf_operation_0xdec25_wave_4["wf:operation-0xdec25-wave-4 (Workflow: ALIVE)"]
-    obj_art_A18["art:A18 (CyberneticElf: ALIVE)"]
+    obj_wf_operation_0xdec25_wave_4["wf:operation-0xdec25-wave-4 (Workflow: REFUSED)"]
+    obj_art_A18["art:A18 (CyberneticElf: REFUSED)"]
     obj_art_A19["art:A19 (CyberneticElf: ALIVE)"]
     obj_art_A20["art:A20 (CyberneticElf: ALIVE)"]
   end
@@ -28,11 +28,16 @@ flowchart LR
     ev_e_00019(["transition_fired"])
     ev_e_00020(["wip_backoff"])
     ev_e_00021(["transition_fired"])
-    ev_e_00022(["transition_completed"])
+    ev_e_00022(["wip_backoff"])
     ev_e_00023(["transition_fired"])
-    ev_e_00024(["transition_completed"])
+    ev_e_00024(["wip_backoff"])
     ev_e_00025(["transition_fired"])
     ev_e_00026(["transition_completed"])
+    ev_e_00027(["transition_fired"])
+    ev_e_00028(["transition_fired"])
+    ev_e_00029(["transition_completed"])
+    ev_e_00030(["retry_budget_exhausted"])
+    ev_e_00031(["transition_refused"])
   end
   ev_e_00001 --> ev_e_00002
   ev_e_00002 --> ev_e_00003
@@ -59,6 +64,11 @@ flowchart LR
   ev_e_00023 --> ev_e_00024
   ev_e_00024 --> ev_e_00025
   ev_e_00025 --> ev_e_00026
+  ev_e_00026 --> ev_e_00027
+  ev_e_00027 --> ev_e_00028
+  ev_e_00028 --> ev_e_00029
+  ev_e_00029 --> ev_e_00030
+  ev_e_00030 --> ev_e_00031
   ev_e_00001 -. "produces" .-> obj_art_A18
   ev_e_00002 -. "produces" .-> obj_art_A19
   ev_e_00003 -. "produces" .-> obj_art_A20
@@ -70,17 +80,22 @@ flowchart LR
   ev_e_00017 -. "produces" .-> obj_art_A19
   ev_e_00019 -. "produces" .-> obj_art_A18
   ev_e_00021 -. "produces" .-> obj_art_A19
-  ev_e_00022 -. "verifies" .-> obj_art_A19
   ev_e_00023 -. "produces" .-> obj_art_A18
-  ev_e_00024 -. "verifies" .-> obj_art_A18
-  ev_e_00025 -. "produces" .-> obj_art_A20
-  ev_e_00026 -. "verifies" .-> obj_art_A20
+  ev_e_00025 -. "produces" .-> obj_art_A19
+  ev_e_00026 -. "verifies" .-> obj_art_A19
+  ev_e_00027 -. "produces" .-> obj_art_A18
+  ev_e_00028 -. "produces" .-> obj_art_A20
+  ev_e_00029 -. "verifies" .-> obj_art_A20
+  ev_e_00030 -. "blocks" .-> obj_art_A18
+  ev_e_00031 -. "blocks" .-> obj_art_A18
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
+  obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
+  obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4
   obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_4

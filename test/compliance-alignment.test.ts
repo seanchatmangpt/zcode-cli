@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +10,7 @@ import {
   type ConformanceOcelDocLike,
   type WorkflowNetJson
 } from "../src/compliance/conformance.ts";
-import { executePowlWithTokenReplay, type PowlNode } from "../src/powl-ocel-orchestrator.ts";
+import { executePowlWithTokenReplay, type PowlNode, type TransitionExecutor } from "../src/powl-ocel-orchestrator.ts";
 
 function buildLinearWfNet(activities: readonly string[]): WorkflowNetJson {
   const places = [{ id: "p_0", objectType: "Workflow" }];
@@ -81,6 +82,22 @@ const NINE_STEPS = [
   "turn_completed",
   "session_closed"
 ];
+
+// Zero-mock TransitionExecutor: every activity spawns a real OS process
+// (`/usr/bin/true`, or `/usr/bin/false` for the named failing activity), mirroring
+// the production spawnSync wire — scenario outcomes are driven by actual process
+// exit codes, never synthetic literals.
+function realProcessExecutor(failActivityId?: string): TransitionExecutor {
+  return async (t) => {
+    // Absolute paths: the executor must not depend on the ambient PATH of the
+    // sandbox — a PATH miss would return status=null and flip scenario outcomes.
+    const proc = spawnSync(t.activityId === failActivityId ? "/usr/bin/false" : "/usr/bin/true", {
+      encoding: "utf8",
+      timeout: 10_000
+    });
+    return { ok: proc.status === 0, exitCode: proc.status ?? -1 };
+  };
+}
 
 describe("F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago)", () => {
   test("conforming 9-step linear trace yields alignmentCost=0, fitness=1, precision=1, all sync moves", () => {
@@ -266,11 +283,9 @@ describe("F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago)", 
         ]
       };
 
-      const res = await executePowlWithTokenReplay(
-        powl,
-        async () => ({ ok: true, exitCode: 0 }),
-        { outputDir: outDir }
-      );
+      const res = await executePowlWithTokenReplay(powl, realProcessExecutor(), {
+        outputDir: outDir
+      });
       expect(res.alignment.method).toBe("a_star_alignment");
       expect(res.alignment.alignmentCost).toBe(0);
       expect(res.alignment.fitness).toBe(1);
@@ -281,10 +296,8 @@ describe("F11 Optimal A* Trace Alignment & Escaping-Edges Precision (Chicago)", 
       expect(diskReceipt.alignment.alignmentCost).toBe(0);
       expect(diskReceipt.completionHeuristic.soundTermination).toBe(true);
 
-      // Refused run degrades A* alignment fitness < 1 with model_moves
-      const refused = await executePowlWithTokenReplay(powl, async (t) =>
-        t.activityId === "impl" ? { ok: false, exitCode: 1, detail: "impl failed" } : { ok: true, exitCode: 0 }
-      );
+      // Refused run (real `false` process on "impl") degrades A* alignment fitness < 1 with model_moves
+      const refused = await executePowlWithTokenReplay(powl, realProcessExecutor("impl"));
       expect(refused.alignment.fitness).toBeLessThan(1);
       expect(refused.alignment.modelMoves).toBeGreaterThanOrEqual(2);
     } finally {

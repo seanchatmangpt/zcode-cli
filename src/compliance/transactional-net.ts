@@ -47,7 +47,14 @@ export type TransactionalErrorCode =
   | "RETRY_BUDGET_EXHAUSTED"
   | "STEP_TIMEOUT"
   | "LIFECYCLE_TIMEOUT"
-  | "SILENT_CYCLE_DETECTED";
+  | "SILENT_CYCLE_DETECTED"
+  // Lifecycle refusal codes emitted by executeTransactionalLifecycle that were
+  // historically outside this union (refusal census: DEADLOCK/MISSING_STEP_HANDLER/
+  // STEP_REFUSED flowed into TransactionalLifecycleResult.refusalCode as bare strings).
+  // The union now IS the enforced vocabulary: failReturn and the result type narrow on it.
+  | "DEADLOCK"
+  | "MISSING_STEP_HANDLER"
+  | "STEP_REFUSED";
 
 export class TransactionalRollbackError extends Error {
   readonly code: TransactionalErrorCode;
@@ -395,6 +402,47 @@ function walkWorkspaceFiles(
   return out;
 }
 
+/**
+ * Directories whose entire non-ignored subtree is empty (exactly the set the rollback
+ * prune pass would remove). Empty directories are invisible to the file manifest, so
+ * they are tracked separately: rollback must preserve snapshot-time empty dirs and
+ * remove step-created ones (exact pre-state fidelity).
+ */
+function collectPruneEmptyDirs(
+  rootDir: string,
+  shouldIgnore: (relPath: string, name: string) => boolean
+): Set<string> {
+  const empty = new Set<string>();
+  const walk = (dir: string): boolean => {
+    let hasContent = false;
+    let entries: import("node:fs").Dirent[];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return true; // unreadable: treat as content, never report as prunable
+    }
+    for (const ent of entries) {
+      const abs = join(dir, ent.name);
+      if (shouldIgnore(relative(rootDir, abs), ent.name)) {
+        hasContent = true;
+        continue;
+      }
+      if (ent.isDirectory() && !ent.isSymbolicLink()) {
+        if (walk(abs)) hasContent = true;
+      } else {
+        hasContent = true;
+      }
+    }
+    if (!hasContent) {
+      const rel = relative(rootDir, dir);
+      if (rel.length > 0) empty.add(rel);
+    }
+    return hasContent;
+  };
+  walk(rootDir);
+  return empty;
+}
+
 function isGitRepository(workspaceDir: string): boolean {
   try {
     const out = execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
@@ -550,6 +598,8 @@ export function captureWorkspaceSnapshot(
   const useGitCleanRollback = isGit && wasCleanBefore && headSha !== null;
 
   const files = walkWorkspaceFiles(absWorkspace, shouldIgnore);
+  // Empty dirs never appear in the file manifest; track them for exact restore fidelity.
+  const snapshotEmptyDirs = collectPruneEmptyDirs(absWorkspace, shouldIgnore);
   const manifest = new Map<string, WorkspaceManifestEntry>();
 
   const sortedEntries = [...files.entries()].sort(([a], [b]) => a.localeCompare(b));
@@ -613,6 +663,13 @@ export function captureWorkspaceSnapshot(
         return true;
       }
     }
+    // Empty-directory fidelity: a step that deletes a snapshot-time empty dir or
+    // creates a new one leaves no file-manifest trace.
+    const currentEmptyDirs = collectPruneEmptyDirs(absWorkspace, shouldIgnore);
+    if (currentEmptyDirs.size !== snapshotEmptyDirs.size) return true;
+    for (const rel of snapshotEmptyDirs) {
+      if (!currentEmptyDirs.has(rel)) return true;
+    }
     return false;
   };
 
@@ -665,7 +722,16 @@ export function captureWorkspaceSnapshot(
     }
 
     const gitMetaDirty = isGitMetaDirty();
-    const dirty = expectedFilesRemoved > 0 || expectedFilesRestored > 0 || gitMetaDirty;
+    // Empty-dir fidelity participates in dirtiness (see collectPruneEmptyDirs).
+    const currentEmptyDirs = collectPruneEmptyDirs(absWorkspace, shouldIgnore);
+    const emptyDirsChanged =
+      currentEmptyDirs.size !== snapshotEmptyDirs.size ||
+      [...snapshotEmptyDirs].some((rel) => !currentEmptyDirs.has(rel));
+    const dirty =
+      expectedFilesRemoved > 0 ||
+      expectedFilesRestored > 0 ||
+      gitMetaDirty ||
+      emptyDirsChanged;
     if (dirty && !rollbackOnDirty) {
       throw new TransactionalRollbackError(
         "DIRTY_TIMEOUT_REFUSED",
@@ -764,7 +830,8 @@ export function captureWorkspaceSnapshot(
       filesRemoved = Math.max(expectedFilesRemoved, fsRemoved);
       filesRestored = Math.max(expectedFilesRestored, fsRestored);
 
-      // Prune empty directories left behind by deleted files
+      // Prune empty directories left behind by deleted files, preserving snapshot-time
+      // empty dirs (exact pre-state fidelity — see collectPruneEmptyDirs).
       const pruneEmptyDirs = (dir: string): boolean => {
         const entries = readdirSync(dir, { withFileTypes: true });
         let hasContent = false;
@@ -776,7 +843,7 @@ export function captureWorkspaceSnapshot(
             continue;
           }
           if (ent.isDirectory() && !ent.isSymbolicLink()) {
-            if (!pruneEmptyDirs(abs)) {
+            if (!pruneEmptyDirs(abs) && !snapshotEmptyDirs.has(rel)) {
               rmSync(abs, { recursive: true, force: true });
             } else {
               hasContent = true;
@@ -788,6 +855,14 @@ export function captureWorkspaceSnapshot(
         return hasContent;
       };
       pruneEmptyDirs(absWorkspace);
+      // git clean -fd and file pruning delete untracked empty dirs; restore snapshot-time
+      // empty dirs so the post-rollback tree matches the snapshot byte-for-byte.
+      for (const rel of snapshotEmptyDirs) {
+        const abs = join(absWorkspace, rel);
+        if (!existsSync(abs)) {
+          mkdirSync(abs, { recursive: true });
+        }
+      }
 
       // Post-rollback integrity verification
       if (isDirty()) {
@@ -885,7 +960,7 @@ export interface TransactionalRollbackContext {
 export interface TransactionalLifecycleResult {
   ok: boolean;
   standing: "ALIVE" | "REFUSED" | "BLOCKED";
-  refusalCode?: string;
+  refusalCode?: TransactionalErrorCode;
   errorDetail?: string;
   rolledBackCount: number;
   compensatedCount: number;
@@ -1121,7 +1196,7 @@ export async function executeTransactionalLifecycle(
 
   const failReturn = async (
     standing: "REFUSED" | "BLOCKED",
-    refusalCode: string,
+    refusalCode: TransactionalErrorCode,
     errorDetail: string,
     errToThrow?: unknown,
     opts?: { skipLiveWriterUnwind?: boolean }
@@ -1190,10 +1265,14 @@ export async function executeTransactionalLifecycle(
           rolledBackCount += 1;
           events.push(rb.event);
         } catch (rbErr) {
+          // Typed refusal code in the event stream mirrors the sibling per-step
+          // rollback-failure path: a lifecycle savepoint that refuses
+          // DIRTY_TIMEOUT_REFUSED must not collapse to ROLLBACK_FAILED in OCEL.
+          const rbCode = rbErr instanceof TransactionalRollbackError ? rbErr.code : "ROLLBACK_FAILED";
           const rbMsg = rbErr instanceof Error ? rbErr.message : String(rbErr);
           pushEvent("transition_refused", [
             { name: "transition", value: "__lifecycle__" },
-            { name: "reason", value: "ROLLBACK_FAILED" },
+            { name: "reason", value: rbCode },
             { name: "detail", value: rbMsg }
           ]);
         } finally {
@@ -1261,7 +1340,14 @@ export async function executeTransactionalLifecycle(
     const spec = resolveStepSpec(steps, t);
     if (!spec) {
       const msg = `No step handler configured for transition "${t.id}" (${t.activityId ?? t.label})`;
-      pushEvent("transition_refused", [{ name: "transition", value: t.id }, { name: "detail", value: msg }]);
+      // Typed reason in the event stream mirrors every sibling refusal (DEADLOCK,
+      // LIFECYCLE_TIMEOUT, STEP_REFUSED, ROLLBACK_FAILED): a consumer filtering
+      // lifecycle refusal events by `reason` must not silently miss this class.
+      pushEvent("transition_refused", [
+        { name: "transition", value: t.id },
+        { name: "reason", value: "MISSING_STEP_HANDLER" },
+        { name: "detail", value: msg }
+      ]);
       return await failReturn("BLOCKED", "MISSING_STEP_HANDLER", msg);
     }
 
@@ -1371,7 +1457,11 @@ export async function executeTransactionalLifecycle(
     if (!canRetryFlag) {
       for (const p of net.preIndices[ti]!) marking[p]! += 1;
       const msg = outcome?.detail ?? `Non-retryable failure on "${t.id}"`;
-      pushEvent("transition_refused", [{ name: "transition", value: t.id }, { name: "detail", value: msg }]);
+      pushEvent("transition_refused", [
+        { name: "transition", value: t.id },
+        { name: "reason", value: "STEP_REFUSED" },
+        { name: "detail", value: msg }
+      ]);
       return await failReturn("REFUSED", "STEP_REFUSED", msg);
     }
 

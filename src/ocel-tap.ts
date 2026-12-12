@@ -598,6 +598,11 @@ export function parseDualLogJoinManifest(raw: unknown): DualLogJoinManifest | un
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   if (r.schema !== DUAL_LOG_JOIN_SCHEMA) return undefined;
+  // Fail-closed reader parity with the write gate (writeDualLogJoinManifest):
+  // a hand-crafted sidecar whose lease fields carry unredacted secrets/PII
+  // refuses at parse — readers never launder a secretful manifest back into
+  // the process (A13 audit 0xDEC25).
+  if (containsUnredactedSecretsOrPii(JSON.stringify(r), defaultLeaseRedactOptions)) return undefined;
   const stream_ocel = typeof r.stream_ocel === "string" ? r.stream_ocel.trim() : "";
   const gall_ocel = typeof r.gall_ocel === "string" ? r.gall_ocel.trim() : "";
   const work_order_iri = typeof r.work_order_iri === "string" ? r.work_order_iri.trim() : "";
@@ -638,7 +643,12 @@ export function readDualLogJoinManifest(dir: string, epochId: string): DualLogJo
   const path = join(dir, dualLogJoinBasename(epochId));
   if (!existsSync(path)) return undefined;
   try {
-    return parseDualLogJoinManifest(JSON.parse(readFileSync(path, "utf8")) as unknown);
+    const manifest = parseDualLogJoinManifest(JSON.parse(readFileSync(path, "utf8")) as unknown);
+    // Filename scrubbing collapses distinct epochs (`a/b` → `a_b`), so the
+    // stored manifest must self-identify as the requested epoch — a mismatch
+    // is a fabricated join lookup, not a witness (A13 audit 0xDEC25).
+    if (!manifest || manifest.epoch_id !== sanitizeLeaseIdentityString(epochId)) return undefined;
+    return manifest;
   } catch {
     return undefined;
   }

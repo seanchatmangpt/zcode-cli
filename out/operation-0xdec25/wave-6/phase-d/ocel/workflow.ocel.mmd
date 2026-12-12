@@ -12,19 +12,31 @@ flowchart LR
     ev_e_00003(["transition_fired"])
     ev_e_00004(["transition_completed"])
     ev_e_00005(["transition_completed"])
-    ev_e_00006(["transition_completed"])
+    ev_e_00006(["wip_backoff"])
+    ev_e_00007(["transition_fired"])
+    ev_e_00008(["wip_backoff"])
+    ev_e_00009(["transition_fired"])
+    ev_e_00010(["transition_completed"])
   end
   ev_e_00001 --> ev_e_00002
   ev_e_00002 --> ev_e_00003
   ev_e_00003 --> ev_e_00004
   ev_e_00004 --> ev_e_00005
   ev_e_00005 --> ev_e_00006
+  ev_e_00006 --> ev_e_00007
+  ev_e_00007 --> ev_e_00008
+  ev_e_00008 --> ev_e_00009
+  ev_e_00009 --> ev_e_00010
   ev_e_00001 -. "produces" .-> obj_art_A18
   ev_e_00002 -. "produces" .-> obj_art_A19
   ev_e_00003 -. "produces" .-> obj_art_A20
   ev_e_00004 -. "verifies" .-> obj_art_A19
   ev_e_00005 -. "verifies" .-> obj_art_A20
-  ev_e_00006 -. "verifies" .-> obj_art_A18
+  ev_e_00007 -. "produces" .-> obj_art_A18
+  ev_e_00009 -. "produces" .-> obj_art_A18
+  ev_e_00010 -. "verifies" .-> obj_art_A18
+  obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
+  obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A18 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A19 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A20 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6

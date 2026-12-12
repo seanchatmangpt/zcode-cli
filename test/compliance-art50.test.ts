@@ -18,6 +18,7 @@ import {
   extractMarkdownProvenanceHeader,
   formatGitProvenanceTrailer,
   snapshotWorkspaceFiles,
+  verifyProvenanceSidecarSeal,
   writeProvenanceSidecar
 } from "../src/compliance/disclosure.ts";
 import { Ocel2ComplianceBuilder, validateOcel2 } from "../src/compliance/ocel2.ts";
@@ -866,6 +867,98 @@ describe("F08: EU AI Act Art. 50(2) machine-readable provenance marking", () => 
       else process.env.ZCODE_OCEL = prevOcel;
       if (prevOcelDir === undefined) delete process.env.ZCODE_OCEL_DIR;
       else process.env.ZCODE_OCEL_DIR = prevOcelDir;
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("A09 audit (2026-12-10): verifyProvenanceSidecarSeal passes honest sidecars (with and without ocel_unrecorded_reason) and refuses every tamper variant", () => {
+    const root = mkdtempSync(join(tmpdir(), "zcode-prov-sealverifier-"));
+    try {
+      const wsDir = join(root, "ws");
+      mkdirSync(wsDir, { recursive: true });
+      writeFileSync(join(wsDir, "a.ts"), "export const a = 1;\n", "utf8");
+
+      // Honest sidecar sealed WITH ocel_unrecorded_reason (ERRC ELIMINATE shape)
+      const sealedWithReason = writeProvenanceSidecar({
+        sessionId: "sess_seal_reason",
+        workspaceDir: wsDir,
+        provider: "zai",
+        model: "glm-5.3",
+        profile: "art50-only",
+        ocelUnrecordedReason: "ocel_not_recorded",
+        modifiedSpans: [{ filePath: "a.ts" }],
+        timestamp: "2026-12-10T00:00:00.000Z"
+      });
+      const withReason = JSON.parse(readFileSync(sealedWithReason.sidecarPath, "utf8")) as Record<string, unknown>;
+
+      // Honest sidecar sealed WITHOUT the reason (recorded shape)
+      const sealedNoReason = writeProvenanceSidecar({
+        sessionId: "sess_seal_noreason",
+        workspaceDir: wsDir,
+        provider: "zai",
+        model: "glm-5.3",
+        profile: "art50-only",
+        ocelHeadHash: "a".repeat(64),
+        modifiedSpans: [{ filePath: "a.ts" }],
+        timestamp: "2026-12-10T00:00:00.000Z"
+      });
+      const noReason = JSON.parse(readFileSync(sealedNoReason.sidecarPath, "utf8")) as Record<string, unknown>;
+
+      // Honest documents verify ok (the ocel_unrecorded_reason canonical-form fix
+      // must accept exactly the shape writeProvenanceSidecar minted)
+      const honestReason = verifyProvenanceSidecarSeal(withReason);
+      expect(honestReason.ok).toBe(true);
+      expect(honestReason.errors).toEqual([]);
+      // Guard the guard: the sealed doc's seal is `unknown` off JSON.parse — the
+      // production verifier refuses non-string seals (disclosure.ts typeof gate),
+      // so the verdict comparison runs only against a proven string.
+      expect(typeof withReason.seal_sha256).toBe("string");
+      expect(honestReason.expectedSeal).toBe(withReason.seal_sha256 as string);
+      expect(verifyProvenanceSidecarSeal(noReason).ok).toBe(true);
+
+      // Tamper matrix: every mutation of persisted content must refuse.
+      const removeReason = structuredClone(withReason);
+      delete removeReason.ocel_unrecorded_reason;
+      const modifyReason = structuredClone(withReason);
+      modifyReason.ocel_unrecorded_reason = "ocel_channel_untappable";
+      const tamperSpan = structuredClone(withReason);
+      (tamperSpan.modified_spans as Array<{ sha256: string }>)[0]!.sha256 = "f".repeat(64);
+      const tamperSeal = structuredClone(withReason);
+      tamperSeal.seal_sha256 = "0".repeat(64);
+      const missingSeal = structuredClone(withReason);
+      delete missingSeal.seal_sha256;
+      const schemaDrift = structuredClone(withReason);
+      schemaDrift.schema_version = "9.9";
+      const addReasonToClean = structuredClone(noReason);
+      addReasonToClean.ocel_unrecorded_reason = "ocel_not_recorded";
+
+      for (const [name, doc] of [
+        ["remove ocel_unrecorded_reason", removeReason],
+        ["modify ocel_unrecorded_reason", modifyReason],
+        ["tampered span sha256", tamperSpan],
+        ["tampered seal_sha256", tamperSeal],
+        ["added reason to clean sidecar", addReasonToClean],
+        ["schema_version drift", schemaDrift]
+      ] as Array<[string, Record<string, unknown>]>) {
+        const v = verifyProvenanceSidecarSeal(doc);
+        expect(v.ok).toBe(false);
+        expect(v.errors.length).toBeGreaterThan(0);
+        void name;
+      }
+
+      // Missing seal fails closed with a dedicated error and no expectedSeal
+      const vMissing = verifyProvenanceSidecarSeal(missingSeal);
+      expect(vMissing.ok).toBe(false);
+      expect(vMissing.errors[0]).toContain("missing required seal_sha256");
+      expect(vMissing.expectedSeal).toBeUndefined();
+
+      // Non-object roots fail closed
+      for (const bad of [null, "sidecar", [withReason], 42]) {
+        const v = verifyProvenanceSidecarSeal(bad);
+        expect(v.ok).toBe(false);
+        expect(v.errors[0]).toContain("root must be a JSON object");
+      }
+    } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });

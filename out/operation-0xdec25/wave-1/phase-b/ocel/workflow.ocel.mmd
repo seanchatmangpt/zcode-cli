@@ -5,33 +5,35 @@ flowchart LR
     obj_art_A05["art:A05 (CyberneticElf: ALIVE)"]
     obj_art_A06["art:A06 (CyberneticElf: ALIVE)"]
     obj_art_A07["art:A07 (CyberneticElf: ALIVE)"]
-    obj_art_A08["art:A08 (CyberneticElf: REFUSED)"]
+    obj_art_A08["art:A08 (CyberneticElf: ALIVE)"]
     obj_art_A09["art:A09 (CyberneticElf: ALIVE)"]
-    obj_art_A10["art:A10 (CyberneticElf: RUNNING)"]
+    obj_art_A10["art:A10 (CyberneticElf: REFUSED)"]
+    obj_art_A11["art:A11 (CyberneticElf: ALIVE)"]
+    obj_art_A12["art:A12 (CyberneticElf: RUNNING)"]
   end
   subgraph Events["OCEL 2.0 Events"]
     ev_e_00001(["transition_fired"])
     ev_e_00002(["transition_fired"])
     ev_e_00003(["transition_fired"])
     ev_e_00004(["transition_fired"])
-    ev_e_00005(["wip_backoff"])
-    ev_e_00006(["wip_backoff"])
-    ev_e_00007(["wip_backoff"])
-    ev_e_00008(["transition_completed"])
-    ev_e_00009(["transition_fired"])
+    ev_e_00005(["transition_completed"])
+    ev_e_00006(["transition_fired"])
+    ev_e_00007(["transition_completed"])
+    ev_e_00008(["transition_fired"])
+    ev_e_00009(["transition_completed"])
     ev_e_00010(["transition_fired"])
-    ev_e_00011(["transition_completed"])
-    ev_e_00012(["transition_fired"])
-    ev_e_00013(["transition_completed"])
-    ev_e_00014(["transition_fired"])
-    ev_e_00015(["wip_backoff"])
+    ev_e_00011(["wip_backoff"])
+    ev_e_00012(["transition_completed"])
+    ev_e_00013(["wip_backoff"])
+    ev_e_00014(["wip_backoff"])
+    ev_e_00015(["transition_fired"])
     ev_e_00016(["wip_backoff"])
     ev_e_00017(["transition_fired"])
     ev_e_00018(["wip_backoff"])
     ev_e_00019(["transition_fired"])
-    ev_e_00020(["wip_backoff"])
+    ev_e_00020(["transition_completed"])
     ev_e_00021(["transition_fired"])
-    ev_e_00022(["transition_completed"])
+    ev_e_00022(["wip_backoff"])
     ev_e_00023(["transition_fired"])
     ev_e_00024(["wip_backoff"])
     ev_e_00025(["transition_fired"])
@@ -41,12 +43,14 @@ flowchart LR
     ev_e_00029(["transition_fired"])
     ev_e_00030(["wip_backoff"])
     ev_e_00031(["transition_fired"])
-    ev_e_00032(["wip_backoff"])
+    ev_e_00032(["transition_completed"])
     ev_e_00033(["transition_fired"])
     ev_e_00034(["wip_backoff"])
     ev_e_00035(["transition_fired"])
-    ev_e_00036(["retry_budget_exhausted"])
-    ev_e_00037(["transition_refused"])
+    ev_e_00036(["wip_backoff"])
+    ev_e_00037(["transition_fired"])
+    ev_e_00038(["retry_budget_exhausted"])
+    ev_e_00039(["transition_refused"])
   end
   ev_e_00001 --> ev_e_00002
   ev_e_00002 --> ev_e_00003
@@ -84,45 +88,51 @@ flowchart LR
   ev_e_00034 --> ev_e_00035
   ev_e_00035 --> ev_e_00036
   ev_e_00036 --> ev_e_00037
+  ev_e_00037 --> ev_e_00038
+  ev_e_00038 --> ev_e_00039
   ev_e_00001 -. "produces" .-> obj_art_A05
   ev_e_00002 -. "produces" .-> obj_art_A06
   ev_e_00003 -. "produces" .-> obj_art_A07
   ev_e_00004 -. "produces" .-> obj_art_A08
-  ev_e_00008 -. "verifies" .-> obj_art_A05
-  ev_e_00009 -. "produces" .-> obj_art_A06
-  ev_e_00010 -. "produces" .-> obj_art_A07
-  ev_e_00011 -. "verifies" .-> obj_art_A07
-  ev_e_00012 -. "produces" .-> obj_art_A08
-  ev_e_00013 -. "verifies" .-> obj_art_A06
-  ev_e_00014 -. "produces" .-> obj_art_A09
+  ev_e_00005 -. "verifies" .-> obj_art_A06
+  ev_e_00006 -. "produces" .-> obj_art_A09
+  ev_e_00007 -. "verifies" .-> obj_art_A05
+  ev_e_00008 -. "produces" .-> obj_art_A10
+  ev_e_00009 -. "verifies" .-> obj_art_A07
+  ev_e_00010 -. "produces" .-> obj_art_A11
+  ev_e_00012 -. "verifies" .-> obj_art_A09
+  ev_e_00015 -. "produces" .-> obj_art_A08
   ev_e_00017 -. "produces" .-> obj_art_A10
   ev_e_00019 -. "produces" .-> obj_art_A08
-  ev_e_00021 -. "produces" .-> obj_art_A09
-  ev_e_00022 -. "verifies" .-> obj_art_A09
-  ev_e_00023 -. "produces" .-> obj_art_A08
+  ev_e_00020 -. "verifies" .-> obj_art_A08
+  ev_e_00021 -. "produces" .-> obj_art_A10
+  ev_e_00023 -. "produces" .-> obj_art_A11
   ev_e_00025 -. "produces" .-> obj_art_A10
-  ev_e_00027 -. "produces" .-> obj_art_A08
+  ev_e_00027 -. "produces" .-> obj_art_A11
   ev_e_00029 -. "produces" .-> obj_art_A10
-  ev_e_00031 -. "produces" .-> obj_art_A08
+  ev_e_00031 -. "produces" .-> obj_art_A11
+  ev_e_00032 -. "verifies" .-> obj_art_A11
   ev_e_00033 -. "produces" .-> obj_art_A10
-  ev_e_00035 -. "produces" .-> obj_art_A08
-  ev_e_00036 -. "blocks" .-> obj_art_A08
-  ev_e_00037 -. "blocks" .-> obj_art_A08
+  ev_e_00035 -. "produces" .-> obj_art_A12
+  ev_e_00037 -. "produces" .-> obj_art_A10
+  ev_e_00038 -. "blocks" .-> obj_art_A10
+  ev_e_00039 -. "blocks" .-> obj_art_A10
   obj_art_A05 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A06 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A06 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A07 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A07 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A08 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
-  obj_art_A09 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A09 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
   obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A10 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A11 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A11 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A11 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A11 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1
+  obj_art_A12 ==>|"part_of"| obj_wf_operation_0xdec25_wave_1

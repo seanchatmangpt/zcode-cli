@@ -5,16 +5,18 @@
   "wavesExecuted": 6,
   "consecutiveCleanWaves": 0,
   "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
-  "niceSealCount": 17,
+  "niceSealCount": 18,
   "totalAgents": 20,
   "allAgentReceipts": {
     "A01": {
       "ok": true,
       "lane_id": "A01",
       "agent_type": "Plan",
-      "leased_paths": [],
-      "homomorphic_invariant": "A05..A17 writeScopes are 13 pairwise-disjoint sets: 78/78 pair intersections empty, 34 paths with union=34, JSON executors ≡ TS AGENT_ROSTER, all leased files + runner import seams exist on disk",
-      "blind_spot_checked": "anti-vacuity: injected synthetic A16∩A05 overlap in memory was detected by the same predicate, so the real PASS is non-vacuous; first run also caught my own wrong seam path (executors/ vs adapters/ zcode-executor.ts), repaired from ls/rg ground truth and re-run clean",
+      "leased_paths": [
+        "READ-ONLY"
+      ],
+      "homomorphic_invariant": "13 Phase B writeScopes (A05..A17, 34 paths) are pairwise disjoint under exact-set AND prefix-containment semantics; prose lease == writeScope for all 13; on-disk workflow JSON is a byte-identical projection of AGENT_ROSTER; all 34 leased paths exist in the tree at 1f4af1b",
+      "blind_spot_checked": "temptation to verify disjointness by exact string-set only — closed by re-deriving with scopesOverlap semantics (glob/backslash/trailing-slash fold, wildcard fail-closed, dir-child containment) and by byte-diffing a fresh projection instead of trusting the checked-in JSON",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -24,13 +26,11 @@
       "agent_type": "Explore",
       "leased_paths": [
         "src/powl-ocel-orchestrator.ts",
-        "src/adapters/executors/types.ts",
-        "src/adapters/executors/composite-executor.ts",
-        "src/adapters/executors/lease-lock.ts",
-        "src/adapters/zcode-executor.ts"
+        "src/adapters/executors/*",
+        "src/adapters/zcode-executor.ts (adjacent seam; work order named executors/zcode-executor.ts which does not exist)"
       ],
-      "homomorphic_invariant": "p+m=c+r token conservation with paired missing/restore accounting; one workspaceKey fold across in-process locks, lease state, and lease-dir hash; set-then-write lease registration under dir mutex with write-failure rollback; alive mutex holder never reaped; WIP=1 whenever workspaceDir set; unordered mutating pairs scope-disjoint or WRITE_SCOPE_CONFLICT",
-      "blind_spot_checked": "adversarial pass on my own census: rg-verified withWorkspaceLock zero-callers (not assumed dead), rg-verified stripConstructChildEnv absent from executors spawn (H3 not inferred), re-derived the 1590-1573 pin delta as stale-pin not file-corruption (all 14 detectors green in failing run); disclosed lease-scoped rc: leased-subject suites 41+135 pass green, the rc=1 belongs to the wave gate pin outside this lane, repair not applied per READ-ONLY lease",
+      "homomorphic_invariant": "produced+missing==consumed+remaining holds by pairing-construction at every marking mutation (fireSilent/reserve/restore/requeue/sink); lease layer is fail-open-proof via *-widening + case-fold + realpath keying + set-then-write under link(2) mutex",
+      "blind_spot_checked": "chased phantom-token mint on reserve-missing path (refuted: break at :1885 preempts job creation); writer-side kill asymmetry between command-executor (bare SIGTERM, no escalation/drain guard) and zcode-executor (SIGKILL+drain guard) survives as H1 lease-release fail-open seam",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -45,8 +45,8 @@
         "HANDWRITTEN.md",
         "package.json"
       ],
-      "homomorphic_invariant": "src/generated/ ≡ fresh ggen sync run(ontology/zcode-loop.ttl × 4 packs) byte-for-byte; sealed alphabet 31/16 TS≡PY; OMITTED_WIRE cuts (part.delta/result) hold; zero phantom Unmapped EventTypes",
-      "blind_spot_checked": "falsified own staleness excuse for TS/PY SUPPORTED_HASHES divergence — --check exit 0 proves it lives in the PI pack template (ocel_tap.py.tmpl), not in drifted projection",
+      "homomorphic_invariant": "src/generated/* == byte-faithful ggen render of ontology/zcode-loop.ttl (closed alphabet 31 event ids; OMITTED_WIRE cut; demo alphabet quarantined); every non-generated neighbor carries a HANDWRITTEN.md row",
+      "blind_spot_checked": "first quarantine falsifier was malformed (file-path arg vs directory contract, gen-ocel.ts:109 early-return) — repaired and witnessed firing both directions; single git status slip disclosed",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -59,8 +59,8 @@
         "src/compliance/ocel-discover.ts",
         "test/compliance-discover.test.ts"
       ],
-      "homomorphic_invariant": "zero inter-arrival evidence => rho < 0.5 => saturated unreachable (saturated only at rho>=1, kingman-scheduler.ts:82)",
-      "blind_spot_checked": "0.49 fallback clamp is comment-guarded only — no assertion pins it; refusal census surfaced DEADLOCK emitted at transactional-net.ts:1256 outside the declared TransactionalErrorCode union",
+      "homomorphic_invariant": "10 pass / 0 fail / rc=0 ⇒ no failure post-state exists to root-cause; census of refusal paths = 0 hits in both modules",
+      "blind_spot_checked": "Temptation to fabricate a root cause for a nonexistent failure (Bell 1) — refused; falsified 'tests pass' via idempotence re-run (rc=0 twice)",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -72,8 +72,8 @@
         "src/adapters/executors/types.ts",
         "src/adapters/types.ts"
       ],
-      "homomorphic_invariant": "Every doc claim in the lease maps 1:1 to an observed seam behavior (composite router, 5 executors, lease-lock normalization, powl AIMD clamps, run-cli fallbacks); zero claims fabricated, zero drift",
-      "blind_spot_checked": "Falsified 5 doc claims against executor internals expecting drift (mcp url precedence, a2a rpcPath strip, http method/expectedStatus defaults, cmd SUBJECT_MISSING, zcode resume gating) — all held; survivors of the falsification pass were 2 missing file anchors, both fixed doc-only in-lease",
+      "homomorphic_invariant": "every types.ts doc claim (defaults, precedence, refusal paths, normalization law) == executor/lease-lock/orchestrator implementation at cited lines; 3 undocumented load-bearing invariants pinned (a2a fallbackUrls order a2a-executor.ts:26-35, cmd timeout SIGTERM command-executor.ts:37-48, zcode resume sessionId precondition zcode-executor.ts:355-381)",
+      "blind_spot_checked": "temptation to hardcode KingmanScheduler maxWip number in WorkflowOrchestratorConfig doc refused (would duplicate drift-prone constant; doc correctly references OcelPowlRunOptions source); no claim added without implementation line proof",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -85,8 +85,8 @@
         "src/compliance/config.ts",
         "src/adapters/clean-room-drift.ts"
       ],
-      "homomorphic_invariant": "every record-tree write path passes assertSafeTomlKeySegment (pollution seal); every non-admitted sync cmd yields refuse|loud_skip|blocked, never pass (default-deny seal)",
-      "blind_spot_checked": "NUL-decoding quoted keys vs join(\\\\u0000) header dedup — found false-duplicate overfire, fixed injective JSON.stringify; 18-command-position git battery; env type hole (raw TypeError, fail-closed, noted not mutated)",
+      "homomorphic_invariant": "pass(kind) ⊆ {exact 3-token igniter grammar, ggen-dry-run + planned_writes=[] payload}; every TOML record-write site is FORBIDDEN_TOML_KEYS-guarded on decoded segments; every witnessed crosswalk fix now carries a firing tripwire",
+      "blind_spot_checked": "fix-without-guard regression channel: 6 unanchored witnessed refusals (env -u unwrap, env env, GIT case, -ec cluster, [[ syntax, scalar→table redef) — all anchored; mutation-kill proves the -u tripwire fires (red under `i += 1` mutation, green after restore)",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -98,8 +98,8 @@
         "src/compliance/kingman-scheduler.ts",
         "src/transport-telemetry.ts"
       ],
-      "homomorphic_invariant": "zero-arrival-evidence fallback => rho<0.5 AND saturated=false (unbounded: finiteWip/(finiteWip*2+1); bounded: 0.49 clamp); evidence-path rho unclamped; unbounded maxWip never becomes finite",
-      "blind_spot_checked": "temptation to loosen the test assertion instead of the estimator root cause — rejected; bounded maxWip=2 full-cap ratio=1.0 edge falsified via probe F4 (clamp holds, no false saturation)",
+      "homomorphic_invariant": "zero-arrival-evidence => rho < 0.5 ∧ ¬saturated (structural: w/(2w+1)<0.5 unbounded; clamp 0.49 bounded); arrival-evidence => unclamped Kingman rho",
+      "blind_spot_checked": "clamp masking real congestion — falsified with live arrival evidence (P3: rho=35 saturated=true); bounded maxWip=2 cap path also witnessed (P2: 0.49, unsaturated); revert-mutation fired on disk at test line 397 then byte-exact restored (git diff clean)",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -111,8 +111,8 @@
         "src/adapters/executors/lease-lock.ts",
         "src/adapters/executors/composite-executor.ts"
       ],
-      "homomorphic_invariant": "overlapping normalized scopes serialize (prefix-with-boundary or case-folded equal), disjoint scopes run concurrently; a lease file survives iff its pid is alive AND (foreign pid OR id registered in owner process)",
-      "blind_spot_checked": "attempted fail-open via symlink aliasing, fresh-mtime corrupt records, pid-reuse of mutex holder, and release/unlink ordering vs concurrent scan — all close fail-closed (lexical scope model documented; fresh corrupt file blocks nothing but is reaped on next scan)",
+      "homomorphic_invariant": "overlap(a,b) is exact for lexical scopes: separator-bounded prefix containment + case/separator/glob/escape folding; degenerate forms fail closed to global; lease dir contains only .acquire.lock between acquisitions; corrupt leases never block and reap within grace+1 scan",
+      "blind_spot_checked": "attempted fail-open via immediate corrupt-lease reap (mid-publication unlink race), raw absolute-vs-relative caller mixing, src/src2 sibling boundary, pid reuse, phantom lease after timeout — all held or fail closed",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -125,8 +125,8 @@
         "src/compliance/disclosure.ts",
         "src/compliance/redactor.ts"
       ],
-      "homomorphic_invariant": "ingest-redact → flag-adjust standings → fail-closed egress gate → persist; redact(x) ⊇ detect⁻¹(x); redact(redact(x))==redact(x); stub always admit:false/non_admit:true with flag-adjusted standing on every surface; seal = sha256(redacted_doc)",
-      "blind_spot_checked": "uncovered carriers (baseSha/ocelSha256 bypass ingest redaction), forged non-admit bodies, unverified/sandbox flag honesty (suite covered only blocked), caller-asserted replay exits vs synthesized observation, seal tamper + secret-bearing span leakage",
+      "homomorphic_invariant": "egress standing ≡ worst(flag-adjusted transition evidence) and gate refuses exactly what redact would change — never more, never less",
+      "blind_spot_checked": "caller-asserted standings (writeDfcmReceipt/writeAloopV2Receipt direct calls), caller-asserted replay exits, redact/detect parity drift, redaction non-fixpoint, session_id lawful-form collision",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -140,8 +140,8 @@
         "src/compliance/ocpn.ts",
         "src/compliance/ocel-discover.ts"
       ],
-      "homomorphic_invariant": "builder seal-time phase law ≡ verifyChain per-event refusals (phase mismatch / pairing mismatch); PHASED-empty ⇒ byte-identical un-phased chain; dup-attr events round-trip SQLite losslessly via zcode_ocel_event_attr_multi wholesale replace",
-      "blind_spot_checked": "attempted 4-boundary phase bypass incl. pi_phase-attribute smuggling (refused); probed SQLite duplicate-INSERT-column semantics underpinning the overflow design (accepted first-wins, so overflow is load-bearing, not dead code); verified shared /g regex hoist is stateless under String.replace",
+      "homomorphic_invariant": "A* heuristic = max(LP-relaxation, support-reachability) both admissible ⇒ optimal:true truthful; seal attrs present ⇒ chain+digest verification must run (admission never vacuous); process-tree flower fall-through ⇒ discovered OCPN subnet always sound; OCEL round-trips (XML/SQLite) lossless incl. duplicate attrs via overflow table",
+      "blind_spot_checked": "Suspected exportOcel2Sqlite unconditional wide INSERT breaks on duplicate attr names — probed with builder-made dup-attr doc through validate/XML/SQLite round trip: refuted (positional INSERT tolerated, multi-table restores wholesale, Iteration-3 test already pins it)",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -154,8 +154,8 @@
         "src/adapters/igniter-sync.ts",
         "src/adapters/sjira-io.ts"
       ],
-      "homomorphic_invariant": "Every ontology/gate IRI reachable from a pack must resolve to an allowlisted public authority or be refused; every ledger standing must be derivable only from pessimistic receipt standings",
-      "blind_spot_checked": "Scheme-relative IRIREF evasion of the absolute-IRI/escape/@base scan trio, and case-variant =value flag evasion of the argv ban — both were silent-admit seams in my own authored-critical paths",
+      "homomorphic_invariant": "validated argv == executed argv; standing allowlist {ALIVE, PARTIAL_ALIVE, UNVERIFIED} is the only ledger-admittable set; every unscannable subject refuses, never skips",
+      "blind_spot_checked": "rm-loop dispatch divergence (normalized copy vs raw tree); also probed LOUD_SKIP ordering, packsTable short-circuit string state, uppercase-scheme IRIs, cluster-flag false positives — all lawful",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -168,8 +168,8 @@
         "src/foundry-cli.ts",
         "src/adapters/zcode-executor.ts"
       ],
-      "homomorphic_invariant": "every refused input exits 2 pre-execution on stderr; every post-admission throw produces a receipt (run_receipt.json / summary row) with standing BLOCKED or better; timeout kills yield 124+transportBackpressure; sessionId survives arbitrary output volume",
-      "blind_spot_checked": "suspected ocelSha256 nondeterminism as receipt fabrication — diffed field-by-field, isolated to wall-clock objects[*].attributes[*].time telemetry, closed as honest; also probed child-exits-during-timeout race (fail-closed 124 is correct) and SIGKILL timer leak (cleared in finish)",
+      "homomorphic_invariant": "--all fleet cardinality is conserved: every _dir row yields exactly one summary row (PARTIAL_ALIVE or BLOCKED), and absent fleet definition refuses instead of degenerating to cwd",
+      "blind_spot_checked": "temptation to accept existsSync pre-filtering as harmless reuse of per-repo guards; adversarial probe proved silent fleet narrowing behind green summary — same class as landed stray-positional refusal",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -194,8 +194,8 @@
         "src/gall-work.ts",
         "src/provider-backoff.ts"
       ],
-      "homomorphic_invariant": "every fabric capacity refusal (http_429/provider_1302) is classified -> bounded-retried -> typed-refused (ProviderCapacityRefusal) -> typed lifecycle outcome, never a prompt fallback or silent drop, at every lifecycle stage (reconcile/claim/heartbeat/close)",
-      "blind_spot_checked": "adversarial falsifier on real 429 HTTP server: discovery mislabel confirmed (F1); initial F2 expectation (provider_1302) falsified by my own probe — http_429 status-classification precedence is correct per pinned seam string; body-429->provider_1302 label quirk documented (F3); non-capacity boundaries refuse classification (F4)",
+      "homomorphic_invariant": "every provider-capacity signal (HTTP 429 / code 1302), on any channel (status, JSON-RPC error, tool-isError text, raw string), classifies typed and retries bounded before any refusal is sealed; exhaustion is ProviderCapacityRefusal with lastCapacityCode preserved; no prompt fallback anywhere in the lease lifecycle",
+      "blind_spot_checked": "temptation to widen the 429 text match to a bare substring (mirroring the looser 1302 handling) — rejected for word-bounded \\\\b429\\\\b so '4290429'/'epoch 4292' cannot misclassify as capacity and retry non-capacity errors; second temptation was editing test/provider-backoff.test.ts to pin the fix — refused, outside the Exclusive Chimney Lease, disclosed instead",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -207,8 +207,8 @@
         "src/powl-ocel-orchestrator.ts",
         "src/compliance/transactional-net.ts"
       ],
-      "homomorphic_invariant": "produced+missing-consumed == sum(marking) on every counter-mutation site (reserve-paired-missing, produce-on-commit, restore consumed--, re-queue produced++), so p+m=c+r holds by construction",
-      "blind_spot_checked": "suspected defect in mixed restore idioms (re-queue produced++ vs restore consumed--) under budget exhaustion after prior re-queues; falsified by probe: p=4 m=0 c=3 r=1 conserves; also probed armed-loop restore under backpressured-redo exhaustion and Saga compensation failure accounting (compFailures=1, LIFO [s2,s1]) — no silent swallow",
+      "homomorphic_invariant": "produced + missing == consumed + remaining across reserve/restore/re-queue/sink paths; Saga unwind is strict LIFO with failures+skips counted machine-readably",
+      "blind_spot_checked": "assumed backpressure re-queue might leak the XOR choice token to the rival branch — falsified: rival starves, same transition re-queues, conservation intact",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -222,8 +222,8 @@
         "test/powl-ocel-orchestrator.test.ts",
         "test/operation-0xdec25-cybernetics.test.ts"
       ],
-      "homomorphic_invariant": "density-floor gate is two-sided: shipped counts == pinned floors (225/1500, 6/25, 17/75, 4/35) on the gate's own \\\\btest\\\\(/expect\\\\( counting basis; every cohort, hole witness, and battery arm asserts a derived value through the real parser/verifier/criterion — refusal arms and admit arms both witnessed per cohort",
-      "blind_spot_checked": "temptation to add decorative cohorts — probed fraction-rc and internal-space-identity edges first, found both already pinned or structurally redundant with witnessed holes, added none; second temptation: >= floor could never fire for the 8x-witnessed stale class — converted to exact pin and mutation-witnessed (floor-1 refuses naming 1499 vs 1500) before trusting it",
+      "homomorphic_invariant": "density floor is the exact image of the leased file's declaration/assertion census — cohort 48 (+1 test/+28 expect) re-pinned 275/1899 → 276/1927, byte-exact, zero residual; two-sided pin refuses both gutted files and stale floors",
+      "blind_spot_checked": "pin arithmetic could launder my own comment into the census — verified the wave-41 note contributes 0 expect(/test( hits and the post-edit re-measure reproduces 276/1927 exactly; detectors scanned the repaired file itself clean (self-avoiding corpus untouched)",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -236,8 +236,8 @@
         "test/compliance-alignment.test.ts",
         "test/validate-receipts-integrity.test.ts"
       ],
-      "homomorphic_invariant": "40 tests / 262 expects green, identical across 2 consecutive runs; gate refusal paths (PARSE_ERROR, Chatman-5 floor, inadmissible costs, unsound WF-nets) each witnessed by at least one expect",
-      "blind_spot_checked": "falsifier: idempotence re-run + tmpdir leak probe; also probed whether injected executor/shaExists closures smuggle mocks — both are the modules' own API parameters, subjects under test are real code + live receipts + real python3 subprocess",
+      "homomorphic_invariant": "Compliance/alignment/receipt-integrity falsifiers execute real engines + real OS processes + real sha oracle: any weakened assertion or injected mock flips an observable expect() outcome (268 calls, 42/0 pass/fail stable across 2 runs)",
+      "blind_spot_checked": "rg 'stub' hits in validate-receipts-integrity.test.ts read in full scope: line 23 '# stub' body is path-precedence fixture never executed as validator logic (real python3 validator exercised via admitAfterIntegrity separately); line 264 is a real-oracle comment — no production-path mock survives scrutiny",
       "verification_cmd_rc": 0,
       "gift_status": "NICE_SEAL"
     },
@@ -246,35 +246,31 @@
       "lane_id": "A18",
       "agent_type": "skeptic",
       "leased_paths": [
-        "out/operation-0xdec25/wave-6/phase-c.json",
-        "out/operation-0xdec25/wave-*/phase-d/ocel/",
-        "out/operation-0xdec25/sovereign-ledger.json",
-        "HANDWRITTEN.md (read)",
-        "src/compliance/disclosure.ts (read)",
-        "scripts/run-operation-0xdec25.ts (read)",
-        "receipts/ (read)"
+        "READ-ONLY"
       ],
-      "homomorphic_invariant": "Rozinat token conservation (produced+missing == consumed+remaining) AND projection fixed-point (pass1_sha==pass2_sha, independently recomputed 92c0bdb5…) AND artifact-size constancy across waves; gate law ok = all_checks_ok && zero_byte_diff && newJunkFiles==0 (scripts/run-operation-0xdec25.ts:823)",
-      "blind_spot_checked": "A09-receipt-to-edit binding is lease-inference only (TOML receipts carry no diff body); residual: an out-of-operation actor could have authored the 10:00:32 write — self-kick.ndjson and coordinator ledgers name no other writer",
+      "homomorphic_invariant": "Rozinat token conservation (produced+missing == consumed+remaining) AND projection fixed-point (pass1_sha==pass2_sha) AND artifact-size constancy across waves; gate law ok = all_checks_ok && zero_byte_diff && newJunkFiles==0 (scripts/run-operation-0xdec25.ts:823)",
+      "blind_spot_checked": "Tripped own bias once this session: read ocelSha256 as broken because workflow.xaas-ocel2.json hashes mismatched — falsified, the hash law covers workflow.ocel.json (src/powl-ocel-orchestrator.ts:2445); all six match, so that would have been a false COAL. Re-verified live that receipts:validate exit 1 is the designed ALIVE_WITH_NONZERO_EXIT tripwire (26/27 admitted; test/validate-receipts-integrity.test.ts:115-121; ZCODE-26923-01.json:219) — not a break. Junk veto confirmed live not stale: freshest gate run 11:35 + session git snapshot both witness the drift; independent recomputation of the wave-6 fixed-point digest from current bytes matched 52622c09…, and a fresh gen-ocel --check returned rc=0.",
       "verification_cmd_rc": 0,
       "gift_status": "COAL_REFUSAL",
       "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
     },
     "A19": {
-      "ok": false,
+      "ok": true,
       "lane_id": "A19",
       "agent_type": "skeptic",
       "leased_paths": [
         "scripts/run-operation-0xdec25.ts",
         "test/operation-0xdec25-cybernetics.test.ts",
         "workflows/operation-0xdec25-north-pole-20-agents.json",
-        "src/compliance/kingman-scheduler.ts"
+        "src/compliance/kingman-scheduler.ts",
+        "src/generated/ (drift gate)",
+        "HANDWRITTEN.md (drift gate)",
+        "out/operation-0xdec25/wave-6/ (repair scan)"
       ],
-      "homomorphic_invariant": "porcelain_entry -> strip 2-char status -> pathPart == junk name pushed; baseline ∩ current exempted; untracked-new ∧ ¬allowed ⇒ junk; all other classes ⇒ not junk",
-      "blind_spot_checked": "almost typed prompt-text echoes in workflow JSON as mock coal and regex-corpus `.toBe(true)` as vacuous coal — both are the enforcement machinery quoting its own targets; separated executable code from embedded dispatch strings before verdict",
+      "homomorphic_invariant": "zero unadmitted test authority: every coal class absent from real source, every detector proven to fire on mutated/broken input, generated projection byte-reproducible from ontology",
+      "blind_spot_checked": "naive rg cannot see the ${\\\"\\\"}-broken gate samples — falsified by running the unbroken-shape scan (zero real hits) AND the gate's own anti-vacuity battery (fires on all 7 detector families); ledger unresolved-tokens individually classified, not bulk-passed",
       "verification_cmd_rc": 0,
-      "gift_status": "COAL_REFUSAL",
-      "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
+      "gift_status": "NICE_SEAL"
     },
     "A20": {
       "ok": false,
@@ -300,21 +296,23 @@
       "isConfirmationWave": false,
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
-      "fixedPointSha256": "6e0fcea10c330d059bf6918b59c7d5bde1eaa47a31734fd44ae21cf27cb4a964",
-      "phaseCElapsedMs": 30973,
+      "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
+      "phaseCElapsedMs": 33600,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {
         "A01": {
           "ok": true,
           "lane_id": "A01",
           "agent_type": "Plan",
-          "leased_paths": [],
-          "homomorphic_invariant": "A05..A17 writeScopes are 13 pairwise-disjoint sets: 78/78 pair intersections empty, 34 paths with union=34, JSON executors ≡ TS AGENT_ROSTER, all leased files + runner import seams exist on disk",
-          "blind_spot_checked": "anti-vacuity: injected synthetic A16∩A05 overlap in memory was detected by the same predicate, so the real PASS is non-vacuous; first run also caught my own wrong seam path (executors/ vs adapters/ zcode-executor.ts), repaired from ls/rg ground truth and re-run clean",
+          "leased_paths": [
+            "READ-ONLY"
+          ],
+          "homomorphic_invariant": "13 Phase B writeScopes (A05..A17, 34 paths) are pairwise disjoint under exact-set AND prefix-containment semantics; prose lease == writeScope for all 13; on-disk workflow JSON is a byte-identical projection of AGENT_ROSTER; all 34 leased paths exist in the tree at 1f4af1b",
+          "blind_spot_checked": "temptation to verify disjointness by exact string-set only — closed by re-deriving with scopesOverlap semantics (glob/backslash/trailing-slash fold, wildcard fail-closed, dir-child containment) and by byte-diffing a fresh projection instead of trusting the checked-in JSON",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -324,13 +322,11 @@
           "agent_type": "Explore",
           "leased_paths": [
             "src/powl-ocel-orchestrator.ts",
-            "src/adapters/executors/types.ts",
-            "src/adapters/executors/composite-executor.ts",
-            "src/adapters/executors/lease-lock.ts",
-            "src/adapters/zcode-executor.ts"
+            "src/adapters/executors/*",
+            "src/adapters/zcode-executor.ts (adjacent seam; work order named executors/zcode-executor.ts which does not exist)"
           ],
-          "homomorphic_invariant": "p+m=c+r token conservation with paired missing/restore accounting; one workspaceKey fold across in-process locks, lease state, and lease-dir hash; set-then-write lease registration under dir mutex with write-failure rollback; alive mutex holder never reaped; WIP=1 whenever workspaceDir set; unordered mutating pairs scope-disjoint or WRITE_SCOPE_CONFLICT",
-          "blind_spot_checked": "adversarial pass on my own census: rg-verified withWorkspaceLock zero-callers (not assumed dead), rg-verified stripConstructChildEnv absent from executors spawn (H3 not inferred), re-derived the 1590-1573 pin delta as stale-pin not file-corruption (all 14 detectors green in failing run); disclosed lease-scoped rc: leased-subject suites 41+135 pass green, the rc=1 belongs to the wave gate pin outside this lane, repair not applied per READ-ONLY lease",
+          "homomorphic_invariant": "produced+missing==consumed+remaining holds by pairing-construction at every marking mutation (fireSilent/reserve/restore/requeue/sink); lease layer is fail-open-proof via *-widening + case-fold + realpath keying + set-then-write under link(2) mutex",
+          "blind_spot_checked": "chased phantom-token mint on reserve-missing path (refuted: break at :1885 preempts job creation); writer-side kill asymmetry between command-executor (bare SIGTERM, no escalation/drain guard) and zcode-executor (SIGKILL+drain guard) survives as H1 lease-release fail-open seam",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -345,8 +341,8 @@
             "HANDWRITTEN.md",
             "package.json"
           ],
-          "homomorphic_invariant": "src/generated/ ≡ fresh ggen sync run(ontology/zcode-loop.ttl × 4 packs) byte-for-byte; sealed alphabet 31/16 TS≡PY; OMITTED_WIRE cuts (part.delta/result) hold; zero phantom Unmapped EventTypes",
-          "blind_spot_checked": "falsified own staleness excuse for TS/PY SUPPORTED_HASHES divergence — --check exit 0 proves it lives in the PI pack template (ocel_tap.py.tmpl), not in drifted projection",
+          "homomorphic_invariant": "src/generated/* == byte-faithful ggen render of ontology/zcode-loop.ttl (closed alphabet 31 event ids; OMITTED_WIRE cut; demo alphabet quarantined); every non-generated neighbor carries a HANDWRITTEN.md row",
+          "blind_spot_checked": "first quarantine falsifier was malformed (file-path arg vs directory contract, gen-ocel.ts:109 early-return) — repaired and witnessed firing both directions; single git status slip disclosed",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -359,8 +355,8 @@
             "src/compliance/ocel-discover.ts",
             "test/compliance-discover.test.ts"
           ],
-          "homomorphic_invariant": "zero inter-arrival evidence => rho < 0.5 => saturated unreachable (saturated only at rho>=1, kingman-scheduler.ts:82)",
-          "blind_spot_checked": "0.49 fallback clamp is comment-guarded only — no assertion pins it; refusal census surfaced DEADLOCK emitted at transactional-net.ts:1256 outside the declared TransactionalErrorCode union",
+          "homomorphic_invariant": "10 pass / 0 fail / rc=0 ⇒ no failure post-state exists to root-cause; census of refusal paths = 0 hits in both modules",
+          "blind_spot_checked": "Temptation to fabricate a root cause for a nonexistent failure (Bell 1) — refused; falsified 'tests pass' via idempotence re-run (rc=0 twice)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -374,8 +370,8 @@
             "src/adapters/executors/types.ts",
             "src/adapters/types.ts"
           ],
-          "homomorphic_invariant": "Every doc claim in the lease maps 1:1 to an observed seam behavior (composite router, 5 executors, lease-lock normalization, powl AIMD clamps, run-cli fallbacks); zero claims fabricated, zero drift",
-          "blind_spot_checked": "Falsified 5 doc claims against executor internals expecting drift (mcp url precedence, a2a rpcPath strip, http method/expectedStatus defaults, cmd SUBJECT_MISSING, zcode resume gating) — all held; survivors of the falsification pass were 2 missing file anchors, both fixed doc-only in-lease",
+          "homomorphic_invariant": "every types.ts doc claim (defaults, precedence, refusal paths, normalization law) == executor/lease-lock/orchestrator implementation at cited lines; 3 undocumented load-bearing invariants pinned (a2a fallbackUrls order a2a-executor.ts:26-35, cmd timeout SIGTERM command-executor.ts:37-48, zcode resume sessionId precondition zcode-executor.ts:355-381)",
+          "blind_spot_checked": "temptation to hardcode KingmanScheduler maxWip number in WorkflowOrchestratorConfig doc refused (would duplicate drift-prone constant; doc correctly references OcelPowlRunOptions source); no claim added without implementation line proof",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -387,8 +383,8 @@
             "src/compliance/config.ts",
             "src/adapters/clean-room-drift.ts"
           ],
-          "homomorphic_invariant": "every record-tree write path passes assertSafeTomlKeySegment (pollution seal); every non-admitted sync cmd yields refuse|loud_skip|blocked, never pass (default-deny seal)",
-          "blind_spot_checked": "NUL-decoding quoted keys vs join(\\\\u0000) header dedup — found false-duplicate overfire, fixed injective JSON.stringify; 18-command-position git battery; env type hole (raw TypeError, fail-closed, noted not mutated)",
+          "homomorphic_invariant": "pass(kind) ⊆ {exact 3-token igniter grammar, ggen-dry-run + planned_writes=[] payload}; every TOML record-write site is FORBIDDEN_TOML_KEYS-guarded on decoded segments; every witnessed crosswalk fix now carries a firing tripwire",
+          "blind_spot_checked": "fix-without-guard regression channel: 6 unanchored witnessed refusals (env -u unwrap, env env, GIT case, -ec cluster, [[ syntax, scalar→table redef) — all anchored; mutation-kill proves the -u tripwire fires (red under `i += 1` mutation, green after restore)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -413,8 +409,8 @@
             "src/adapters/executors/lease-lock.ts",
             "src/adapters/executors/composite-executor.ts"
           ],
-          "homomorphic_invariant": "overlapping normalized scopes serialize (prefix-with-boundary or case-folded equal), disjoint scopes run concurrently; a lease file survives iff its pid is alive AND (foreign pid OR id registered in owner process)",
-          "blind_spot_checked": "attempted fail-open via symlink aliasing, fresh-mtime corrupt records, pid-reuse of mutex holder, and release/unlink ordering vs concurrent scan — all close fail-closed (lexical scope model documented; fresh corrupt file blocks nothing but is reaped on next scan)",
+          "homomorphic_invariant": "overlap(a,b) is exact for lexical scopes: separator-bounded prefix containment + case/separator/glob/escape folding; degenerate forms fail closed to global; lease dir contains only .acquire.lock between acquisitions; corrupt leases never block and reap within grace+1 scan",
+          "blind_spot_checked": "attempted fail-open via immediate corrupt-lease reap (mid-publication unlink race), raw absolute-vs-relative caller mixing, src/src2 sibling boundary, pid reuse, phantom lease after timeout — all held or fail closed",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -427,8 +423,8 @@
             "src/compliance/disclosure.ts",
             "src/compliance/redactor.ts"
           ],
-          "homomorphic_invariant": "ingest-redact → flag-adjust standings → fail-closed egress gate → persist; redact(x) ⊇ detect⁻¹(x); redact(redact(x))==redact(x); stub always admit:false/non_admit:true with flag-adjusted standing on every surface; seal = sha256(redacted_doc)",
-          "blind_spot_checked": "uncovered carriers (baseSha/ocelSha256 bypass ingest redaction), forged non-admit bodies, unverified/sandbox flag honesty (suite covered only blocked), caller-asserted replay exits vs synthesized observation, seal tamper + secret-bearing span leakage",
+          "homomorphic_invariant": "egress standing ≡ worst(flag-adjusted transition evidence) and gate refuses exactly what redact would change — never more, never less",
+          "blind_spot_checked": "caller-asserted standings (writeDfcmReceipt/writeAloopV2Receipt direct calls), caller-asserted replay exits, redact/detect parity drift, redaction non-fixpoint, session_id lawful-form collision",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -442,8 +438,8 @@
             "src/compliance/ocpn.ts",
             "src/compliance/ocel-discover.ts"
           ],
-          "homomorphic_invariant": "builder seal-time phase law ≡ verifyChain per-event refusals (phase mismatch / pairing mismatch); PHASED-empty ⇒ byte-identical un-phased chain; dup-attr events round-trip SQLite losslessly via zcode_ocel_event_attr_multi wholesale replace",
-          "blind_spot_checked": "attempted 4-boundary phase bypass incl. pi_phase-attribute smuggling (refused); probed SQLite duplicate-INSERT-column semantics underpinning the overflow design (accepted first-wins, so overflow is load-bearing, not dead code); verified shared /g regex hoist is stateless under String.replace",
+          "homomorphic_invariant": "A* heuristic = max(LP-relaxation, support-reachability) both admissible ⇒ optimal:true truthful; seal attrs present ⇒ chain+digest verification must run (admission never vacuous); process-tree flower fall-through ⇒ discovered OCPN subnet always sound; OCEL round-trips (XML/SQLite) lossless incl. duplicate attrs via overflow table",
+          "blind_spot_checked": "Suspected exportOcel2Sqlite unconditional wide INSERT breaks on duplicate attr names — probed with builder-made dup-attr doc through validate/XML/SQLite round trip: refuted (positional INSERT tolerated, multi-table restores wholesale, Iteration-3 test already pins it)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -456,8 +452,8 @@
             "src/adapters/igniter-sync.ts",
             "src/adapters/sjira-io.ts"
           ],
-          "homomorphic_invariant": "Every ontology/gate IRI reachable from a pack must resolve to an allowlisted public authority or be refused; every ledger standing must be derivable only from pessimistic receipt standings",
-          "blind_spot_checked": "Scheme-relative IRIREF evasion of the absolute-IRI/escape/@base scan trio, and case-variant =value flag evasion of the argv ban — both were silent-admit seams in my own authored-critical paths",
+          "homomorphic_invariant": "validated argv == executed argv; standing allowlist {ALIVE, PARTIAL_ALIVE, UNVERIFIED} is the only ledger-admittable set; every unscannable subject refuses, never skips",
+          "blind_spot_checked": "rm-loop dispatch divergence (normalized copy vs raw tree); also probed LOUD_SKIP ordering, packsTable short-circuit string state, uppercase-scheme IRIs, cluster-flag false positives — all lawful",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -470,8 +466,8 @@
             "src/foundry-cli.ts",
             "src/adapters/zcode-executor.ts"
           ],
-          "homomorphic_invariant": "every refused input exits 2 pre-execution on stderr; every post-admission throw produces a receipt (run_receipt.json / summary row) with standing BLOCKED or better; timeout kills yield 124+transportBackpressure; sessionId survives arbitrary output volume",
-          "blind_spot_checked": "suspected ocelSha256 nondeterminism as receipt fabrication — diffed field-by-field, isolated to wall-clock objects[*].attributes[*].time telemetry, closed as honest; also probed child-exits-during-timeout race (fail-closed 124 is correct) and SIGKILL timer leak (cleared in finish)",
+          "homomorphic_invariant": "--all fleet cardinality is conserved: every _dir row yields exactly one summary row (PARTIAL_ALIVE or BLOCKED), and absent fleet definition refuses instead of degenerating to cwd",
+          "blind_spot_checked": "temptation to accept existsSync pre-filtering as harmless reuse of per-repo guards; adversarial probe proved silent fleet narrowing behind green summary — same class as landed stray-positional refusal",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -496,8 +492,8 @@
             "src/gall-work.ts",
             "src/provider-backoff.ts"
           ],
-          "homomorphic_invariant": "every fabric capacity refusal (http_429/provider_1302) is classified -> bounded-retried -> typed-refused (ProviderCapacityRefusal) -> typed lifecycle outcome, never a prompt fallback or silent drop, at every lifecycle stage (reconcile/claim/heartbeat/close)",
-          "blind_spot_checked": "adversarial falsifier on real 429 HTTP server: discovery mislabel confirmed (F1); initial F2 expectation (provider_1302) falsified by my own probe — http_429 status-classification precedence is correct per pinned seam string; body-429->provider_1302 label quirk documented (F3); non-capacity boundaries refuse classification (F4)",
+          "homomorphic_invariant": "every provider-capacity signal (HTTP 429 / code 1302), on any channel (status, JSON-RPC error, tool-isError text, raw string), classifies typed and retries bounded before any refusal is sealed; exhaustion is ProviderCapacityRefusal with lastCapacityCode preserved; no prompt fallback anywhere in the lease lifecycle",
+          "blind_spot_checked": "temptation to widen the 429 text match to a bare substring (mirroring the looser 1302 handling) — rejected for word-bounded \\\\b429\\\\b so '4290429'/'epoch 4292' cannot misclassify as capacity and retry non-capacity errors; second temptation was editing test/provider-backoff.test.ts to pin the fix — refused, outside the Exclusive Chimney Lease, disclosed instead",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -509,8 +505,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "produced + missing == consumed + remaining holds by construction; every marking mutation (consume/produce/deficit-pair/restore/re-queue/sink-pair) is drift-neutral; saga reserved-token restore exactly-once per failure path",
-          "blind_spot_checked": "initially read the mid-reservation deficit on multi-input transitions (reserve p1, deficit p2) as a conservation break; recomputed drift D = P+M−C−R per mutation and confirmed the double-consume pairing is drift-neutral — falsifier refuted, invariant survives",
+          "homomorphic_invariant": "produced+missing==consumed+remaining holds on every reserve/abort/requeue/sink path; armed-loop restore precedes re-queue; Saga unwind is LIFO over committed-only steps with ok/failed/skipped statuses",
+          "blind_spot_checked": "self-inclusive inFlight.size passed to onTransportBackpressure (benign: only used as MD base when WIP unbounded); single-slot pendingRedo under multi-loop WIP>1 (LOW, documented)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -524,8 +520,8 @@
             "test/powl-ocel-orchestrator.test.ts",
             "test/operation-0xdec25-cybernetics.test.ts"
           ],
-          "homomorphic_invariant": "parser admission surface closed by cohort 17: torn arrays truthful, key-side fabrication witnessed, rc integer-neighborhood closed",
-          "blind_spot_checked": "cohort-17 additions self-avoided the 13-detector meta-scan (105 pass incl. the scanning gate itself) and floors re-measured on the gate basis",
+          "homomorphic_invariant": "hole-witness tripwires pin the CURRENT admission surface: when upstream law closes a seam, the witness flips red and is consciously re-pinned to hold the closed behavior; still-open halves stay witnessed (absolute-path lease, whitespace phantom, lone-wildwriter composition, wrong-phase dispatch-shrink)",
+          "blind_spot_checked": "stale-floor trap: flipped pins change the file's own expect( density — census floor re-measured and re-pinned in the same edit (+5 sites hand-attributed), so the re-pin cannot itself become the next silent-drift instance",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -538,8 +534,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "assertions-map-to-real-observations: every expect() in the 3 leased files guards an executed predicate against real src/compliance|powl|validate-receipts code paths; DI seams (alignment:271, receipts:46) are controlled inputs each paired with a refusal-path control, not acceptance mocks",
-          "blind_spot_checked": "temptation to classify DI executor/shaExists closures as banned mocks and rewrite them — rejected: removing them would delete the disk-receipt write-back court (alignment:279-282) and live-validator acceptance (receipts:155-161), i.e. weaken coverage; verified instead by their paired negative controls",
+          "homomorphic_invariant": "executed_tests == declared_tests (40=10+14+16) AND findings_polarity_binding (rho<0.5 flip kills its test) AND tree_bytes_unchanged (shasum OK x3)",
+          "blind_spot_checked": "DI seams (shaExists, powl executor) initially suspect as mocks — verified they are optional SUT seams with real defaults (scripts/validate-receipts.ts:392) and live-subject tests exercise real git/python3 boundaries in-suite",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -550,44 +546,47 @@
           "lane_id": "A18",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-*/phase-c.json",
-            "out/operation-0xdec25/wave-*/phase-d/ocel/*",
-            "receipts/**/*.json"
+            "out/operation-0xdec25/wave-*/phase-c.json (READ-ONLY)",
+            "out/operation-0xdec25/sovereign-ledger.json (READ-ONLY)",
+            "out/operation-0xdec25/wave-*/phase-d/ocel/* (READ-ONLY)",
+            "receipts/** (READ-ONLY)",
+            "scripts/run-operation-0xdec25.ts (READ-ONLY)",
+            "scripts/validate-receipts.ts (READ-ONLY)"
           ],
-          "homomorphic_invariant": "PhaseC.ok ⟺ (5 checks exit 0 ∧ genOcel SHA pass1≡pass2 ∧ junk empty); receipt conservation ⟺ every standing=ALIVE replays exit 0 on current tree; OCEL conservation ⟺ replay produced≡consumed ∧ soundTermination ∀ waves — all three conjuncts violated: D1-D3 (checks), D4 (receipts), D5 (wave-3 unsound)",
-          "blind_spot_checked": "almost trusted my own 0-event census (the exact false-0 trap the tripwire pins) — re-derived real vocabulary (ocel:* outer, bare id inner) before believing conservation; re-ran both test failures twice for stability; checked wave-3 unsoundness was not recorded elsewhere before calling it silent",
+          "homomorphic_invariant": "phase-c ok ≡ (all checks exit 0 ∧ projectionZeroByteDiff ∧ newJunkFiles=∅); receipts:validate ADMITTED=27/27 required for conservation; artifact sizes wave-invariant; ledger phaseCOk ≡ phase-c.json per wave",
+          "blind_spot_checked": "falsified my own wave-6-green inductive closure by enumerating waves 2/3/5 reds from the files, not the ledger; captured receipts:validate exit unpiped (piped $? reported tail's 0 — the exact rc-lie class ledger A03/A19 flagged); probed whether the ZCODE-26923-01 refusal was stale-path history (it is live: validator refuses the current tree) and whether wave-1's junk entry was intended strictness (even so, ok=false with 7/7 green checks is the flagged contradiction); confirmed ledger honestly records ALGEDONIC_HALT rather than masking reds",
           "verification_cmd_rc": 0,
           "gift_status": "COAL_REFUSAL",
           "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
         },
         "A19": {
-          "ok": false,
+          "ok": true,
           "lane_id": "A19",
           "agent_type": "skeptic",
           "leased_paths": [
             "scripts/run-operation-0xdec25.ts",
             "test/operation-0xdec25-cybernetics.test.ts",
             "workflows/operation-0xdec25-north-pole-20-agents.json",
-            "src/compliance/kingman-scheduler.ts"
+            "src/compliance/kingman-scheduler.ts",
+            "src/generated/",
+            "HANDWRITTEN.md",
+            "out/operation-0xdec25/wave-1/"
           ],
-          "homomorphic_invariant": "zero mock/vacuous/skip/rm-rf coal in leased files ∧ src/generated byte-identical to fresh sync ∧ HANDWRITTEN rows complete ∧ targeted suite green; any red gate on the audited subject = refusal",
-          "blind_spot_checked": "pattern-hits in prompt-text strings (workflow repoInstructions, audit-task literals) misread as coal — excluded; injectable run:(cmd,cwd) seam in igniter-sync evaluated as DI not mock; pre-existing igniter-sync:178 rm -rf diff-attributed as non-wave-1",
-          "verification_cmd_rc": 1,
-          "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=1"
+          "homomorphic_invariant": "every rg coal-literal hit must resolve to (a) self-referential doctrine text in prompt/law blocks, (b) a string-spliced detector test with witnessed firing + negative control, or (c) prior-agent audit telemetry — anything else = COAL_REFUSAL; detectors proven non-vacuous by stdin positive_rc=0 / negative_rc=1 before use",
+          "blind_spot_checked": "self-avoiding-source false-negative (test file splices its own coal literals, so a zero-hit scan proves nothing) — countered by executing the 130-test falsifier suite + detector anti-vacuity battery; false-positive doctrine quoting countered by per-hit syntactic classification; own-regex false flag (xit( vs exit() disclosed at run-operation:1121",
+          "verification_cmd_rc": 0,
+          "gift_status": "NICE_SEAL"
         },
         "A20": {
           "ok": true,
           "lane_id": "A20",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-1..6/phase-c.json",
-            "workflows/operation-0xdec25-north-pole-20-agents.json",
-            "scripts/run-operation-0xdec25.ts:read",
-            "scripts/gen-ocel.ts:read"
+            "out/operation-0xdec25/wave-*/phase-c.json (read)",
+            "workflows/operation-0xdec25-north-pole-20-agents.json (read)"
           ],
-          "homomorphic_invariant": "sha256(src/generated tree) is invariant across 2 consecutive --check passes (92c0bdb5…d8f) and across waves 2–6; fixedPoint = f(tree, workflow bytes, exit-code vector) recomputes 6/6 from current bytes; 13×13 write-scope partition is disjoint with fileScope↔writeScope bijection",
-          "blind_spot_checked": "receipt fabrication (digests recomputed from live bytes + independent fresh-render gate) and post-audit tree mutation (live tree hash equals pre-audit receipt hash)",
+          "homomorphic_invariant": "projection is a fixed point: hashDirectoryTree(src/generated) invariant across gen-ocel --check passes; fp = sha256(tree_hash || workflow_bytes || check_exit_signature) is recomputable from receipt primitives",
+          "blind_spot_checked": "staleness of recorded digests vs current tree (matched); workflow-byte drift across waves (none — all 6 fp recompute); prefix-nesting scope collisions (none); --check write-free (mkdtemp scratch only)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -599,11 +598,11 @@
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
       "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
-      "phaseCElapsedMs": 31439,
+      "phaseCElapsedMs": 34827,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {},
       "phaseBReceipts": {
@@ -615,8 +614,8 @@
             "src/compliance/kingman-scheduler.ts",
             "src/transport-telemetry.ts"
           ],
-          "homomorphic_invariant": "zero inter-arrival evidence => rho = min(0.49, finiteWip/finiteMax) < 0.5, saturated=false (unbounded: finiteMax=finiteWip*2+1; bounded: clamp); real evidence => unconstrained Kingman formula unchanged",
-          "blind_spot_checked": "bounded-cap online probe returned rho=50/saturated=true — verified as genuine wall-clock interArrival evidence (max(1,Δnow)), not the zero-evidence fallback; offline analyze path (useWallClockFallback=false) is invariant-scoped and holds",
+          "homomorphic_invariant": "zero-arrival-evidence fallback rho < 0.5 always (structural finiteWip*2+1 unbounded + 0.49 clamp bounded); real evidence still saturates",
+          "blind_spot_checked": "temptation to 're-fix' the already-clamped fallback for optics — refused; instead falsified unbounded-maxWip regression, bounded-cap fake-saturation, and real-evidence suppression paths",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -628,8 +627,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "Rozinat token conservation p+m=c+r holds by construction on every path (reserve-missing pairing, abort-restore consume-undo, backpressure re-queue symmetric produced+=1, fail-closed sink pairing); Saga unwind is LIFO-complete or machine-readably incomplete (compensationFailures/compensationSkippedCount), never silent",
-          "blind_spot_checked": "Tempted to 'fix' the M4 dataset-manifest digest fail by re-pinning zcode-runtime.lock.json in compliance/dataset-manifest.json — refused: out-of-lease (release-flow domain, git-clean at HEAD, zero leased-file pins); also tempted to trust isEnabled re-check for conservation — verified the missing-pairing invariant independently of that guard",
+          "homomorphic_invariant": "p+m=c+r holds by construction: every replay-counter mutation is pairwise balanced (missing↔consumed, produced↔remaining) across reserve/restore/requeue/sink paths; AIMD requeue restores armed-loop choice state; Saga unwind is LIFO with ok|failed|skipped machine-readable statuses and live-writer fail-closed skip",
+          "blind_spot_checked": "temptation to call the unreachable reserve-missing path (isEnabled re-checked synchronously pre-reserve) a silent halt — verified it emits no event but surfaces via haltedOnFailure+fitness<1; also probed armedLoopsReservedBy leak on terminal refusals (map dies with run scope, no cross-run leak)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -657,8 +656,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "40/40 leased falsifiers pass with 262 expect() calls; every ticket-listed failure resolves outside the lease (A16 file :2828/:3349 + src lease layer) and is green on the current tree",
-          "blind_spot_checked": "temptation to 'fix' the meta-suite failures by editing A16's cybernetics.test.ts — refused: cross-lane touch; instead verified the owning lane already repaired them (106/0) and self-scanned my files with the gate's own regexes (0 hits)",
+          "homomorphic_invariant": "suite proves its gates bite (refusal floors + differential controls) and no assertion in the lease was weakened; kingmanEq.rho < 0.5 intact at test/compliance-discover.test.ts:397",
+          "blind_spot_checked": "vacuous-green check: grep for .only/.skip/mock.module (0 hits); verified live seams exist (~/.zcode/dfcm/validate_receipt.py, both receipt fixtures, real 40-hex SHAs); ran true exit-code capture instead of trusting piped output",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -684,16 +683,11 @@
             "test/operation-0xdec25-cybernetics.test.ts",
             "workflows/operation-0xdec25-north-pole-20-agents.json",
             "src/compliance/kingman-scheduler.ts",
-            "src/generated (read-only drift gate)",
-            "HANDWRITTEN.md",
-            "src/adapters",
-            "src/compliance",
-            "scripts",
-            "test",
-            "workflows"
+            "src/generated/",
+            "HANDWRITTEN.md"
           ],
-          "homomorphic_invariant": "every live coal pattern in audited scope yields a file:line hit; detector self-test fires on synthetic coal; zero hits across 6 classes + rc=0 drift gate + full ledger coverage ⇒ audit non-vacuous and subject clean",
-          "blind_spot_checked": "instruction-blob suppression (>2000-char lines) could mask coal — mitigated by native JSON structural scan and code-line-only hits; BELL-6 self-test pattern drift (reduced pattern omitted vi.fn; full pattern covers it); DI run: seams classified against the repo's own banned-form regex (test:3367) rather than vibe",
+          "homomorphic_invariant": "scanner-RC maps coal-presence: planted-coal probe fires (RC=0), clean twin silent (RC=1), all audited surfaces RC-clean, gen-drift check RC=0, targeted test 116/0 RC=0",
+          "blind_spot_checked": "self-referential law text and anti-mock court probes masquerading as coal (verified: ${''}-split self-avoidance + false-positive controls); guarded rm -rf in igniter-sync court verified refusal-before-mutation",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -702,11 +696,18 @@
           "lane_id": "A20",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-*/phase-c.json",
-            "workflows/operation-0xdec25-north-pole-20-agents.json"
+            "READ-ONLY (zero repository file edits)",
+            "out/operation-0xdec25/wave-*/phase-c.json (read)",
+            "out/operation-0xdec25/wave-2/phase-b/logs/* (read)",
+            "out/operation-0xdec25/wave-2/phase-b/ocel/* (read)",
+            "out/operation-0xdec25/wave-2/phase-d/logs/* (read)",
+            "workflows/operation-0xdec25-north-pole-20-agents.json (read)",
+            "scripts/run-operation-0xdec25.ts (read)",
+            "scripts/gen-ocel.ts (read)",
+            "src/generated/* (hash-only)"
           ],
-          "homomorphic_invariant": "src/generated is a fixed point of ggen sync: hashDirectoryTree(src/generated) identical across --check pass-1/pass-2, all 6 wave records (92c0bdb5ccc60cd510cb15cfd93d34b8161b7273c2160cda6e9eb7125b009d8f); Phase B scopes pairwise disjoint with writeScope==fileScope bijection",
-          "blind_spot_checked": "almost misread fixedPointSha256 alternation (6e0fcea1/52622c09) as cross-wave projection drift — recomputed all 6 digests from components, proving the alternation is purely chicago-gate exit-code composition (fp includes name:exitCode lines, run-operation-0xdec25.ts:826-833); also verified --check writes only to mkdtemp scratch before running it under a read-only lease",
+          "homomorphic_invariant": "sha256(contentTree(src/generated)) identical pre/post pass-1/post pass-2 = 92c0bdb5…9d8f (rc 0 twice, live re-execution) == recorded digest in 6/6 waves; fixedPointSha256 reproduces 6/6 from recorded inputs, all-green value 52622c09…d991 byte-identical in waves 1/2/4/6; 13 write scopes pairwise disjoint 78/78 with receipt leases == declarations and zero disclosed out-of-lease edits",
+          "blind_spot_checked": "pass1==pass2 equality alone cannot distinguish an idempotent check from a mutating one that rewrites identical bytes — refuted by reading the --check branch (mkdtemp scratch only, gen-ocel.ts:181,196) AND by hashing before pass-1; my python hash-tree port could diverge from hashDirectoryTree — refuted by reproducing the recorded 92c0bdb5… digest exactly; wave-3/5 fp deviations could hide projection drift — refuted by recomputation attributing 100% of the delta to check exit codes; sibling A18/A19 COAL_REFUSALs adjudicated as out-of-mandate surfaces, not suppressed",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -717,12 +718,12 @@
       "isConfirmationWave": false,
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
-      "fixedPointSha256": "6e0fcea10c330d059bf6918b59c7d5bde1eaa47a31734fd44ae21cf27cb4a964",
-      "phaseCElapsedMs": 32167,
+      "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
+      "phaseCElapsedMs": 37789,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {},
       "phaseBReceipts": {
@@ -734,8 +735,8 @@
             "src/compliance/kingman-scheduler.ts",
             "src/transport-telemetry.ts"
           ],
-          "homomorphic_invariant": "zero inter-arrival evidence => rho < 0.5 and saturated=false, structurally (unbounded: wip/(2wip+1)) and by clamp (bounded: min(0.49, wip/maxWip)); real-evidence rho path unclamped",
-          "blind_spot_checked": "clamp leaking into the evidence path and killing true congestion detection — falsified: rho=4/saturated=true survives bounded and unbounded",
+          "homomorphic_invariant": "zero-inter-arrival-evidence => rho < 0.5 and saturated=false: unbounded finiteMax=finiteWip*2+1 gives x/(2x+1)<0.5 structurally; bounded branch clamped to 0.49; real-evidence branch (arrStats.count>=1 && meanMs>0) untouched",
+          "blind_spot_checked": "temptation was to re-edit the leased file to 'do work' on an already-fixed defect — refused (generated-artifact discipline); instead witnessed non-vacuity by mutation-probe at the exact 0.5 boundary (maxWip=2), where removing the clamp makes the acceptance fail",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -747,8 +748,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "marking = produced - consumed + missing on every fire/reserve/restore/requeue path => p+m=c+r iff no negative marking; Saga unwind LIFO with machine-readable failures/skips; AIMD MD*x0.5 floored, AI+1 rho-capped",
-          "blind_spot_checked": "initial falsifier expected XOR both-branches and do1=1 at maxIterations=2 — both wrong in MY model, not the code (free-choice reservation + iteration bound); also probed unreachable Promise.race([]) hang — provably unreachable (minUntil finite whenever readyVisible empty)",
+          "homomorphic_invariant": "p+m=c+r by pairing (consume↔missing, restore↔consumed-undo, re-queue↔produced++); armed-loop choice state survives backpressure re-queue; Saga unwind is LIFO with failure/skip counted machine-readably",
+          "blind_spot_checked": "Initially probe-tested nested oneof without a Control Surface oracle (halted at escalation before the loop fired) and asserted LIFO order without the reason suffix — both defects were in my probe, re-falsified with corrected probes; product invariants held in all terminal states including REFUSED and retry-exhaustion",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -762,8 +763,8 @@
             "test/powl-ocel-orchestrator.test.ts",
             "test/operation-0xdec25-cybernetics.test.ts"
           ],
-          "homomorphic_invariant": "receipt pins equal executed parser post-state: parseTomlStringArray tokenizes mid-string closer ']' via bare-token alternative, so intact-claim + right-side junk yields [first, ']', 'extra', ']', 'tail'] — pin and probe byte-identical, refusal side pre-named in scripts/",
-          "blind_spot_checked": "authorial bias toward trusting the prior pin's 'probed live' claim — falsified by executing the real parser in isolation; also confirmed the pin's throw had been masking arms 2-4 of its own test",
+          "homomorphic_invariant": "the four named laws (20-agent roster, disjoint leases, TOML fail-closed parse, Two-Pass halt) are enforced by 45 exact-differencing cohorts + a lease-bound meta-scan with two-sided density floors, every admission polarity carrying a byte-twin so the discriminating byte alone flips the verdict",
+          "blind_spot_checked": "token-cohort make-work temptation: all six probed candidate seams (bare -0, hex/quoted rc, confirmation-wave phaseBAllNice vacuity, rc-blind halt, ledger fold, idempotence flake) already witnessed — zero-information cohort refused",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -776,8 +777,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "receipt-integrity gates refuse on: nested ALIVE+nonzero exit, bogus sha, PARSE_ERROR, MALFORMED_REPLAY_COMMAND, Chatman-5 field/enum/index violations; alignment+discovery falsifiers bind exact computed costs/fitness/precision/rho",
-          "blind_spot_checked": "mock-audit of injected seams traced to production source (validate-receipts.ts:365 options.raw/shaExists; executePowlWithTokenReplay executor param) — hermetic seams are backed by live-subject tests; kingmanEq.rho<0.5 re-verified unweakened",
+          "homomorphic_invariant": "42 falsifiers map real observations (OS exit codes, git cat-file SHAs, subprocess validator verdicts, mutated OCEL traces) to standing verdicts; fitness<1 on scrambled traces and BOGUS_SHA on fabricated commits prove every gate can refuse",
+          "blind_spot_checked": "fixture-oracle overtrust (injected shaExists could mask a dead defaultShaExists) — countered by real-oracle differential admit+refuse controls at validate-receipts-integrity.test.ts:268-318; executor PATH dependence flipping scenario outcomes — countered by absolute /usr/bin/true|false at compliance-alignment.test.ts:94",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -787,19 +788,12 @@
           "ok": false,
           "lane_id": "A18",
           "agent_type": "skeptic",
-          "leased_paths": [
-            "out/operation-0xdec25/wave-3/phase-c.json",
-            "out/operation-0xdec25/wave-6/phase-c.json",
-            "out/operation-0xdec25/sovereign-ledger.json",
-            "out/operation-0xdec25/wave-*/phase-*/ocel/replay-conformance.json",
-            "test/operation-0xdec25-cybernetics.test.ts",
-            "receipts/"
-          ],
-          "homomorphic_invariant": "PhaseC.ok == AND(checks[].ok) AND junkFiles empty; token conservation: missing==0; density pin == live expect(/test( counts",
-          "blind_spot_checked": "Attempted own falsification: re-derived the failing pin statically (1622 expect( sites) independent of the live bun -t run (expected 1594/received 1622) — both agree; replicated all 14 detector regexes verbatim over the full 4-file lease: 0 hits, so the failure is pin staleness, not detector bypass; confirmed receipts:validate RC by script exit (1), not the pipeline tail",
-          "verification_cmd_rc": 1,
+          "leased_paths": [],
+          "homomorphic_invariant": "phase-c(ok = all-checks∧zeroByteDiff∧junk=0) ≡ slot-file state ≡ ledger advance; gen-ocel pass1 SHA ≡ pass2 SHA; artifact sizes invariant across waves",
+          "blind_spot_checked": "Almost graded wave-5 (05:26) as a live regression — mtimes prove it is superseded (real order w4→w5→w6→w1→w2→w3, wave number ≠ time); also verified ledger-staleness against mtime 06:42:29, not prose; live re-ran gen-ocel/typecheck/dirty-test instead of trusting recorded exits",
+          "verification_cmd_rc": 0,
           "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=1"
+          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
         },
         "A19": {
           "ok": true,
@@ -813,23 +807,23 @@
             "src/generated/",
             "HANDWRITTEN.md"
           ],
-          "homomorphic_invariant": "every coal-shaped token match must resolve to either live executable coal or quoted law text / scanner self-avoidance; src/generated byte-matches a fresh ggen sync; every HANDWRITTEN.md row path exists and the audited operation files are ledgered (row 58, UNSUPPORTED generator-capability)",
-          "blind_spot_checked": "my own scan's vacuity: synthetic coal injected into /tmp copies fired the matcher (probe hits 1+3), proving the no-coal verdicts carry bits; second blind spot — over-eager COAL_REFUSAL on self-referential law-text quotes — resolved by scoping matches to live code bodies, excluding repoInstructions prompt text",
+          "homomorphic_invariant": "every coal-shaped byte in the leased surface resolves to either hearth-law prompt text or a witnessed detector firing (anti-vacuity battery); no detector-class byte executes outside those two contexts",
+          "blind_spot_checked": "self-referential exemption: my own scan patterns would false-positive on the scanner's self-avoiding (${\\\"\\\") detector tests and embedded dispatch prompts — re-classified every hit by context before verdict; also probed structural skips (enabled:false), JSON validity, exit-code laundering (convergedTwice ?: 0/1 verified fail-closed), and Date.now() nondeterminism feeding scheduling math (it does not: telemetry stamp behind useWallClockFallback)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
         "A20": {
-          "ok": false,
+          "ok": true,
           "lane_id": "A20",
           "agent_type": "skeptic",
           "leased_paths": [
-            "READ-ONLY (zero repository file edits — none made; gen-ocel --check regenerates into /tmp mkdtemp only, scripts/gen-ocel.ts:111-113)"
+            "out/operation-0xdec25/wave-*/phase-c.json",
+            "workflows/operation-0xdec25-north-pole-20-agents.json"
           ],
-          "homomorphic_invariant": "projection tree digest stable iff generator output deterministic: hashDirectoryTree(src/generated) after pass-1 == after pass-2, AND both passes exit 0 (run-operation-0xdec25.ts:822) — currently only the first conjunct holds",
-          "blind_spot_checked": "accepting recorded SHA equality as idempotence without checking exit codes (caught: both passes exit 1, [FM-CHAIN-018] rustc missing); trusting receipt SHAs without recomputation (caught none — current tree and fixedPoint both recompute exactly); fixedPoint 4→5 change misread as projection drift (caught: tree component constant, exit-code component moved)",
+          "homomorphic_invariant": "sha256(sorted src/generated tree) constant across gen-ocel --check passes; fixedPointSha256 reproducible from hash2||wf||name:exitCode stream",
+          "blind_spot_checked": "wave-5 divergent digest initially suspected as projection drift — falsified: digest input includes exitCode lines; projection hash itself identical (92c0bdb5); also initially suspected junk-entry prefix as parser bug — falsified: raw porcelain entry by design (run-operation-0xdec25.ts:818)",
           "verification_cmd_rc": 0,
-          "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
+          "gift_status": "NICE_SEAL"
         }
       }
     },
@@ -839,11 +833,12 @@
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
       "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
-      "phaseCElapsedMs": 30962,
+      "phaseCElapsedMs": 33121,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M .gitignore",
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {},
       "phaseBReceipts": {
@@ -868,8 +863,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "Rozinat p+m = c+r across fire/re-queue/rollback/refusal; Saga LIFO unwind completeness (failed compensation never aborts unwind)",
-          "blind_spot_checked": "loop redo is executor-driven (redo:true from do branch) — probe v1 starved the redo branch and false-RED'd 6 checks; corrected probe verified armed-loop restore under backpressure + budget-exhaustion conservation. Also checked: meta-test census drift attributed to A16's own file (+1/+28), sibling floors byte-exact",
+          "homomorphic_invariant": "Rozinat token conservation p+m = c+r holds by pairing at every marking mutation site; AIMD re-queue restores tokens+armed-loop state and floors WIP at minWip=1; Saga unwind is LIFO over committedSteps with fail-closed live-writer skip",
+          "blind_spot_checked": "vacuous self-probe (my first Probe B never set redo:true and legitimately fired nothing — corrected before trusting green); restoreReservedTokens deficit co-occurrence (unreachable: deficit breaks before executor); oneof/loop-exit stale-enablement re-checks",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -883,8 +878,8 @@
             "test/powl-ocel-orchestrator.test.ts",
             "test/operation-0xdec25-cybernetics.test.ts"
           ],
-          "homomorphic_invariant": "meta-gate density pin ≡ true observed minimum on the gate's own counting basis; every detector firing witnessed on mutated input; all lawful forms pass all fourteen detectors",
-          "blind_spot_checked": "rider-comment self-match hazard — the added wave-29 prose could have polluted the very counting basis it documents (counting tokens and detector shapes in comments); falsified via standalone post-edit re-audit showing counts unchanged at 239/1622 and zero detector hits",
+          "homomorphic_invariant": "two-sided density pin must equal the file's true observed census on the gate's counting basis; any cohort landing shifts both sides together",
+          "blind_spot_checked": "delta misattribution — ruled out cohort-46-already-pinned hypothesis via missing rider line + byte-exact in-block census (1/30 = whole delta, zero residual); rider prose kept shape-free so the census basis moves only by future cohorts",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -897,8 +892,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "leased falsifiers keep asserting exactly their production surfaces: detector-clean (14/14 zero hits), count-pinned, assertion-strength preserved (rho<0.5, ALIVE_WITH_NONZERO_EXIT, fail-closed refusal batteries) — every suite defect attributable to a stale floor pin on lawful battery mass, never weakened assertions",
-          "blind_spot_checked": "refused the tempting cross-lane floors-table edit (wave-27 A15 precedent) — lease fence absolute, roster write-boundary courts classify it as poaching; measured + attributed + verified instead. Second: my first per-cohort slice locator mis-sliced cohorts 32/33/34 (21/21/21 vs documented 29/17/10) — discarded it; the load-bearing cohort-35 slice (28 sites, exact +1/+28 delta, byte-anchored opening literal to EOF) independently reproduced A16's wave-29 attribution",
+          "homomorphic_invariant": "real inputs (OCEL docs, WF-nets, receipt JSON) -> real transforms (OC-DFG/OCPN discovery, A* alignment, receipt validator + git sha oracle + real OS processes) -> observed post-state: 42/42 pass, 268 non-vacuous expects, witnessed BOGUS_SHA refusal, fitness=1/precision/rho<0.5 numeric bounds held",
+          "blind_spot_checked": "falsification sweep: multiline empty-catch (0), swallowed errors (0), .skip/.only/todo (0), conditional-skip returns (0), expect(true) tautologies (0), mock/spy (0 — only zero-mock labels); 4 toBeDefined() verified as lookup guards with substantive follow-ons; idempotence re-run reproduced identical counts (785ms->851ms)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -909,21 +904,20 @@
           "lane_id": "A18",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-4/phase-c.json",
             "out/operation-0xdec25/wave-*/phase-c.json",
-            "out/operation-0xdec25/wave-4/phase-{b,d}/ocel/",
+            "out/operation-0xdec25/wave-*/phase-*/ocel/*",
             "out/operation-0xdec25/sovereign-ledger.json",
-            "receipts/",
-            "scripts/run-operation-0xdec25.ts (read-only)"
+            "test/compliance-art50.test.ts:912 (read)",
+            "scripts/run-operation-0xdec25.ts:826-833,1079 (read)"
           ],
-          "homomorphic_invariant": "phaseC ok == (all checks rc==0 ∧ projectionZeroByteDiff ∧ newJunkFiles==0) [run-operation-0xdec25.ts:823]; audited wave-4: checks 6/6 rc 0, token conservation 12/12 & 11/11 fitness 1, ocelSha256 byte-verified, zero ABI bloat (1.05→1.04 MB) — but ok=false via un-leased uncommitted M src/compliance/disclosure.ts and bun run receipts:validate rc=1 (26/27, ALIVE_WITH_NONZERO_EXIT on receipts/v26.9.23/ZCODE-26923-01.json:352)",
-          "blind_spot_checked": "attempted to reclassify newJunkFiles flag as stale-baseline artifact — refuted by live git status (disclosure.ts still dirty, +7/-1 vs HEAD); attempted NICE_SEAL on check-level view — refused: gate verdict and receipts gate are the receipt, checks are not",
-          "verification_cmd_rc": 0,
+          "homomorphic_invariant": "Phase C composite ok = (all checks exit 0) ∧ (genOcel pass1≡pass2 SHA) ∧ (zero junk files); fixedPointSha256 = sha256(projection ∥ workflow ∥ Σ name:exitCode) — all 6 wave digests + ledger digest mutually consistent under this law; OCEL conservation = ∀event.relationships.objectId ∈ objects ∧ ¬orphan-events (holds 13/13, 0 dangling)",
+          "blind_spot_checked": "falsified my own sweep twice: (1) first OCEL parse used wrong keys (events/objects vs ocel:events/ocel:objects) producing a vacuous 0-event pass on 21KB files — rejected, re-ran on real schema; (2) first typecheck rc was tail's pipe rc, not tsc's — re-captured honestly (RC=2 TS2688, node_modules ABSENT). Zero repo writes; analysis via python3 -I inline + /tmp/a18-typecheck.log only",
+          "verification_cmd_rc": 2,
           "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
+          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=2"
         },
         "A19": {
-          "ok": false,
+          "ok": true,
           "lane_id": "A19",
           "agent_type": "skeptic",
           "leased_paths": [
@@ -934,23 +928,20 @@
             "HANDWRITTEN.md",
             "src/generated/"
           ],
-          "homomorphic_invariant": "every modified handwritten src file has a HANDWRITTEN.md row; every executed command leaves observable output; src/generated == ggen projection",
-          "blind_spot_checked": "alias/wildcard coverage before declaring ledger gap (src/adapters/* row 32, case-insensitive + full-file Python rescan); instruction-text coal hits distinguished from executable coal by context",
+          "homomorphic_invariant": "zero real mock or vacuous or skip or rm-rf constructs across the 4 leased files; Phase C gate and TOML receipt parser fail-closed with NICE_SEAL requiring rc=0; src/generated drift gate byte-identical twice",
+          "blind_spot_checked": "test 3665 state.mock.modules false classified as lawful negative twin of firing positive mock.module 3585; own scanner proven non-vacuous by pipe self-test firing all 6 patterns; idempotence re-run reproduced identical hit set",
           "verification_cmd_rc": 0,
-          "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
+          "gift_status": "NICE_SEAL"
         },
         "A20": {
           "ok": true,
           "lane_id": "A20",
           "agent_type": "skeptic",
           "leased_paths": [
-            "READ-ONLY: out/operation-0xdec25/wave-*/phase-c.json",
-            "READ-ONLY: workflows/operation-0xdec25-north-pole-20-agents.json",
-            "READ-ONLY: src/generated/* (observation only)"
+            "READ-ONLY (zero repository file edits permitted)"
           ],
-          "homomorphic_invariant": "13 writer lanes x 34 paths pairwise-disjoint (78/78); src/generated tree SHA-256 invariant under repeated gen-ocel --check regeneration (92c0bdb5...25b009d8f, 0 changed bytes); fixedPointSha256 = sha256(tree digest + workflow bytes + name:exitCode fold) replays byte-exact per wave, check-clean waves 2/4/5 share 52622c09...af318d4991",
-          "blind_spot_checked": "lease-claim fabrication via dot-alias/whitespace/mixed-quote hole classes (cohorts 24/30): falsified against declared partition - 34/34 paths exist, no alias forms, sole basename collision intra-lane A05; junk ok:false residual traced to baseline bookkeeping (A09 leased path) + out-of-lease strays (err1.txt, err2.txt, test/sjira-adapter.test.ts), disclosed not laundered",
+          "homomorphic_invariant": "sha256(sorted walk of src/generated: D:rel/ F:rel:size+bytes) is invariant under gen-ocel --check re-execution; fixedPointSha256 = sha256(projection_digest || workflow_bytes || name:exitCode lines) is constant across clean waves",
+          "blind_spot_checked": "wave-5 digest divergence chased to arithmetic root cause (exit-code feed lines 0,0,2,1,1), verified by full recomputation of all 6 fpHash values matching recorded; projection digest component proven identical; lease disjointness checked for both exact and directory-prefix overlaps, not just string equality",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -962,11 +953,12 @@
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
       "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
-      "phaseCElapsedMs": 31631,
+      "phaseCElapsedMs": 31130,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M .gitignore",
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {},
       "phaseBReceipts": {
@@ -978,8 +970,8 @@
             "src/compliance/kingman-scheduler.ts",
             "src/transport-telemetry.ts"
           ],
-          "homomorphic_invariant": "zero-inter-arrival-evidence => rho < 0.5 && !saturated (fallback finiteWip/(finiteWip*2+1) or Math.min(0.49, ...) at kingman-scheduler.ts:183-195); real-evidence rho unclamped; rho>=1 => saturated=true",
-          "blind_spot_checked": "temptation was to 're-fix' an already-fixed file for visible churn — falsified the already-fixed claim instead via 7 boundary probes (clamp edge, cap saturation, NaN, replay idempotence); defect premise non-reproducible, zero-diff is the lawful landing; fix present in working tree, coordinator owns git attribution",
+          "homomorphic_invariant": "zero-inter-arrival-evidence => rho clamped strictly < 0.5 (unbounded: w/(2w+1); bounded: Math.min(0.49, w/max)); arrival-evidence path never clamped",
+          "blind_spot_checked": "temptation to re-edit an already-fixed module (regression risk) and to trust passing tests without proving non-vacuity — countered by P9 anti-vacuity (old arithmetic = 0.5 exactly fails the assertion) and by confirming fix lives in the module, not the test",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -991,8 +983,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "Rozinat p+m=c+r by construction (pairing law on missing/produce/restore) ∧ Saga LIFO unwind with returned reservations on every failure path",
-          "blind_spot_checked": "temptation to 'fix' transactional-net drainSilent free-choice firing — refuted by Chesterton re-derivation: sequential enablement-checked firing already prevents double branch execution (marking check is the guard)",
+          "homomorphic_invariant": "Rozinat p+m=c+r holds by paired counting at every transition edge (reserve/backpressure-requeue/abort-fire/sink); Saga unwind is LIFO with failures machine-readable; AIMD MD is transport-only with minWip floor",
+          "blind_spot_checked": "Tried to falsify my own probe first (malformed PowlNode cast → fixed); attempted conservation break via backpressure storm (2×429 then success, cooldown ladder) — balanced; attempted LIFO break via throwing mid-unwind compensation — order [t2,t1] preserved, failure surfaced; conservation gate proven able to refuse (imbalanced metrics rejected)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -1006,8 +998,8 @@
             "test/powl-ocel-orchestrator.test.ts",
             "test/operation-0xdec25-cybernetics.test.ts"
           ],
-          "homomorphic_invariant": "audit-only lane: 4-file falsifier saturation witnessed (134/0/rc=0, 3965 expects); every live-probed candidate seam reproduced an existing pin, so zero edits is the lawful strengthening",
-          "blind_spot_checked": "rationalizing do-nothing: falsified via 9 live probes + 8 pin-greps across parser transport/values, builder, halt gate, roster invariants — all pinned or trivially derived from pinned behavior; density-floor exact-count law confirmed as the only future-edit constraint",
+          "homomorphic_invariant": "floor == census on the gate's own counting basis: two-sided pin repaired to measured truth, attribution zero-residual (file-minus-cohort-47 == old pin byte-exact)",
+          "blind_spot_checked": "temptation to bump the pin number without in-block attribution or without re-witnessing the 16 detectors the aborted run never ran — refused; both performed before the edit",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -1020,8 +1012,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "Every compliance gate can refuse (witnessed ALIVE_WITH_NONZERO_EXIT + PARSE_ERROR + MALFORMED_REPLAY_COMMAND refusals grounded in real on-disk receipts); every assertion is value-specific; kingmanEq.rho < 0.5 preserved",
-          "blind_spot_checked": "DI-seam doubles (shaExists predicate, POWL task callback) mistaken for forbidden mocks — audited: both are designed injection points with real-subject coverage adjacent (live repo receipts through real python3 subprocess, real replay-conformance.json disk round-trip); 30s timeout bumps verified as load budgets, not assertion relaxations",
+          "homomorphic_invariant": "targeted suite observable post-state: 42 pass / 0 fail / 268 expect() / rc=0, reproduced across 2 consecutive runs, zero assertion deltas (0 files edited)",
+          "blind_spot_checked": "temptation to repair prior rc=2 by relaxing rho/fitness bounds or budgets — rejected: defect non-reproducing, assertions left byte-identical; grep hits verified as zero-mock control names, not mock machinery",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -1031,16 +1023,9 @@
           "ok": false,
           "lane_id": "A18",
           "agent_type": "skeptic",
-          "leased_paths": [
-            "out/operation-0xdec25/wave-5/phase-c.json",
-            "out/operation-0xdec25/wave-6/phase-c.json",
-            "out/operation-0xdec25/wave-*/phase-d/ocel/replay-conformance.json",
-            "receipts/v26.9.23/ZCODE-26923-01.json",
-            "err1.txt",
-            "err2.txt"
-          ],
-          "homomorphic_invariant": "every phase-c ok=true ∧ chicago rc=0 ∧ receipts-validator ADMITTED=all ∧ ocel produced==consumed ∧ artifact byte-size non-increasing",
-          "blind_spot_checked": "almost accepted wave-5 ok:false-with-all-checks-green as a junk-veto false positive; the tracked-MODIFIED veto is pinned intentional by the welded battery — veto is lawful, not a defect of the gate",
+          "leased_paths": [],
+          "homomorphic_invariant": "Rozinat token conservation (produced+missing == consumed+remaining, missing=0 in all 13 artifacts) AND projection fixed-point (pass1_sha==pass2_sha==tree_hash, recomputed independently: 52622c09… MATCH) AND artifact-size constancy across waves (11.19kB/1.05MB/4.98MB ×6, on-disk stat matches) AND gate law ok = all_checks_ok && zero_byte_diff && newJunkFiles==0 (scripts/run-operation-0xdec25.ts:823)",
+          "blind_spot_checked": "Three self-falsifications: (1) first OCEL parse used 'events' not 'ocel:events' — corrected before verdict; (2) ledger junk=[] vs phase-c junk non-empty looked like ledger fabrication — killed by mtime timeline (ledger 06:42:29 predates run-2 overwrites 07:01–11:06; junk mtimes 06:58/09:14 explain 1-file vs 2-file flagging); (3) 279→274 test drop looked like regression — killed (both runs 0 fail; +5 tests live only in dirty test/compliance-config.test.ts)",
           "verification_cmd_rc": 0,
           "gift_status": "COAL_REFUSAL",
           "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
@@ -1067,11 +1052,11 @@
           "lane_id": "A20",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-*/phase-c.json",
-            "workflows/operation-0xdec25-north-pole-20-agents.json"
+            "READ-ONLY: out/operation-0xdec25/wave-*/phase-c.json",
+            "READ-ONLY: workflows/operation-0xdec25-north-pole-20-agents.json"
           ],
-          "homomorphic_invariant": "leases pairwise disjoint ∧ sha256(src/generated) invariant under gen-ocel --check idempotence ∧ fixedPt(clean waves 2,4,5) byte-identical",
-          "blind_spot_checked": "temptation to trust recorded receipts: countered by live two-pass re-execution, fixed-point recomputation from raw inputs, and log/OCEL sweep for unwitnessed out-of-lease writes; also confirmed --check non-mutating before running under READ-ONLY lease",
+          "homomorphic_invariant": "13 writers x 34 exact-file leases pairwise disjoint; SHA-256(src/generated tree) invariant across >=2 gen-ocel --check passes; fixedPointSha256 identical across waves 1-6",
+          "blind_spot_checked": "Re-derived the projection Merkle hash with the runner's own algorithm instead of trusting recorded digests; checked junk paths against the full 34-path lease union (both out-of-scope); verified instruction-text/writeScope bijection, not just array disjointness",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -1083,11 +1068,12 @@
       "silentNightClean": false,
       "consecutiveCleanWaves": 0,
       "fixedPointSha256": "52622c09ba0a8f0117c93e4636a2a046cc6cfb5ce34f3dd1a97964af318d4991",
-      "phaseCElapsedMs": 38250,
+      "phaseCElapsedMs": 31884,
       "phaseCOk": false,
       "projectionZeroByteDiff": true,
       "newJunkFiles": [
-        "M src/compliance/disclosure.ts"
+        "M .gitignore",
+        "M test/compliance-config.test.ts"
       ],
       "phaseAReceipts": {},
       "phaseBReceipts": {
@@ -1099,8 +1085,8 @@
             "src/compliance/kingman-scheduler.ts",
             "src/transport-telemetry.ts"
           ],
-          "homomorphic_invariant": "zero-arrival-evidence fallback => rho<0.5 AND saturated=false (unbounded: finiteWip/(finiteWip*2+1); bounded: 0.49 clamp); evidence-path rho unclamped; unbounded maxWip never becomes finite",
-          "blind_spot_checked": "temptation to loosen the test assertion instead of the estimator root cause — rejected; bounded maxWip=2 full-cap ratio=1.0 edge falsified via probe F4 (clamp holds, no false saturation)",
+          "homomorphic_invariant": "zero-arrival-evidence => rho < 0.5 ∧ ¬saturated (structural: w/(2w+1)<0.5 unbounded; clamp 0.49 bounded); arrival-evidence => unclamped Kingman rho",
+          "blind_spot_checked": "clamp masking real congestion — falsified with live arrival evidence (P3: rho=35 saturated=true); bounded maxWip=2 cap path also witnessed (P2: 0.49, unsaturated); revert-mutation fired on disk at test line 397 then byte-exact restored (git diff clean)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -1112,8 +1098,8 @@
             "src/powl-ocel-orchestrator.ts",
             "src/compliance/transactional-net.ts"
           ],
-          "homomorphic_invariant": "produced+missing-consumed == sum(marking) on every counter-mutation site (reserve-paired-missing, produce-on-commit, restore consumed--, re-queue produced++), so p+m=c+r holds by construction",
-          "blind_spot_checked": "suspected defect in mixed restore idioms (re-queue produced++ vs restore consumed--) under budget exhaustion after prior re-queues; falsified by probe: p=4 m=0 c=3 r=1 conserves; also probed armed-loop restore under backpressured-redo exhaustion and Saga compensation failure accounting (compFailures=1, LIFO [s2,s1]) — no silent swallow",
+          "homomorphic_invariant": "produced + missing == consumed + remaining across reserve/restore/re-queue/sink paths; Saga unwind is strict LIFO with failures+skips counted machine-readably",
+          "blind_spot_checked": "assumed backpressure re-queue might leak the XOR choice token to the rival branch — falsified: rival starves, same transition re-queues, conservation intact",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -1127,8 +1113,8 @@
             "test/powl-ocel-orchestrator.test.ts",
             "test/operation-0xdec25-cybernetics.test.ts"
           ],
-          "homomorphic_invariant": "density-floor gate is two-sided: shipped counts == pinned floors (225/1500, 6/25, 17/75, 4/35) on the gate's own \\\\btest\\\\(/expect\\\\( counting basis; every cohort, hole witness, and battery arm asserts a derived value through the real parser/verifier/criterion — refusal arms and admit arms both witnessed per cohort",
-          "blind_spot_checked": "temptation to add decorative cohorts — probed fraction-rc and internal-space-identity edges first, found both already pinned or structurally redundant with witnessed holes, added none; second temptation: >= floor could never fire for the 8x-witnessed stale class — converted to exact pin and mutation-witnessed (floor-1 refuses naming 1499 vs 1500) before trusting it",
+          "homomorphic_invariant": "density floor is the exact image of the leased file's declaration/assertion census — cohort 48 (+1 test/+28 expect) re-pinned 275/1899 → 276/1927, byte-exact, zero residual; two-sided pin refuses both gutted files and stale floors",
+          "blind_spot_checked": "pin arithmetic could launder my own comment into the census — verified the wave-41 note contributes 0 expect(/test( hits and the post-edit re-measure reproduces 276/1927 exactly; detectors scanned the repaired file itself clean (self-avoiding corpus untouched)",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         },
@@ -1141,8 +1127,8 @@
             "test/compliance-alignment.test.ts",
             "test/validate-receipts-integrity.test.ts"
           ],
-          "homomorphic_invariant": "40 tests / 262 expects green, identical across 2 consecutive runs; gate refusal paths (PARSE_ERROR, Chatman-5 floor, inadmissible costs, unsound WF-nets) each witnessed by at least one expect",
-          "blind_spot_checked": "falsifier: idempotence re-run + tmpdir leak probe; also probed whether injected executor/shaExists closures smuggle mocks — both are the modules' own API parameters, subjects under test are real code + live receipts + real python3 subprocess",
+          "homomorphic_invariant": "Compliance/alignment/receipt-integrity falsifiers execute real engines + real OS processes + real sha oracle: any weakened assertion or injected mock flips an observable expect() outcome (268 calls, 42/0 pass/fail stable across 2 runs)",
+          "blind_spot_checked": "rg 'stub' hits in validate-receipts-integrity.test.ts read in full scope: line 23 '# stub' body is path-precedence fixture never executed as validator logic (real python3 validator exercised via admitAfterIntegrity separately); line 264 is a real-oracle comment — no production-path mock survives scrutiny",
           "verification_cmd_rc": 0,
           "gift_status": "NICE_SEAL"
         }
@@ -1153,35 +1139,31 @@
           "lane_id": "A18",
           "agent_type": "skeptic",
           "leased_paths": [
-            "out/operation-0xdec25/wave-6/phase-c.json",
-            "out/operation-0xdec25/wave-*/phase-d/ocel/",
-            "out/operation-0xdec25/sovereign-ledger.json",
-            "HANDWRITTEN.md (read)",
-            "src/compliance/disclosure.ts (read)",
-            "scripts/run-operation-0xdec25.ts (read)",
-            "receipts/ (read)"
+            "READ-ONLY"
           ],
-          "homomorphic_invariant": "Rozinat token conservation (produced+missing == consumed+remaining) AND projection fixed-point (pass1_sha==pass2_sha, independently recomputed 92c0bdb5…) AND artifact-size constancy across waves; gate law ok = all_checks_ok && zero_byte_diff && newJunkFiles==0 (scripts/run-operation-0xdec25.ts:823)",
-          "blind_spot_checked": "A09-receipt-to-edit binding is lease-inference only (TOML receipts carry no diff body); residual: an out-of-operation actor could have authored the 10:00:32 write — self-kick.ndjson and coordinator ledgers name no other writer",
+          "homomorphic_invariant": "Rozinat token conservation (produced+missing == consumed+remaining) AND projection fixed-point (pass1_sha==pass2_sha) AND artifact-size constancy across waves; gate law ok = all_checks_ok && zero_byte_diff && newJunkFiles==0 (scripts/run-operation-0xdec25.ts:823)",
+          "blind_spot_checked": "Tripped own bias once this session: read ocelSha256 as broken because workflow.xaas-ocel2.json hashes mismatched — falsified, the hash law covers workflow.ocel.json (src/powl-ocel-orchestrator.ts:2445); all six match, so that would have been a false COAL. Re-verified live that receipts:validate exit 1 is the designed ALIVE_WITH_NONZERO_EXIT tripwire (26/27 admitted; test/validate-receipts-integrity.test.ts:115-121; ZCODE-26923-01.json:219) — not a break. Junk veto confirmed live not stale: freshest gate run 11:35 + session git snapshot both witness the drift; independent recomputation of the wave-6 fixed-point digest from current bytes matched 52622c09…, and a fresh gen-ocel --check returned rc=0.",
           "verification_cmd_rc": 0,
           "gift_status": "COAL_REFUSAL",
           "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
         },
         "A19": {
-          "ok": false,
+          "ok": true,
           "lane_id": "A19",
           "agent_type": "skeptic",
           "leased_paths": [
             "scripts/run-operation-0xdec25.ts",
             "test/operation-0xdec25-cybernetics.test.ts",
             "workflows/operation-0xdec25-north-pole-20-agents.json",
-            "src/compliance/kingman-scheduler.ts"
+            "src/compliance/kingman-scheduler.ts",
+            "src/generated/ (drift gate)",
+            "HANDWRITTEN.md (drift gate)",
+            "out/operation-0xdec25/wave-6/ (repair scan)"
           ],
-          "homomorphic_invariant": "porcelain_entry -> strip 2-char status -> pathPart == junk name pushed; baseline ∩ current exempted; untracked-new ∧ ¬allowed ⇒ junk; all other classes ⇒ not junk",
-          "blind_spot_checked": "almost typed prompt-text echoes in workflow JSON as mock coal and regex-corpus `.toBe(true)` as vacuous coal — both are the enforcement machinery quoting its own targets; separated executable code from embedded dispatch strings before verdict",
+          "homomorphic_invariant": "zero unadmitted test authority: every coal class absent from real source, every detector proven to fire on mutated/broken input, generated projection byte-reproducible from ontology",
+          "blind_spot_checked": "naive rg cannot see the ${\\\"\\\"}-broken gate samples — falsified by running the unbroken-shape scan (zero real hits) AND the gate's own anti-vacuity battery (fires on all 7 detector families); ledger unresolved-tokens individually classified, not bulk-passed",
           "verification_cmd_rc": 0,
-          "gift_status": "COAL_REFUSAL",
-          "reason": "gift_status=COAL_REFUSAL verification_cmd_rc=0"
+          "gift_status": "NICE_SEAL"
         },
         "A20": {
           "ok": false,

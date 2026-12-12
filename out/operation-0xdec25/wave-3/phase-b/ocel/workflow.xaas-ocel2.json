@@ -79,19 +79,6 @@
       "id": "art:A15",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        }
-      ]
-    },
-    {
-      "id": "art:A16",
-      "type": "CyberneticElf",
-      "attributes": {
         "standing": "REFUSED"
       },
       "relationships": [
@@ -126,6 +113,23 @@
       ]
     },
     {
+      "id": "art:A16",
+      "type": "CyberneticElf",
+      "attributes": {
+        "standing": "ALIVE"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "part_of"
+        },
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "part_of"
+        }
+      ]
+    },
+    {
       "id": "art:A17",
       "type": "CyberneticElf",
       "attributes": {
@@ -143,7 +147,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-09T19:20:34.139Z",
+      "time": "2026-12-11T22:10:41.294Z",
       "attributes": {
         "transition": "__powl_t_act_A07_7",
         "label": "[ggen-author] WAFER ELF A07 (KINGMAN & AIMD GEOMETRY)",
@@ -163,7 +167,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-09T19:20:34.142Z",
+      "time": "2026-12-11T22:10:41.298Z",
       "attributes": {
         "transition": "__powl_t_act_A15_10",
         "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
@@ -183,7 +187,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-09T19:20:34.146Z",
+      "time": "2026-12-11T22:10:41.301Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
@@ -203,7 +207,7 @@
     {
       "id": "e_00004",
       "type": "transition_fired",
-      "time": "2026-12-09T19:20:34.150Z",
+      "time": "2026-12-11T22:10:41.303Z",
       "attributes": {
         "transition": "__powl_t_act_A17_16",
         "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
@@ -223,38 +227,14 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-09T19:22:33.403Z",
-      "attributes": {
-        "transition": "__powl_t_act_A07_7",
-        "service_ms": "119263",
-        "wip": "5",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0000",
-        "rho": "0.4900",
-        "lambda_alive": "0.0202"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A07",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00006",
-      "type": "transition_completed",
-      "time": "2026-12-09T19:23:08.795Z",
+      "time": "2026-12-11T22:12:31.185Z",
       "attributes": {
         "transition": "__powl_t_act_A17_16",
-        "service_ms": "154645",
-        "wip": "5",
+        "service_ms": "109881",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0334",
-        "rho": "6847.7000",
+        "cs2": "0.0000",
+        "rho": "13735.1250",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -269,16 +249,16 @@
       ]
     },
     {
-      "id": "e_00007",
+      "id": "e_00006",
       "type": "transition_completed",
-      "time": "2026-12-09T19:25:10.212Z",
+      "time": "2026-12-11T22:13:39.808Z",
       "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "service_ms": "276070",
-        "wip": "5",
+        "transition": "__powl_t_act_A07_7",
+        "service_ms": "178510",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.2013",
-        "rho": "10475.7714",
+        "cs2": "0.1133",
+        "rho": "1.0507",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -287,53 +267,33 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A15",
+          "objectId": "art:A07",
           "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00007",
+      "type": "wip_backoff",
+      "time": "2026-12-11T22:15:42.363Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "old_wip": "4",
+        "new_wip": "2",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
         }
       ]
     },
     {
       "id": "e_00008",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:25:34.896Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "old_wip": "5",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:25:39.897Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00010",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:30:40.688Z",
+      "time": "2026-12-11T22:15:42.387Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
         "old_wip": "2",
@@ -349,9 +309,47 @@
       ]
     },
     {
+      "id": "e_00009",
+      "type": "transition_fired",
+      "time": "2026-12-11T22:15:47.364Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00010",
+      "type": "wip_backoff",
+      "time": "2026-12-11T22:20:47.674Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
       "id": "e_00011",
       "type": "transition_fired",
-      "time": "2026-12-09T19:30:50.690Z",
+      "time": "2026-12-11T22:20:47.675Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
@@ -370,30 +368,16 @@
     },
     {
       "id": "e_00012",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:32:44.940Z",
+      "type": "transition_completed",
+      "time": "2026-12-11T22:25:35.424Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00013",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:33:04.942Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "1"
+        "service_ms": "287749",
+        "wip": "1",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.2182",
+        "rho": "1.5616",
+        "lambda_alive": "0.0000"
       },
       "relationships": [
         {
@@ -402,6 +386,26 @@
         },
         {
           "objectId": "art:A16",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00013",
+      "type": "transition_fired",
+      "time": "2026-12-11T22:25:35.424Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
           "qualifier": "produces"
         }
       ]
@@ -409,13 +413,13 @@
     {
       "id": "e_00014",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:34:23.764Z",
+      "time": "2026-12-11T22:30:38.625Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A15_10",
         "old_wip": "1",
         "new_wip": "1",
         "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
+        "signature": "A15:transport_backpressure"
       },
       "relationships": [
         {
@@ -427,10 +431,10 @@
     {
       "id": "e_00015",
       "type": "transition_fired",
-      "time": "2026-12-09T19:34:53.767Z",
+      "time": "2026-12-11T22:30:58.647Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
         "wip": "1"
       },
       "relationships": [
@@ -439,7 +443,7 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A16",
+          "objectId": "art:A15",
           "qualifier": "produces"
         }
       ]
@@ -447,13 +451,13 @@
     {
       "id": "e_00016",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:36:48.189Z",
+      "time": "2026-12-11T22:36:01.038Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A15_10",
         "old_wip": "1",
         "new_wip": "1",
         "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
+        "signature": "A15:transport_backpressure"
       },
       "relationships": [
         {
@@ -465,10 +469,10 @@
     {
       "id": "e_00017",
       "type": "transition_fired",
-      "time": "2026-12-09T19:37:18.191Z",
+      "time": "2026-12-11T22:36:31.039Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
         "wip": "1"
       },
       "relationships": [
@@ -477,7 +481,7 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A16",
+          "objectId": "art:A15",
           "qualifier": "produces"
         }
       ]
@@ -485,13 +489,13 @@
     {
       "id": "e_00018",
       "type": "wip_backoff",
-      "time": "2026-12-09T19:42:18.863Z",
+      "time": "2026-12-11T22:41:34.613Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A15_10",
         "old_wip": "1",
         "new_wip": "1",
         "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
+        "signature": "A15:transport_backpressure"
       },
       "relationships": [
         {
@@ -503,10 +507,10 @@
     {
       "id": "e_00019",
       "type": "transition_fired",
-      "time": "2026-12-09T19:42:48.865Z",
+      "time": "2026-12-11T22:42:04.616Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
         "wip": "1"
       },
       "relationships": [
@@ -515,40 +519,37 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A16",
+          "objectId": "art:A15",
           "qualifier": "produces"
         }
       ]
     },
     {
       "id": "e_00020",
-      "type": "retry_budget_exhausted",
-      "time": "2026-12-09T19:47:49.588Z",
+      "type": "wip_backoff",
+      "time": "2026-12-11T22:47:05.175Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "signature": "A16:transport_backpressure",
-        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A16:transport_backpressure\" (7 > cap 6)"
+        "transition": "__powl_t_act_A15_10",
+        "old_wip": "1",
+        "new_wip": "1",
+        "reason": "transport_timeout_md",
+        "signature": "A15:transport_backpressure"
       },
       "relationships": [
         {
           "objectId": "wf:operation-0xdec25-wave-3",
           "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "blocks"
         }
       ]
     },
     {
       "id": "e_00021",
-      "type": "transition_refused",
-      "time": "2026-12-09T19:47:49.588Z",
+      "type": "transition_fired",
+      "time": "2026-12-11T22:47:35.362Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "reason": "RETRY_BUDGET_EXHAUSTED",
-        "signature": "A16:transport_backpressure",
-        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A16:transport_backpressure\" (7 > cap 6)"
+        "transition": "__powl_t_act_A15_10",
+        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
+        "wip": "1"
       },
       "relationships": [
         {
@@ -556,7 +557,48 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A16",
+          "objectId": "art:A15",
+          "qualifier": "produces"
+        }
+      ]
+    },
+    {
+      "id": "e_00022",
+      "type": "retry_budget_exhausted",
+      "time": "2026-12-11T22:52:38.084Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "signature": "A15:transport_backpressure",
+        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A15:transport_backpressure\" (7 > cap 6)"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
+          "qualifier": "blocks"
+        }
+      ]
+    },
+    {
+      "id": "e_00023",
+      "type": "transition_refused",
+      "time": "2026-12-11T22:52:38.084Z",
+      "attributes": {
+        "transition": "__powl_t_act_A15_10",
+        "reason": "RETRY_BUDGET_EXHAUSTED",
+        "signature": "A15:transport_backpressure",
+        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A15:transport_backpressure\" (7 > cap 6)"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A15",
           "qualifier": "blocks"
         }
       ]

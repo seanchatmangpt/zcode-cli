@@ -85,6 +85,26 @@ export function capacityFromStatus(status: number): CapacitySignal | false {
  *   {"result":{"isError":true,"content":[{"text":"{\"error\":\"...1302...\"}"}]}}
  * matched on typed fields first, message text only as a fallback.
  */
+/**
+ * Message-text capacity vocabulary shared by the raw-string fallback and the
+ * string-valued error/message-field fallback. The provider business code
+ * (1302) outranks an echoed transport class (429); each keeps its own class
+ * so the seam signal (lastCapacityCode) never collapses.
+ */
+function capacityFromText(text: string): CapacitySignal | false {
+  if (/1302|rate limit/iu.test(text)) {
+    return { code: "provider_1302", message: text.slice(0, 200) };
+  }
+  // Word-bounded 429: "HTTP 429 Too Many Requests" classifies http_429 while
+  // "4290429" or "epoch 4292" stay unclassified (no word boundary). Same
+  // fallback law as 1302 -- without this branch the transport class echoed in
+  // a string field seals a generic failure receipt instead of backing off.
+  if (/\b429\b/u.test(text)) {
+    return { code: "http_429", message: text.slice(0, 200) };
+  }
+  return false;
+}
+
 export function capacityFromBody(body: unknown): CapacitySignal | false {
   if (typeof body === "string") {
     // Tool-result content is a JSON-encoded envelope; parse it before the
@@ -92,7 +112,7 @@ export function capacityFromBody(body: unknown): CapacitySignal | false {
     try {
       return capacityFromBody(JSON.parse(body) as unknown);
     } catch {
-      return /1302|rate limit/iu.test(body) ? { code: "provider_1302", message: body.slice(0, 200) } : false;
+      return capacityFromText(body);
     }
   }
   if (typeof body !== "object" || body === null) return false;
@@ -122,20 +142,18 @@ export function capacityFromBody(body: unknown): CapacitySignal | false {
     }
   }
   // Message-text fallback for parseable envelopes: the same capacity
-  // vocabulary the raw-string fallback applies, checked on string-valued
-  // error/message fields after the typed fields miss. Without this branch a
-  // parseable envelope like {"error":"High concurrency usage (1302)"} — the
-  // second documented shape in this module's header — falls through as a
-  // generic tool error and seals a failure receipt instead of retrying.
+  // vocabulary the raw-string fallback applies (via capacityFromText), checked
+  // on string-valued error/message fields after the typed fields miss. Without
+  // this branch a parseable envelope like {"error":"High concurrency usage
+  // (1302)"} — the second documented shape in this module's header — falls
+  // through as a generic tool error and seals a failure receipt instead of
+  // retrying; the same holds for the 429 transport class echoed as text.
   const errorText = typeof error === "string" ? error : undefined;
   const messageText = typeof (body as { message?: unknown }).message === "string"
     ? (body as { message: string }).message
     : undefined;
   const text = errorText ?? messageText;
-  if (text !== undefined && /1302|rate limit/iu.test(text)) {
-    return { code: "provider_1302", message: text.slice(0, 200) };
-  }
-  return false;
+  return text !== undefined ? capacityFromText(text) : false;
 }
 
 export interface CallWithCapacityBackoffOptions<T> {

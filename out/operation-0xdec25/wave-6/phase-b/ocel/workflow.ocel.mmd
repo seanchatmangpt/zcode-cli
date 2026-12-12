@@ -1,10 +1,10 @@
 %% operation-0xdec25-wave-6
 flowchart LR
   subgraph Objects["OCEL 2.0 Objects"]
-    obj_wf_operation_0xdec25_wave_6["wf:operation-0xdec25-wave-6 (Workflow: REFUSED)"]
+    obj_wf_operation_0xdec25_wave_6["wf:operation-0xdec25-wave-6 (Workflow: ALIVE)"]
     obj_art_A07["art:A07 (CyberneticElf: ALIVE)"]
-    obj_art_A15["art:A15 (CyberneticElf: REFUSED)"]
-    obj_art_A16["art:A16 (CyberneticElf: RUNNING)"]
+    obj_art_A15["art:A15 (CyberneticElf: ALIVE)"]
+    obj_art_A16["art:A16 (CyberneticElf: ALIVE)"]
     obj_art_A17["art:A17 (CyberneticElf: ALIVE)"]
   end
   subgraph Events["OCEL 2.0 Events"]
@@ -14,31 +14,12 @@ flowchart LR
     ev_e_00004(["transition_fired"])
     ev_e_00005(["transition_completed"])
     ev_e_00006(["transition_completed"])
-    ev_e_00007(["wip_backoff"])
+    ev_e_00007(["transition_completed"])
     ev_e_00008(["wip_backoff"])
     ev_e_00009(["transition_fired"])
     ev_e_00010(["wip_backoff"])
     ev_e_00011(["transition_fired"])
-    ev_e_00012(["wip_backoff"])
-    ev_e_00013(["transition_fired"])
-    ev_e_00014(["wip_backoff"])
-    ev_e_00015(["transition_fired"])
-    ev_e_00016(["wip_backoff"])
-    ev_e_00017(["transition_fired"])
-    ev_e_00018(["wip_backoff"])
-    ev_e_00019(["transition_fired"])
-    ev_e_00020(["wip_backoff"])
-    ev_e_00021(["transition_fired"])
-    ev_e_00022(["wip_backoff"])
-    ev_e_00023(["transition_fired"])
-    ev_e_00024(["wip_backoff"])
-    ev_e_00025(["transition_fired"])
-    ev_e_00026(["wip_backoff"])
-    ev_e_00027(["transition_fired"])
-    ev_e_00028(["wip_backoff"])
-    ev_e_00029(["transition_fired"])
-    ev_e_00030(["retry_budget_exhausted"])
-    ev_e_00031(["transition_refused"])
+    ev_e_00012(["transition_completed"])
   end
   ev_e_00001 --> ev_e_00002
   ev_e_00002 --> ev_e_00003
@@ -51,55 +32,18 @@ flowchart LR
   ev_e_00009 --> ev_e_00010
   ev_e_00010 --> ev_e_00011
   ev_e_00011 --> ev_e_00012
-  ev_e_00012 --> ev_e_00013
-  ev_e_00013 --> ev_e_00014
-  ev_e_00014 --> ev_e_00015
-  ev_e_00015 --> ev_e_00016
-  ev_e_00016 --> ev_e_00017
-  ev_e_00017 --> ev_e_00018
-  ev_e_00018 --> ev_e_00019
-  ev_e_00019 --> ev_e_00020
-  ev_e_00020 --> ev_e_00021
-  ev_e_00021 --> ev_e_00022
-  ev_e_00022 --> ev_e_00023
-  ev_e_00023 --> ev_e_00024
-  ev_e_00024 --> ev_e_00025
-  ev_e_00025 --> ev_e_00026
-  ev_e_00026 --> ev_e_00027
-  ev_e_00027 --> ev_e_00028
-  ev_e_00028 --> ev_e_00029
-  ev_e_00029 --> ev_e_00030
-  ev_e_00030 --> ev_e_00031
   ev_e_00001 -. "produces" .-> obj_art_A07
   ev_e_00002 -. "produces" .-> obj_art_A15
   ev_e_00003 -. "produces" .-> obj_art_A16
   ev_e_00004 -. "produces" .-> obj_art_A17
-  ev_e_00005 -. "verifies" .-> obj_art_A07
-  ev_e_00006 -. "verifies" .-> obj_art_A17
-  ev_e_00009 -. "produces" .-> obj_art_A15
+  ev_e_00005 -. "verifies" .-> obj_art_A17
+  ev_e_00006 -. "verifies" .-> obj_art_A07
+  ev_e_00007 -. "verifies" .-> obj_art_A15
+  ev_e_00009 -. "produces" .-> obj_art_A16
   ev_e_00011 -. "produces" .-> obj_art_A16
-  ev_e_00013 -. "produces" .-> obj_art_A15
-  ev_e_00015 -. "produces" .-> obj_art_A16
-  ev_e_00017 -. "produces" .-> obj_art_A15
-  ev_e_00019 -. "produces" .-> obj_art_A16
-  ev_e_00021 -. "produces" .-> obj_art_A15
-  ev_e_00023 -. "produces" .-> obj_art_A16
-  ev_e_00025 -. "produces" .-> obj_art_A15
-  ev_e_00027 -. "produces" .-> obj_art_A16
-  ev_e_00029 -. "produces" .-> obj_art_A15
-  ev_e_00030 -. "blocks" .-> obj_art_A15
-  ev_e_00031 -. "blocks" .-> obj_art_A15
+  ev_e_00012 -. "verifies" .-> obj_art_A16
   obj_art_A07 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A15 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
-  obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6
   obj_art_A16 ==>|"part_of"| obj_wf_operation_0xdec25_wave_6

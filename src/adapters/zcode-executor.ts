@@ -80,6 +80,19 @@ const STREAM_HEAD_CHARS = 64 * 1024;
 const appendHead = (buf: string, text: string): string =>
   buf.length >= STREAM_HEAD_CHARS ? buf : (buf + text).slice(0, STREAM_HEAD_CHARS);
 
+/**
+ * node's `close` event waits for the child's stdio streams to close, not just
+ * for the process to exit: a grandchild that inherited the pipe write end (an
+ * agent's lingering `bun test` / dev server) keeps it open after the direct
+ * child is dead, so `close` never fires and the run promise stalls the foundry
+ * loop with the timeout cap already spent (witnessed under node: `exit` at
+ * 143ms, `close` never, watchdog hang — bun emits `close` promptly, so the
+ * defect only bites the production node host). After `exit`, this bounded
+ * grace force-finishes the run from the buffers already held; a normal
+ * `close` clears the guard via `finish()`.
+ */
+const ORPHAN_PIPE_DRAIN_GRACE_MS = 2_000;
+
 export function resolveDefaultZcodeBin(): { runtimeBin: string; scriptPath: string } {
   const here = dirname(fileURLToPath(import.meta.url));
   const bundledJs = join(here, "zcode.js");
@@ -134,6 +147,22 @@ interface SingleRunResult {
 export function createZcodeAgentExecutor(
   opts: ZcodeExecutorOptions
 ): (t: Transition) => Promise<ExecutionOutcome> {
+  // Fail-closed cap guard (mirrors `zcode foundry` --timeout-ms parsing): node
+  // collapses setTimeout delays > 2^31-1 ms to 1 ms, so an overflowing
+  // timeoutMs silently becomes "SIGTERM every invocation instantly", reported
+  // as exit 124 + transportBackpressure — AIMD would re-queue against a
+  // transport event that never happened. Negative / non-finite values are the
+  // same inversion class (they silently disable the cap). The CLI guard at the
+  // call site is not enough: this module owns the timer, so the refusal lives
+  // here too. 0 stays legal (documented disable).
+  if (opts.timeoutMs !== undefined) {
+    const t = opts.timeoutMs;
+    if (!Number.isFinite(t) || t < 0 || t > 2_147_483_647) {
+      throw new Error(
+        `createZcodeAgentExecutor: timeoutMs must be a finite number in [0, 2147483647] (node timer cap; larger delays collapse to 1 ms and instantly SIGTERM every invocation), got: ${t}`
+      );
+    }
+  }
   const resolved = resolveDefaultZcodeBin();
   const scriptPath = opts.zcodeBin ?? resolved.scriptPath;
   const runtimeBin =
@@ -171,12 +200,15 @@ export function createZcodeAgentExecutor(
       let timedOut = false;
       let stallTimer: ReturnType<typeof setTimeout> | undefined;
       let forceKillTimer: ReturnType<typeof setTimeout> | undefined;
+      let drainGuardTimer: ReturnType<typeof setTimeout> | undefined;
+      let exitCodeSeen: number | null | undefined;
 
       const finish = (res: SingleRunResult) => {
         if (settled) return;
         settled = true;
         if (stallTimer) clearTimeout(stallTimer);
         if (forceKillTimer) clearTimeout(forceKillTimer);
+        if (drainGuardTimer) clearTimeout(drainGuardTimer);
         if (logStream && logUsable) logStream.end();
         resolveRun(res);
       };
@@ -234,7 +266,9 @@ export function createZcodeAgentExecutor(
         if (logStream && logUsable) logStream.write(text);
       });
 
-      child.on("close", (code) => {
+      // Shared end-of-run classification: used by both `close` (normal path)
+      // and the orphan-pipe drain guard (grandchild holds the pipe write end).
+      const handleEnd = (code: number | null | undefined) => {
         if (timedOut) {
           finish({
             outcome: {
@@ -268,6 +302,20 @@ export function createZcodeAgentExecutor(
           sessionId,
           hitMaxTurns
         });
+      };
+
+      child.on("exit", (code) => {
+        exitCodeSeen = code;
+        // The direct child is dead; if `close` never arrives because an
+        // inherited-pipe grandchild still holds the write end, force-finish
+        // after the grace window instead of stalling the loop forever.
+        if (!settled) {
+          drainGuardTimer = setTimeout(() => handleEnd(exitCodeSeen), ORPHAN_PIPE_DRAIN_GRACE_MS);
+        }
+      });
+
+      child.on("close", (code) => {
+        handleEnd(code);
       });
 
       child.on("error", (err) => {

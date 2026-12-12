@@ -63,6 +63,13 @@ export const DEFAULT_FORBID_DOMAIN_WALL_CLOCK = [
   // paren-suffixed form let bare refs evade (witnessed A11 probe 2026-12-09).
   "Date.now",
   "new Date(",
+  // Paren-less constructor is valid JS and returns the current wall-clock
+  // (`const t = new Date;`) — neither "new Date(" nor "Date.now" catches it
+  // (witnessed A11 probe 2026-12-09, OPERATION 0xDEC25 wave 1). The bare
+  // `Date()` legacy call form also evades but a "Date()" needle would
+  // false-positive on domain identifiers (FormatDate()); recorded as a failed
+  // edge — needle list stays false-positive-free API names only.
+  "new Date;",
   "performance.now"
 ];
 
@@ -177,16 +184,11 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
       };
     }
 
-    for (const tree of this.opts.generatedTrees ?? []) {
-      const rm = run(["rm", "-rf", tree], workspaceDir);
-      if (rm.status !== 0) {
-        diagnostics.push(`failed to rm -rf ${tree}`);
-        return { exitCode: 1, standing: "REFUSED", diagnostics, artifactDigests: digests };
-      }
-    }
-
     const syncCmd = this.opts.cleanRoomSyncCmd;
-    // Refuse git*, noop stubs, and unadmitted non-igniter commands before spawn.
+    // Refuse git*, noop stubs, and unadmitted non-igniter commands BEFORE any
+    // mutation (witnessed A11 probe 2026-12-10: rm -rf of generatedTrees used to
+    // run first, so a refused cmd still deleted the trees it would never
+    // regenerate — destructive side effect before admission).
     if (
       isGitSyncCmd(syncCmd) ||
       isNoopCleanRoomCmd(syncCmd) ||
@@ -205,6 +207,37 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
         diagnostics,
         artifactDigests: digests
       };
+    }
+
+    for (const tree of this.opts.generatedTrees ?? []) {
+      // generatedTrees name the subtrees this court itself deletes with rm -rf —
+      // the same workspace-scope law validateWriteScope enforces for planned files
+      // applies to the court's own destructive side effect, checked BEFORE any
+      // mutation (witnessed A11 audit 2026-12-10: the rm loop dispatched
+      // config-supplied paths unvalidated — `../x`, absolute paths, empty strings
+      // and "." would delete outside or the workspace root itself).
+      const norm = tree.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+      if (
+        norm.length === 0 ||
+        norm === "." ||
+        norm.startsWith("/") ||
+        norm.split("/").some((seg) => seg === "..")
+      ) {
+        diagnostics.push(
+          `generatedTrees entry refused (must name a workspace-relative subtree, never the root): ${JSON.stringify(tree)}`
+        );
+        return { exitCode: 1, standing: "REFUSED", diagnostics, artifactDigests: digests };
+      }
+      // Validated argv == executed argv: the gate proves `norm` lawful, so rm must
+      // dispatch `norm` — a raw `tree` with a trailing slash diverges from the
+      // validated form exactly where it changes rm semantics (trailing slash on a
+      // symlink final component flips dereference: the court would delete a
+      // subject it never validated).
+      const rm = run(["rm", "-rf", norm], workspaceDir);
+      if (rm.status !== 0) {
+        diagnostics.push(`failed to rm -rf ${norm}`);
+        return { exitCode: 1, standing: "REFUSED", diagnostics, artifactDigests: digests };
+      }
     }
     const sync = run(syncCmd, workspaceDir);
     digests["igniter_sync_check"] = `${sync.status}`;
@@ -311,7 +344,7 @@ export function findDomainWallClock(root: string, needles: string[]): string[] {
       if (st.isDirectory()) {
         if (name.toLowerCase() === "generated") continue;
         walk(p);
-      } else if (/\.(ex|exs|eex|heex|tera|rs|ts|tsx|js|jsx|mjs|cjs)$/i.test(name)) {
+      } else if (/\.(ex|exs|eex|heex|tera|rs|ts|tsx|mts|cts|js|jsx|mjs|cjs)$/i.test(name)) {
         // .eex/.heex/.tera templates are inside the allowed mutation globs — a
         // wall clock injected into a template must hit the gate like domain code.
         let text: string;

@@ -739,6 +739,75 @@ export function writeProvenanceSidecar(
   return { sidecarPath, document };
 }
 
+/**
+ * Canonical unsealed form of a `ProvenanceSidecarDocument` — the exact byte input
+ * to the sidecar seal. MUST mirror writeProvenanceSidecar's `unsealed` literal
+ * field-for-field, INCLUDING the conditional `ocel_unrecorded_reason` spread
+ * position (after `ocel_head_hash`, before `generated_at`): JSON.stringify seals
+ * insertion order, so any field-set/order drift here re-computes a different
+ * seal than the writer minted (false tamper refusal on honest sidecars) and
+ * silently excludes the drifted field from tamper detection (false accept).
+ * A09 audit 2026-12-10: the compliance-cli court reconstruction omitted
+ * `ocel_unrecorded_reason` entirely — honest ERRC ELIMINATE sidecars
+ * (`ocel_head_hash: null` + reason) false-refused as tampered. Consumers should
+ * seal-verify through `verifyProvenanceSidecarSeal` instead of rebuilding this
+ * shape by hand.
+ */
+export function canonicalUnsealedSidecar(doc: Record<string, unknown>): Record<string, unknown> {
+  return {
+    schema_version: doc.schema_version,
+    article: doc.article,
+    session_id: doc.session_id,
+    compliance_profile: doc.compliance_profile,
+    provider: doc.provider,
+    model: doc.model,
+    ocel_head_hash: doc.ocel_head_hash,
+    ...(typeof doc.ocel_unrecorded_reason === "string"
+      ? { ocel_unrecorded_reason: doc.ocel_unrecorded_reason }
+      : {}),
+    generated_at: doc.generated_at,
+    modified_spans: doc.modified_spans,
+    span_count: doc.span_count
+  };
+}
+
+export interface ProvenanceSidecarSealVerdict {
+  ok: boolean;
+  errors: string[];
+  /** Recomputed seal over the canonical unsealed form (present iff seal_sha256 was a non-empty string). */
+  expectedSeal?: string;
+}
+
+/**
+ * Fail-closed seal verifier for persisted Art. 50(2) provenance sidecars — the
+ * replay half of the writeProvenanceSidecar seal (a seal with no verifier
+ * carries no bits). Refuses non-object roots, missing/unsupported
+ * schema_version, missing seal, and ANY drift between the persisted document
+ * and its seal over `canonicalUnsealedSidecar` (including add/remove/modify of
+ * `ocel_unrecorded_reason`).
+ */
+export function verifyProvenanceSidecarSeal(doc: unknown): ProvenanceSidecarSealVerdict {
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+    return { ok: false, errors: ["provenance sidecar root must be a JSON object."] };
+  }
+  const rec = doc as Record<string, unknown>;
+  const errors: string[] = [];
+  if (rec.schema_version !== "1.0") {
+    errors.push(
+      `missing or unsupported schema_version '${String(rec.schema_version)}'.`
+    );
+  }
+  if (typeof rec.seal_sha256 !== "string" || rec.seal_sha256.length === 0) {
+    errors.push("missing required seal_sha256.");
+    return { ok: false, errors };
+  }
+  const expectedSeal = sha256Hex(JSON.stringify(canonicalUnsealedSidecar(rec)));
+  if (expectedSeal !== rec.seal_sha256) {
+    errors.push("seal_sha256 mismatch (tamper detected).");
+  }
+  return { ok: errors.length === 0, errors, expectedSeal };
+}
+
 export interface GitProvenanceTrailerOptions {
   enabled?: boolean;
   config?: ResolvedComplianceConfig;

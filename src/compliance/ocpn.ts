@@ -1411,9 +1411,8 @@ export function formatOcpnDot(ocpn: OcpnModel): string {
   }
   for (const t of ocpn.transitions) {
     const fill = t.silent ? "black" : "lightgray";
-    const style = t.silent ? "filled" : "filled";
     const label = t.silent ? "τ" : t.activity;
-    lines.push(`  ${sanitizeId(t.id)} [shape=box, style=${style}, fillcolor=${fill}, label=${JSON.stringify(label)}];`);
+    lines.push(`  ${sanitizeId(t.id)} [shape=box, style=filled, fillcolor=${fill}, label=${JSON.stringify(label)}];`);
   }
   for (const a of ocpn.arcs) {
     const style = a.variable ? "bold,dashed" : "solid";

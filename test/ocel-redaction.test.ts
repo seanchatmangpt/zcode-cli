@@ -812,6 +812,46 @@ describe("dual-log join + sjira seal refusal edges (A13 0xDEC25)", () => {
     }
   });
 
+  // Reader-edge gates (A13 0xDEC25): parse and read must enforce the same
+  // laws the writer does — no secret laundering back in through a hostile
+  // sidecar, and no fabricated join when filename scrubbing collapses two
+  // distinct epochs onto one basename.
+  test("reader gates: secret-bearing sidecar parse-refuses; collapsed-epoch lookup refuses (A13 0xDEC25)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ocel-join-readers-"));
+    try {
+      // Gate 1 — a hand-crafted sidecar whose lease field carries a credential
+      // refuses at parse (write-gate parity at the read edge).
+      const secretful = {
+        schema: DUAL_LOG_JOIN_SCHEMA,
+        stream_ocel: "stream.jsonocel",
+        gall_ocel: "gall.jsonocel",
+        work_order_iri: `urn:sjira:wo?api_key=${fakeKey}`,
+        epoch_id: epochId
+      };
+      expect(parseDualLogJoinManifest(secretful)).toBeUndefined();
+      writeFileSync(join(dir, dualLogJoinBasename(epochId)), JSON.stringify(secretful));
+      expect(readDualLogJoinManifest(dir, epochId)).toBeUndefined();
+
+      // Gate 2 — filename scrubbing collapses distinct epochs onto one
+      // basename (`a/b` and `a_b` both land at gall-work-a_b.join.json); the
+      // stored manifest must self-identify as the requested epoch or the
+      // lookup is a fabricated join, not a witness.
+      const collapsed = buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId: "a_b"
+      });
+      expect(collapsed).toBeDefined();
+      writeDualLogJoinManifest(dir, collapsed!);
+      expect(dualLogJoinBasename("a/b")).toBe(dualLogJoinBasename("a_b"));
+      expect(readDualLogJoinManifest(dir, "a_b")).toBeDefined(); // clean control
+      expect(readDualLogJoinManifest(dir, "a/b")).toBeUndefined(); // identity mismatch refuses
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   // Gates whose refusal firings were previously unwitnessed (A13 0xDEC25):
   // a gate with no witnessed refusal carries no bits — each refuses the
   // hostile shape below while the clean control still passes.

@@ -513,7 +513,6 @@ export function discoverOcDfg(
   for (const ev of sortedEvents) {
     allEventTypes.add(ev.type);
     const evMs = Date.parse(ev.time);
-    const safeMs = Number.isFinite(evMs) ? evMs : 0;
 
     const otCounts = new Map<string, number>();
     const objectsByOt = new Map<string, string[]>();
@@ -526,7 +525,11 @@ export function discoverOcDfg(
       const ot = obj?.type ?? QUALIFIER_OBJECT_TYPE[rel.qualifier] ?? "unknown";
       ensureOtAcc(ot);
 
-      const pairKey = `${ot}::${rel.objectId}`;
+      // Dedup relationships per event by objectId alone: object ids are unique in objById,
+      // so the type component is redundant for resolved objects, and for dangling ids a
+      // qualifier-derived type would let the same object attach twice — fabricating
+      // divergence and self-loop edges from a single event.
+      const pairKey = rel.objectId;
       if (!seenPairs.has(pairKey)) {
         seenPairs.add(pairKey);
         otCounts.set(ot, (otCounts.get(ot) ?? 0) + 1);
@@ -543,7 +546,7 @@ export function discoverOcDfg(
           list = [];
           eventsByObjectId.set(rel.objectId, list);
         }
-        list.push({ ev, ms: safeMs, ot, objectsByOt });
+        list.push({ ev, ms: evMs, ot, objectsByOt });
       }
 
       if (ot === "turn" || ot === "subagent" || ot === "worker") {
@@ -560,9 +563,9 @@ export function discoverOcDfg(
           permEventsById.set(rel.objectId, prec);
         }
         prec.eventIds.push(ev.id);
-        if (ev.type === "permission_requested") prec.reqTime = safeMs;
+        if (ev.type === "permission_requested" && Number.isFinite(evMs)) prec.reqTime = evMs;
         if (ev.type === "permission_resolved") {
-          prec.resTime = safeMs;
+          if (Number.isFinite(evMs)) prec.resTime = evMs;
           prec.decision = readAttrStr(ev.attributes, "decision") ?? "resolved";
           const lat = readAttrNum(ev.attributes, "decision_latency_ms");
           if (lat !== undefined) prec.explicitLatency = lat;
@@ -678,10 +681,14 @@ export function discoverOcDfg(
       const svcMs =
         readAttrNum(cur.ev.attributes, "service_ms") ??
         readAttrNum(cur.ev.attributes, "decision_latency_ms");
+      // Duration sampling requires two finite timestamps: a non-finite event time must not
+      // inject an epoch-based ~1.7e12 ms sample into sojourn statistics.
       const stepMs =
         svcMs !== undefined
           ? svcMs
-          : i + 1 < entries.length
+          : i + 1 < entries.length &&
+              Number.isFinite(cur.ms) &&
+              Number.isFinite(entries[i + 1]!.ms)
             ? Math.max(0, entries[i + 1]!.ms - cur.ms)
             : undefined;
       if (stepMs !== undefined) {
@@ -696,13 +703,15 @@ export function discoverOcDfg(
       if (i + 1 < entries.length) {
         const nxt = entries[i + 1]!;
         const eKey = `${act}\0${nxt.ev.type}`;
-        const delta = Math.max(0, nxt.ms - cur.ms);
-        let arr = edgeDur.get(eKey);
-        if (!arr) {
-          arr = [];
-          edgeDur.set(eKey, arr);
+        const bothFinite = Number.isFinite(cur.ms) && Number.isFinite(nxt.ms);
+        if (bothFinite) {
+          let arr = edgeDur.get(eKey);
+          if (!arr) {
+            arr = [];
+            edgeDur.set(eKey, arr);
+          }
+          arr.push(Math.max(0, nxt.ms - cur.ms));
         }
-        arr.push(delta);
 
         let eEvSet = edgeEvents.get(eKey);
         if (!eEvSet) {
@@ -770,7 +779,9 @@ export function discoverOcDfg(
           readAttrNum(entries[0]!.ev.attributes, "decision_latency_ms")
         : undefined);
     const objSojourn =
-      entries.length >= 2
+      entries.length >= 2 &&
+      Number.isFinite(entries[0]!.ms) &&
+      Number.isFinite(entries[entries.length - 1]!.ms)
         ? Math.max(0, entries[entries.length - 1]!.ms - entries[0]!.ms)
         : objSvc;
     if (objSojourn !== undefined) {

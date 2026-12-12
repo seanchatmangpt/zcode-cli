@@ -63,40 +63,6 @@
       }
     },
     {
-      "id": "art:A07",
-      "type": "CyberneticElf",
-      "attributes": {
-        "standing": "ALIVE"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        }
-      ]
-    },
-    {
-      "id": "art:A15",
-      "type": "CyberneticElf",
-      "attributes": {
-        "standing": "ALIVE"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        }
-      ]
-    },
-    {
       "id": "art:A16",
       "type": "CyberneticElf",
       "attributes": {
@@ -107,19 +73,6 @@
           "objectId": "wf:operation-0xdec25-wave-2",
           "qualifier": "part_of"
         },
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        }
-      ]
-    },
-    {
-      "id": "art:A17",
-      "type": "CyberneticElf",
-      "attributes": {
-        "standing": "ALIVE"
-      },
-      "relationships": [
         {
           "objectId": "wf:operation-0xdec25-wave-2",
           "qualifier": "part_of"
@@ -135,10 +88,10 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-09T18:56:51.122Z",
+      "time": "2026-12-11T21:48:37.712Z",
       "attributes": {
-        "transition": "__powl_t_act_A07_7",
-        "label": "[ggen-author] WAFER ELF A07 (KINGMAN & AIMD GEOMETRY)",
+        "transition": "__powl_t_act_A16_7",
+        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
         "wip": "4"
       },
       "relationships": [
@@ -147,39 +100,37 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A07",
+          "objectId": "art:A16",
           "qualifier": "produces"
         }
       ]
     },
     {
       "id": "e_00002",
-      "type": "transition_fired",
-      "time": "2026-12-09T18:56:51.125Z",
+      "type": "wip_backoff",
+      "time": "2026-12-11T21:53:38.244Z",
       "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "4"
+        "transition": "__powl_t_act_A16_7",
+        "old_wip": "4",
+        "new_wip": "2",
+        "reason": "transport_timeout_md",
+        "signature": "A16:transport_backpressure"
       },
       "relationships": [
         {
           "objectId": "wf:operation-0xdec25-wave-2",
           "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
         }
       ]
     },
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-09T18:56:51.128Z",
+      "time": "2026-12-11T21:53:43.246Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A16_7",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "4"
+        "wip": "2"
       },
       "relationships": [
         {
@@ -194,72 +145,10 @@
     },
     {
       "id": "e_00004",
-      "type": "transition_fired",
-      "time": "2026-12-09T18:56:51.129Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
-        "wip": "4"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A17",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00005",
-      "type": "transition_completed",
-      "time": "2026-12-09T18:59:13.123Z",
-      "attributes": {
-        "transition": "__powl_t_act_A07_7",
-        "service_ms": "142000",
-        "wip": "5",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0000",
-        "rho": "0.4900",
-        "lambda_alive": "0.0170"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A07",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00006",
       "type": "wip_backoff",
-      "time": "2026-12-09T18:59:27.439Z",
+      "time": "2026-12-11T21:58:43.894Z",
       "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "old_wip": "5",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A17:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00007",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:01:04.704Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A16_7",
         "old_wip": "2",
         "new_wip": "1",
         "reason": "transport_timeout_md",
@@ -273,29 +162,11 @@
       ]
     },
     {
-      "id": "e_00008",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:01:51.723Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
+      "id": "e_00005",
       "type": "transition_fired",
-      "time": "2026-12-09T19:01:51.723Z",
+      "time": "2026-12-11T21:58:53.895Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
+        "transition": "__powl_t_act_A16_7",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
         "wip": "1"
       },
@@ -311,16 +182,16 @@
       ]
     },
     {
-      "id": "e_00010",
+      "id": "e_00006",
       "type": "transition_completed",
-      "time": "2026-12-09T19:06:21.201Z",
+      "time": "2026-12-11T22:01:02.428Z",
       "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "service_ms": "269477",
+        "transition": "__powl_t_act_A16_7",
+        "service_ms": "128532",
         "wip": "2",
         "aimd_reason": "clean_completion_ai",
-        "cs2": "0.1920",
-        "rho": "0.3422",
+        "cs2": "0.0000",
+        "rho": "0.2069",
         "lambda_alive": "0.0032"
       },
       "relationships": [
@@ -330,132 +201,6 @@
         },
         {
           "objectId": "art:A16",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00011",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:06:21.201Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00012",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:06:21.205Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A17",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00013",
-      "type": "transition_completed",
-      "time": "2026-12-09T19:08:15.995Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "service_ms": "114789",
-        "wip": "3",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.2216",
-        "rho": "0.3891",
-        "lambda_alive": "0.0065"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A17",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00014",
-      "type": "wip_backoff",
-      "time": "2026-12-09T19:11:21.961Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "3",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00015",
-      "type": "transition_fired",
-      "time": "2026-12-09T19:11:31.962Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00016",
-      "type": "transition_completed",
-      "time": "2026-12-09T19:15:35.552Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "service_ms": "243590",
-        "wip": "2",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.1541",
-        "rho": "0.4722",
-        "lambda_alive": "0.0047"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
           "qualifier": "verifies"
         }
       ]

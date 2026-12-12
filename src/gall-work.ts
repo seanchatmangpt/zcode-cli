@@ -1097,8 +1097,13 @@ export async function runConstruct(
     if (typeof heartbeat.unref === "function") heartbeat.unref();
 
     let exit: { exitCode: number | null; signal: NodeJS.Signals | null; spawnError?: string } | undefined;
+    // settle runs exactly once: spawn errors emit both "error" and "close",
+    // and a second pass would re-seal the OCEL tap ("recorder already
+    // finished") -- a false alarm on the error path it is meant to illuminate.
+    let settled = false;
     const settle = (): void => {
-      if (!exit) return;
+      if (!exit || settled) return;
+      settled = true;
       clearInterval(heartbeat);
       signal?.removeEventListener("abort", onAbort);
       let ocelReceiptPath: string | undefined;

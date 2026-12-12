@@ -398,6 +398,7 @@ export function validatePackTomlMinimal(text: string): { ok: boolean; detail: st
   // Minimal TOML parse for [pack] keys only — refuse unknown keys in that table.
   const lines = text.split(/\r?\n/);
   let inPack = false;
+  let inPackRoot = false;
   let inString = false;
   const allowed = new Set(["name", "version", "description"]);
   const found = new Set<string>();
@@ -419,8 +420,16 @@ export function validatePackTomlMinimal(text: string): { ok: boolean; detail: st
       // "" (unparseable header) never counts as inside [pack] — keys below a
       // malformed header stay outside the allowed-keys lock and cannot satisfy
       // the required-key check.
+      // Required keys accumulate ONLY from [pack] proper (inPackRoot): the
+      // minimal schema names the [pack] table, so a version/name declared in a
+      // [pack.*] sub-table does not satisfy it (witnessed A11 audit 2026-12-10:
+      // `[pack] name=…` + `[pack.ghost] version=…` passed while [pack] proper
+      // was missing the required key — real admitted packs
+      // ea-projection-admission-pack / ggen-self-pack declare name+version in
+      // [pack] proper, so this tightening refuses nothing admitted).
       const path = tomlHeaderPath(line) ?? "";
       inPack = path === "pack" || path.startsWith("pack.");
+      inPackRoot = path === "pack";
       continue;
     }
     if (!inPack) continue;
@@ -438,7 +447,7 @@ export function validatePackTomlMinimal(text: string): { ok: boolean; detail: st
     if (!allowed.has(key)) {
       return { ok: false, detail: `pack.toml [pack] forbids key "${key}" (only name, version, description)` };
     }
-    found.add(key);
+    if (inPackRoot) found.add(key);
   }
   if (inString) {
     return {

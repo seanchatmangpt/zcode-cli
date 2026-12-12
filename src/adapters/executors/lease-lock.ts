@@ -47,6 +47,13 @@ interface WorkspaceLeaseState {
 
 const workspaceStates = new Map<string, WorkspaceLeaseState>();
 
+// Exact in-process holder census for the per-leaseDir acquisition mutex. The
+// event loop is single-threaded and the critical section (publish → release)
+// contains no await, so this count is 0 precisely when no lane in this process
+// holds any dir mutex — the pivot that distinguishes a live same-process
+// holder from a recycled-pid residue in the reap law below.
+let heldDirMutexes = 0;
+
 // Case-insensitive default filesystems (darwin APFS, win32 NTFS): "Src/x" and
 // "src/x" alias the same physical file, so case-sensitive scope comparison is
 // fail-open overlap resolution. Fold once at normalization (canonical form
@@ -133,10 +140,27 @@ export function scopesOverlap(a: string, b: string): boolean {
   // separators and `./` segments fold too (`src\x` and `./src/x` alias `src/x`
   // on the same physical file).
   const foldRaw = (s: string): string => {
-    const norm = posix.normalize(stripGlob(s.replaceAll("\\", "/")));
-    return !norm || norm === "." || norm === "/" || norm === ".." || norm.startsWith("../")
-      ? "*"
-      : norm;
+    // Trailing separators survive posix.normalize ("src/" stays "src/") and
+    // defeat the prefix-containment rule below: "src/" vs "src/sub/f.ex" read
+    // as disjoint — fail-open (a directory scope must overlap its children).
+    // Strip them after normalize; an all-separator scope ("///") folds to "/"
+    // then "*", mirroring normalizeSingleScope's escape law.
+    let norm = posix.normalize(stripGlob(s.replaceAll("\\", "/")));
+    if (norm !== "/") {
+      norm = norm.replace(/\/+$/u, "");
+    }
+    if (!norm || norm === "." || norm === "/" || norm === ".." || norm.startsWith("../")) {
+      return "*";
+    }
+    // Absolute spellings ("/src/x", incl. the "\src\x" backslash fold that lands
+    // on a leading slash) cannot be relativized in this 2-ary function — there is
+    // no wsRoot to resolve against. Left concrete they matched NOTHING:
+    // "/ws/src/x" vs its own alias "src/x" read as disjoint (fail-open: the
+    // CHIMNEY guard admits a roster the lease layer would serialize). Widening to
+    // the `*` sentinel mirrors normalizeSingleScope's escape law and the
+    // types.ts contract that absolute raw scopes widen repo-wide — over-
+    // serialization is fail-closed, under-overlap is not.
+    return posix.isAbsolute(norm) ? "*" : norm;
   };
   a = foldRaw(a);
   b = foldRaw(b);
@@ -232,6 +256,11 @@ function readExternalLiveLeases(
         continue;
       }
       if (rec.pid !== ownProcessId) {
+        // Foreign LIVE pid is trusted: isPidAlive cannot distinguish a live
+        // successor from a recycled pid (dead predecessor, unrelated live
+        // successor) without pid-start-time identity, so that residue family is
+        // bounded by leaseTimeoutMs rather than reaped — bounded waiting, never
+        // silent overlap.
         if (!isPidAlive(rec.pid)) {
           unlinkSafe(filePath);
           continue;
@@ -303,9 +332,15 @@ async function acquireDirMutex(leaseDir: string, deadlineMs: number): Promise<()
       unlinkSafe(stagedPath);
     }
     if (published) {
+      heldDirMutexes += 1;
+      let released = false;
       // Ownership-checked release: if our stale mutex was already reaped and
       // another process acquired, never unlink the new holder's mutex file.
       return () => {
+        if (!released) {
+          released = true;
+          heldDirMutexes -= 1;
+        }
         try {
           if (readFileSync(mutexPath, "utf8").trim() === `${process.pid}`) {
             unlinkSafe(mutexPath);
@@ -326,8 +361,18 @@ async function acquireDirMutex(leaseDir: string, deadlineMs: number): Promise<()
       // alone must not break a live holder's mutex, or two processes enter
       // the critical section and overlapping writers race).
       const holderParsed = Number.isInteger(holderPid) && holderPid > 0;
+      // A mutex body naming OUR pid while no lane in this process holds the
+      // mutex (heldDirMutexes === 0) is residue from a pid-reuse predecessor:
+      // isPidAlive(self) is vacuously true, so the bare liveness check would
+      // never reap it and every acquisition on this dir would stall to the
+      // deadline — the same recycled-pid hazard the lease-file layer reaps via
+      // the ownActiveIds registry. heldDirMutexes > 0 means a live same-process
+      // holder owns this body: never reap (mirrors the law that a parsed ALIVE
+      // holder's mutex is untouchable).
       const reapable = holderParsed
-        ? !isPidAlive(holderPid)
+        ? holderPid !== process.pid
+          ? !isPidAlive(holderPid)
+          : heldDirMutexes === 0
         : Date.now() - st.mtimeMs > 5000;
       if (reapable) {
         unlinkSafe(mutexPath);

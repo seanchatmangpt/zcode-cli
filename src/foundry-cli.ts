@@ -26,12 +26,22 @@ import {
 } from "./adapters/index.ts";
 
 function parseAllReposFromToml(tomlPath: string): string[] {
-  if (!existsSync(tomlPath)) return [];
+  // Fail-closed: `--all` with no zcode-cli.toml must be refused, never silently
+  // degraded to a cwd single-repo run (witnessed 2026-12-10: `--all` in a bare
+  // directory silently ran cwd as a one-repo fleet behind a summary JSON).
+  // The caller's catch (runAll block) converts this into the exit-2 refusal.
+  if (!existsSync(tomlPath)) {
+    throw new Error(`zcode-cli.toml not found at ${tomlPath}`);
+  }
   const text = readFileSync(tomlPath, "utf8");
   const repos: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^\s*[a-zA-Z0-9_-]+_dir\s*=\s*"([^"]+)"/);
-    if (m?.[1] && existsSync(m[1])) {
+    // Fail-closed fleet rows: a `_dir` row whose path does not exist must NOT
+    // be silently dropped — that would narrow the `--all` fleet behind a green
+    // summary (the exact class refused for stray positionals below). The
+    // per-repo loop already receipts a missing repo as BLOCKED + exit 2.
+    if (m?.[1]) {
       repos.push(resolve(m[1]));
     }
   }
@@ -48,6 +58,17 @@ function parsePositiveInt(raw: string): number | null {
   return Number.isFinite(n) && n >= 1 && Number.isInteger(n) ? n : null;
 }
 
+/**
+ * Next token as a value-taking flag's argument; undefined when missing or
+ * flag-like. Fail-closed: `--repo --all` must not swallow the flag as a repo
+ * path (runAll silently unset), and `--out-dir --live` must not create a junk
+ * directory named `--live` — mirrors `zcode run`'s --out-dir guard.
+ */
+function flagValue(rest: string[], i: number): string | undefined {
+  const v = rest[i + 1];
+  return v !== undefined && !v.startsWith("-") ? v : undefined;
+}
+
 function detectDefaultTargetFile(repoDir: string): string {
   for (const preferred of ["package.json", "README.md", "Cargo.toml", "mix.exs", "pyproject.toml"]) {
     if (existsSync(join(repoDir, preferred))) {
@@ -55,7 +76,11 @@ function detectDefaultTargetFile(repoDir: string): string {
     }
   }
   if (existsSync(join(repoDir, ".git"))) {
-    const ls = spawnSync("git", ["ls-files"], { cwd: repoDir, encoding: "utf8" });
+      // Backpressure parity: a hung git (dead mount, pathological repo) must
+      // not stall the loop un-receipted — every other wait in this file is
+      // bounded, so this subprocess is too (nonzero/timeout status falls
+      // through to the ontology default below).
+      const ls = spawnSync("git", ["ls-files"], { cwd: repoDir, encoding: "utf8", timeout: 10_000 });
     if (ls.status === 0) {
       const first = ls.stdout
         .split(/\r?\n/)
@@ -101,34 +126,46 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
     else if (a === "--dry-run") live = false;
     else if (a === "--auto-commit") autoCommitFlag = true;
     else if (a === "--no-auto-commit") autoCommitFlag = false;
-    else if (a === "--repo" && rest[i + 1]) {
-      repos.push(resolve(rest[i + 1]!));
+    else if (a === "--repo" && flagValue(rest, i)) {
+      repos.push(resolve(flagValue(rest, i)!));
       i += 1;
-    } else if (a === "--candidates" && rest[i + 1]) {
-      candidatesPath = resolve(rest[i + 1]!);
+    } else if (a === "--candidates" && flagValue(rest, i)) {
+      candidatesPath = resolve(flagValue(rest, i)!);
       i += 1;
-    } else if (a === "--verify-cmd" && rest[i + 1]) {
-      verifyCmdRaw = rest[i + 1]!;
+    } else if (a === "--verify-cmd" && flagValue(rest, i)) {
+      // Fail-closed: a whitespace-only --verify-cmd tokenizes to zero commands,
+      // so `[splitVerifyCmd(v)]` = [[]] would still construct a repo-verifier
+      // court (length 1 bypasses the adapter's detection fallback) whose first
+      // live post-transition run throws ERR_INVALID_ARG_TYPE on
+      // spawnSync(undefined, ...) — refuse at parse time instead of burning an
+      // agent transition into a cryptic BLOCKED row (mirrors the requires-a-value
+      // guard below).
+      const v = flagValue(rest, i)!;
+      if (splitVerifyCmd(v).length === 0) {
+        console.error("Error: --verify-cmd requires a non-empty command");
+        return 2;
+      }
+      verifyCmdRaw = v;
       i += 1;
-    } else if (a === "--max-cycles" && rest[i + 1]) {
-      const parsed = parsePositiveInt(rest[i + 1]!);
+    } else if (a === "--max-cycles" && flagValue(rest, i)) {
+      const parsed = parsePositiveInt(flagValue(rest, i)!);
       if (parsed === null) {
         console.error(`Error: --max-cycles expects a positive integer, got: ${rest[i + 1]!}`);
         return 2;
       }
       maxCycles = parsed;
       i += 1;
-    } else if (a === "--max-turns" && rest[i + 1]) {
-      const parsed = parsePositiveInt(rest[i + 1]!);
+    } else if (a === "--max-turns" && flagValue(rest, i)) {
+      const parsed = parsePositiveInt(flagValue(rest, i)!);
       if (parsed === null) {
         console.error(`Error: --max-turns expects a positive integer, got: ${rest[i + 1]!}`);
         return 2;
       }
       maxTurns = parsed;
       i += 1;
-    } else if (a === "--timeout-ms" && rest[i + 1]) {
+    } else if (a === "--timeout-ms" && flagValue(rest, i)) {
       // 0 disables the stall timeout; otherwise a positive integer (ms).
-      const raw = rest[i + 1]!;
+      const raw = flagValue(rest, i)!;
       const parsed = raw === "0" ? 0 : parsePositiveInt(raw);
       if (parsed === null) {
         console.error(`Error: --timeout-ms expects a non-negative integer, got: ${raw}`);
@@ -143,8 +180,8 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
       }
       timeoutMsRaw = parsed;
       i += 1;
-    } else if (a === "--out-dir" && rest[i + 1]) {
-      outDirOverride = resolve(rest[i + 1]!);
+    } else if (a === "--out-dir" && flagValue(rest, i)) {
+      outDirOverride = resolve(flagValue(rest, i)!);
       i += 1;
     } else if (
       a === "--repo" ||

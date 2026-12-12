@@ -47,7 +47,12 @@ const PEM_TRUNCATED_RE = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]
 const PEM_HEADER_ONLY_RE = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/;
 // Middle segment {1,}: base64url payloads start '{' (ew/e30/eyJ…) — an
 // empty-payload JWT ("e30", 3 chars) must not escape with its signature intact.
-const JWT_RE = /\beyJ[A-Za-z0-9_-]{4,}\.e[A-Za-z0-9_-]{1,}\.[A-Za-z0-9_-]{4,}\b/g;
+// Signature segment optional with lookahead end anchor: an RFC 7519 alg:none
+// token ("header.payload.", empty signature) is a live bearer credential
+// (classic alg-none acceptance) and must redact/detect like a signed JWT. A
+// trailing \b cannot terminate the optional group at end-of-string (it needs a
+// word char; "." is non-word), so the end anchor is (?![A-Za-z0-9_-]).
+const JWT_RE = /\beyJ[A-Za-z0-9_-]{4,}\.e[A-Za-z0-9_-]{1,}(?:\.[A-Za-z0-9_-]{4,})?(?![A-Za-z0-9_-])/g;
 
 const AUTH_SCHEME_RE = /(authorization\s*[:=]\s*["']?(?:bearer|basic|token|digest|apikey)\s+)([^\s"'\\]+)(["']?)/gi;
 const BEARER_RE =

@@ -11,7 +11,9 @@ export type ExecutorKind = "mcp" | "a2a" | "http" | "cmd" | "zcode";
 
 export interface McpTransitionSpec {
   kind: "mcp";
-  /** Stdio MCP server command, e.g. ["node", "server.js"] */
+  /** Stdio MCP server command, e.g. ["node", "server.js"]. An explicitly empty
+   *  array (`[]`) counts as absent (mcp-executor requires non-empty before
+   *  taking the stdio path). */
   command?: string[];
   /** HTTP JSON-RPC MCP endpoint URL. One of `url` or `command` is required
    *  (neither → SUBJECT_MISSING exitCode 2 → BLOCKED standing per the ExitCode
@@ -33,7 +35,10 @@ export interface A2aTransitionSpec {
   kind: "a2a";
   /** Primary A2A peer base URL (e.g. http://127.0.0.1:4000) */
   url: string;
-  /** Optional failover peer URLs */
+  /** Optional failover peer URLs, tried in declaration order after `url`
+   *  (first peer whose outcome is ok wins; when every peer fails, the LAST
+   *  peer's outcome is returned, backpressure flag included only if that
+   *  final attempt carried it). */
   fallbackUrls?: string[];
   /** Optional Agent Card discovery check (/.well-known/agent.json) before send */
   verifyAgentCard?: boolean;
@@ -63,7 +68,10 @@ export interface HttpTransitionSpec {
   /** Request body: strings sent raw; other values JSON-encoded with
    *  `content-type: application/json` auto-set when absent */
   body?: unknown;
-  /** Accepted HTTP status codes (default: any 2xx) */
+  /** Accepted HTTP status codes (default: any 2xx). Precedence invariant: a
+   *  429/503 response short-circuits to exitCode 1 + transportBackpressure
+   *  BEFORE this list is consulted — listing them here never makes them
+   *  acceptable outcomes. */
   expectedStatus?: number[];
   /** Per-call timeout in ms (default 30_000); on expiry the request is aborted and the
    *  outcome carries exitCode 1 + transportBackpressure=true for AIMD re-queue. */
@@ -74,7 +82,10 @@ export interface CommandTransitionSpec {
   kind: "cmd";
   /** argv-style command spawned directly with `shell: false` (command-executor.ts):
    *  `command[0]` is the executable, the rest are args — no shell interpolation.
-   *  Absent or empty → SUBJECT_MISSING exitCode 2 per the ExitCode taxonomy. */
+   *  Absent or empty → SUBJECT_MISSING exitCode 2 per the ExitCode taxonomy.
+   *  A spawn failure (e.g. nonexistent binary / ENOENT) also maps to exitCode 2
+   *  (`child.on("error")`), not exitCode 1 — subject-missing class → BLOCKED
+   *  standing, never REFUSED. */
   command: string[];
   /** Child working directory. Dual role: spawn cwd AND the lease workspace root —
    *  write leasing happens only when this is set (composite-executor.ts router
@@ -83,7 +94,8 @@ export interface CommandTransitionSpec {
   cwd?: string;
   /** Extra child environment variables layered over the parent process env. */
   env?: Record<string, string>;
-  /** Per-call timeout in ms (default 60_000); timeout emits exitCode 1 + transportBackpressure=true. */
+  /** Per-call timeout in ms (default 60_000); on expiry the child is killed (SIGTERM)
+   *  and the outcome emits exitCode 1 + transportBackpressure=true. */
   timeoutMs?: number;
   /**
    * Optional relative path/dir write scope(s) for disjoint parallel execution in one checkout.
@@ -111,7 +123,8 @@ export interface ZcodeTransitionSpec {
   workspaceDir: string;
   /** Agent turn budget forwarded to the child (default 12). When the child stops
    *  with `error_max_turns`, one automatic `--resume <sessionId>` continuation is
-   *  attempted unless `minimalFlags` disables it. */
+   *  attempted (only when the child's stream emitted a `sessionId`) unless
+   *  `minimalFlags` disables it. */
   maxTurns?: number;
   /** Optional verification contract embedded in the child prompt as a
    *  `Repository verification contract: <repoInstructions>` line. */
@@ -131,7 +144,9 @@ export interface ZcodeTransitionSpec {
   minimalFlags?: boolean;
   /** Optional stall timeout in ms; on trigger the child is SIGTERM'd (then SIGKILL'd after
    *  2s) and the outcome is exitCode 124 + transportBackpressure=true for AIMD re-queue.
-   *  No default: absent or <= 0 means no stall kill (unbounded wait). */
+   *  No default: absent or 0 means no stall kill (unbounded wait). Negative, non-finite,
+   *  or > 2147483647 (node timer cap) values are REFUSED at executor construction
+   *  (zcode-executor.ts), never silently disabled. */
   timeoutMs?: number;
 }
 

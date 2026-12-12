@@ -84,7 +84,13 @@ describe("Autonomic multi-agent orchestration (zero mocks)", () => {
       if (cur > peak) peak = cur;
     }
     expect(peak).toBeGreaterThanOrEqual(10);
-  }, 25_000);
+    // Transport budget 60s (witnessed wave-4 defect: the coordinator's
+    // concurrent 13-file suite starved these 12 node spawns past the former
+    // 25s budget — a timeout, not a serialization verdict). The falsifier is
+    // the peak>=10 + fitness=1 pair above: complete serialization still
+    // finishes far inside this budget and FAILS on the peak assertion, so the
+    // wider window only removes false transport kills, never false admits.
+  }, 60_000);
 
   test("overlapping writeScope serializes while readOnly runs concurrently", async () => {
     const ws = makeTempDir("autonomic-overlap-");

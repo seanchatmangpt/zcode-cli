@@ -66,8 +66,11 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
       return 2;
     } else if (a === "--out-dir") {
       // Fail-closed: a value-taking flag with no value must be refused, not
-      // silently dropped (mirrors `zcode foundry` parsing).
-      if (!rest[i + 1]) {
+      // silently dropped (mirrors `zcode foundry` parsing). A flag-like token
+      // (`--out-dir --dry-run`) is also refused: swallowing it as a path
+      // silently converts the forbidden --dry-run intent into a junk output
+      // directory and runs live — exactly the dropped-safety-flag class.
+      if (!rest[i + 1] || rest[i + 1]!.startsWith("-")) {
         console.error("Error: --out-dir requires a value");
         return 2;
       }
@@ -165,7 +168,10 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
   } catch (err) {
     const blockedSummary = {
       schema: "zcode.powl.run_receipt/1",
-      workflowId: doc.id || "workflow",
+      // Same typeof guard as dirId above: a non-string doc.id must not leak a
+      // raw non-string workflowId into the receipt (witnessed: {"id": 123}
+      // emitted "workflowId": 123 in the BLOCKED path).
+      workflowId: typeof doc.id === "string" && doc.id ? doc.id : "workflow",
       standing: "BLOCKED",
       exitCode: 2,
       error: err instanceof Error ? err.message : String(err),

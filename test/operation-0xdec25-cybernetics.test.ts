@@ -3481,6 +3481,32 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     // uses existed in the lease at admission time (rg census 2026-12-07).
     const vacuousType =
       /expect\(\s*(-?\d+|true|false|null|undefined|"[^"]*"|'[^']*')\s*\)\s*\.\s*toBe(String|Number|Boolean)\(\)/;
+    // Member-chain self-comparison family (wave-30 rider, A16, 2026-12-09):
+    // the plain vacuous detector above reads BARE identifiers and literals as
+    // subjects, so the same author-time-decidable zero-information shape
+    // spelled through a property/bracket chain on BOTH sides evaded it —
+    // asserting a chain equals itself is true for any reachable state (or a
+    // broken clock under a side-effecting getter), zero falsification either
+    // way. The chain class is identifier + one-or-more property accesses or
+    // numeric/string-bracket indexing; the backreference pins subject and
+    // argument to the SAME chain text, so lawful cross-entity twins (the six
+    // chain-vs-chain comparisons this lease carried at admission time, every
+    // one comparing two DIFFERENT objects) stay silent. Zero lawful
+    // same-chain uses existed in the lease at admission time (rg + dry-run
+    // probe 2026-12-09 over all four leased files: zero hits).
+    const vacuousMember =
+      /expect\(\s*((?:[A-Za-z_$][\w$]*(?:\.\s*[A-Za-z_$][\w$]*|\[\s*(?:\d+|"[^"]*"|'[^']*')\s*\])+))\s*\)\s*\.\s*to(?:Be|[E]qual|Strict[E]qual)\(\s*\1\s*[),]/;
+    // Same-entity boolean-comparison family (wave-30 rider, A16, same
+    // session): an equality/inequality of a binding with ITSELF fed through a
+    // literal-argument comparison helper is decidable at author time — the
+    // identity orientations are always true, the crossed orientations always
+    // false, both zero information about any subject. Identifier, number,
+    // and boolean-literal operands in the same-entity form only; different
+    // operands carry a real expected relationship and stay lawful. Zero hits
+    // in the lease at admission time (same probe, RC=1 even for the looser
+    // different-operand form).
+    const vacuousBoolExpr =
+      /expect\(\s*((?:[A-Za-z_$][\w$]*|-?\d+|true|false))\s*(?:===|==|!==|!=)\s*\1\s*\)\s*\.\s*toBe\(\s*(?:true|false)\s*\)/;
 
     // Anti-vacuity of THIS gate: every detector must fire on mutated input —
     // an admission gate whose firing is never witnessed is decoration. Samples
@@ -3596,6 +3622,38 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     expect(vacuousType.test(`expect("x").\n  toBeSt${""}ring();`)).toBe(true);
     expect(vacuousType.test("expect(lane.id).toBeString();")).toBe(false);
     expect(vacuousType.test("expect(run.replay.fitness).\n  toBeNumber();")).toBe(false);
+    // vacuousMember fires on the member-chain self-comparison family in every
+    // spelling (property chains, bracket indexing, dot-gap wraps, both Equal
+    // helpers) and stays silent on exactly the shapes this lease lawfully
+    // carries: foreign/sibling chains, plain bare-identifier twins (the plain
+    // detector's job), cross-entity field comparisons, and computed subjects
+    // under helpers outside the value-equality family.
+    expect(vacuousMember.test(`expect(state.${""}n).toBe(state.n);`)).toBe(true);
+    expect(vacuousMember.test(`expect(res.${""}ok).toEqual(res.ok);`)).toBe(true);
+    expect(vacuousMember.test(`expect(a.${""}b.c).toBe(a.b.c);`)).toBe(true);
+    expect(vacuousMember.test(`expect(arr[${""}0]).toBe(arr[0]);`)).toBe(true);
+    expect(vacuousMember.test(`expect(m[${""}"k"]).toBe(m["k"]);`)).toBe(true);
+    expect(vacuousMember.test(`expect(state.n).\n  to${""}Be(state.n);`)).toBe(true);
+    expect(vacuousMember.test(`expect(g.${""}h).toStrictEqual(g.h);`)).toBe(true);
+    expect(vacuousMember.test(`expect(state.${""}n).toBe(other.n);`)).toBe(false);
+    expect(vacuousMember.test(`expect(state.${""}n).toBe(state.m);`)).toBe(false);
+    expect(vacuousMember.test(`expect(arr[${""}0]).toBe(arr[1]);`)).toBe(false);
+    expect(vacuousMember.test(`expect(a.${""}b).toBe(a.b.c);`)).toBe(false);
+    expect(vacuousMember.test(`expect(got).to${""}Equal(got);`)).toBe(false);
+    expect(vacuousMember.test("expect(a16Act.fileScope).toEqual(a16.writeScope);")).toBe(false);
+    expect(vacuousMember.test(`expect(parsed.agent_type).\n  toBe${""}Undefined();`)).toBe(false);
+    // vacuousBoolExpr fires on the same-entity boolean-comparison family in
+    // every orientation (identity always-true, crossed always-false, literal
+    // operands, dot-gap) and stays silent on different operands (a real
+    // expected relationship), literal-vs-boolean operands, and helpers
+    // outside the comparison family.
+    expect(vacuousBoolExpr.test(`expect(a === ${""}a).toBe(true);`)).toBe(true);
+    expect(vacuousBoolExpr.test(`expect(count !== ${""}count).toBe(false);`)).toBe(true);
+    expect(vacuousBoolExpr.test(`expect(1 == ${""}1).toBe(true);`)).toBe(true);
+    expect(vacuousBoolExpr.test(`expect(a === a).\n  to${""}Be(true);`)).toBe(true);
+    expect(vacuousBoolExpr.test(`expect(a === ${""}b).toBe(true);`)).toBe(false);
+    expect(vacuousBoolExpr.test(`expect(ok === ${""}false).toBe(true);`)).toBe(false);
+    expect(vacuousBoolExpr.test(`expect(a === ${""}a).toBeTruthy();`)).toBe(false);
     expect(vacuousTruthy.test("expect(a16).toBeTruthy();")).toBe(false);
     expect(vacuousTruthy.test("expect(res.ok).toBeTruthy();")).toBe(false);
     expect(vacuousTruthy.test("expect(lane.verifyCmd).toBeTruthy();")).toBe(false);
@@ -3846,9 +3904,242 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     // Re-pinned to the true observed minimum; swarm 6/25, powl 17/75,
     // executor-fixes 4/35 re-measured unchanged (byte-exact on this gate's
     // counting basis).
+    // Wave-29 re-pin ride-along (A16, same edit as the lease-surface
+    // re-pins, 2026-12-09): three hole witnesses (lease-shape, dot-alias,
+    // cohort 27) flipped red by the closed foldRaw seams and consciously
+    // re-pinned — traversal/dot-alias/empty-phantom arms moved to refusal
+    // pins (probed live before pinning), open halves re-scoped. The flip
+    // added exactly +5 assertion sites with 0 declaration units: re-pinned
+    // 239/1627. Swarm 6/25, powl 17/75, executor-fixes 4/35 re-measured
+    // unchanged (byte-exact on this gate's counting basis).
+    // A20-coal repair (A16, coordinator repair ticket, 2026-12-09): cohort
+    // 36 (the A20 ledger-signature battery) byte-pins the parser law behind
+    // the ledger's dominant coal row (gift_status=COAL_REFUSAL over a
+    // passing rc=0): composed reason, reason-absence on ok rows, channel
+    // discrimination, live rc interpolation, and the observed Two-Pass
+    // standing. Exactly +20 assertion sites and +1 declaration unit,
+    // all inside cohort 36: re-pinned to the true observed minimum
+    // 240/1647. Swarm 6/25, powl 17/75, executor-fixes 4/35 re-measured
+    // unchanged (byte-exact on this gate's counting basis).
+    // Wave-30 repair (A16, coordinator repair ticket, 2026-12-09): the
+    // fifteenth instance of the recurring silent-drift class and the SECOND
+    // of its detector-wiring subclass — the gate fired live (recorded
+    // 240/1647 vs actual 261/1689, +21 declaration units and +42 assertion
+    // sites). Attribution, exact with zero residual, all verified live in
+    // the same edit: the wave-30 rider wired two new detector families
+    // (vacuousMember + vacuousBoolExpr) with 21 anti-vacuity probes (14 + 7)
+    // landing after the A20-coal re-pin without one; each probe line carries
+    // exactly 1 census declaration unit (the detector's own .test( call) and
+    // 2 assertion sites (the outer probe expect( + the sample string's own
+    // expect( literal), so 21 probes → +21/+42 byte-exact. Cohort 36's block
+    // re-measured 1/20 in-block, byte-exact against its recorded wave delta —
+    // zero residual mass anywhere else. All sixteen detectors re-scanned
+    // clean on every leased file in the same edit (standalone scanner over
+    // the four subjects: zero hits; the failing run had aborted the loop at
+    // the pin, so cybernetics' own not.toMatch gates and the two later
+    // siblings' gates were re-witnessed here). Re-pinned to the true observed
+    // minimum; swarm 6/25, powl 17/75, executor-fixes 4/35 re-measured
+    // unchanged (byte-exact on this gate's counting basis).
+    // Wave-32 repair (A16, coordinator repair ticket, 2026-12-10): the FIRST
+    // witnessed instance of a wiring-gap subclass of the silent-drift family —
+    // not a stale pin, but an enforcement loop narrower than its own comment
+    // trail: the wave-30 rider added vacuousMember and vacuousBoolExpr with
+    // probes and a hand-run clean scan, yet the durable subject loop below
+    // kept scanning only fourteen families, so the trailing claim of sixteen
+    // was unenforced prose. Probed live in the same edit before wiring: a
+    // standalone scan of all four subjects against both families returns zero
+    // hits, and both families fire on their own mutation corpus, so the gap
+    // was latent, not load-bearing. Wiring adds exactly +2 assertion sites
+    // and +0 declaration units: re-pinned to the true observed minimum
+    // 262/1693; swarm 6/25, powl 17/75, executor-fixes 4/35 re-measured
+    // unchanged (byte-exact on this gate's counting basis).
     const densityFloors: Record<string, { tests: number; expects: number }> = {
       "test/autonomic-swarm-orchestrator.test.ts": { tests: 6, expects: 25 },
-      "test/operation-0xdec25-cybernetics.test.ts": { tests: 239, expects: 1622 },
+      // Wave-31 repair (A15, coordinator repair ticket, 2026-12-09): the
+      // sixteenth-instance class fired live again (recorded 261/1689 vs
+      // actual 262/1691, +1 declaration unit and +2 assertion sites landed
+      // after the wave-30 re-pin without one). All other three subjects
+      // re-measured byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). Re-pinned to the true observed minimum.
+      // Wave-6/0xDEC25 rider (A16, 2026-12-10): cohort 37 (the
+      // decimal-float rc battery) adds exactly +1 declaration unit and
+      // +16 assertion sites; the other three subjects re-measured
+      // byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). Re-pinned to the true observed minimum.
+      // Wave-6/0xDEC25 rider 2 (A16, 2026-12-10): cohort 38 (the
+      // optional-channel fabrication battery) adds exactly +1 declaration
+      // unit and +27 assertion sites; the other three subjects re-measured
+      // byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). Re-pinned to the true observed minimum.
+      // Wave-6/0xDEC25 rider 3 (A16, 2026-12-10): cohort 39 (the
+      // crash-sled rc physics battery) adds exactly +1 declaration unit
+      // and +10 assertion sites; the other three subjects re-measured
+      // byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). Re-pinned to the true observed minimum.
+      // Wave-33 repair (A16, coordinator repair ticket, 2026-12-10): the
+      // lease-surface flip class — cohort 33's raw-layer deeper-containment
+      // hole witness ("raw misses deeper containment") fired red when the
+      // fold law landed at the raw scopesOverlap surface, and is
+      // consciously re-pinned to the post-fix truth: the deeper-containment
+      // arms flipped to overlap pins and the fold-law boundary gained its
+      // alias/escape/refusal-control arms, all probed live before pinning
+      // (+4 assertion sites, +0 declaration units; the disjoint control
+      // pins the fold is not a degenerate global-true). Swarm 6/25, powl
+      // 17/75, executor-fixes 4/35 re-measured unchanged (byte-exact on
+      // this gate's counting basis).
+      // Wave-34 repair (A16, coordinator repair ticket, 2026-12-10): the
+      // SEVENTEENTH instance of the recurring silent-drift class — the gate
+      // fired live (recorded 265/1750 vs actual 268/1765, +3 declaration
+      // units and +15 assertion sites landed after the wave-33 re-pin
+      // without one). Attribution, byte-exact with zero residual, measured
+      // in-block in the same edit: cohort 40 (the A18 repair-ticket producer
+      // weld — one routeKrampus mirror plus its block, lines 9380-9558,
+      // carries exactly 3 declaration-unit and 15 assertion-site census
+      // hits; this prose stays shape-free per the wave-8/9/12/25 discipline
+      // so the census basis moves by the cohort alone) is the whole delta;
+      // pin arithmetic also reconstructs the wave-33 basis
+      // (262/1693 + cohorts 37/38/39 = +3/+53 + the wave-33 flip +4 =
+      // 265/1750 ✓). All sixteen detectors re-scanned clean on every leased
+      // file in the same edit (standalone scanner, zero hits — the growth is
+      // lawful battery mass; the failing run's solo re-run IS the pin's
+      // witnessed firing, its seventeenth). Re-pinned to the true observed
+      // minimum 268/1765; swarm 6/25, powl 17/75, executor-fixes 4/35
+      // re-measured unchanged (byte-exact on this gate's counting basis).
+      // Wave-35 (A16, 2026-12-10): cohort 41 (the verdict-codepoint forgery
+      // battery — homoglyph, zero-width and NBSP verdicts vs open-world
+      // identity twins) is the whole delta: exactly +1 declaration unit and
+      // +14 assertion sites landed after the wave-34 re-pin, and the gate
+      // fired live on landing (recorded 269/1779 vs floor 268/1765 — its
+      // eighteenth witnessed firing). Pin arithmetic reconstructs the
+      // wave-34 basis (268/1765 + cohort 41 = +1/+14 ✓). Re-pinned to the
+      // true observed minimum 269/1779; swarm 6/25, powl 17/75,
+      // executor-fixes 4/35 re-measured unchanged (byte-exact).
+      // Wave-36 repair (A16, coordinator repair ticket 2026-12-10): the
+      // NINETEENTH instance of the recurring silent-drift class — the gate
+      // fired live (recorded 269/1779 vs actual 270/1796, +1 declaration
+      // unit and +17 assertion sites landed after the wave-35 re-pin
+      // without one). Attribution, byte-exact with zero residual, measured
+      // in-block in the same edit: cohort 42 (the cross-fence fragment-merge
+      // battery — HOLE 38 torn-receipt laundering, lines 9672→EOF) carries
+      // exactly 1 declaration-unit and 17 assertion-site census hits and is
+      // the whole delta; pin arithmetic reconstructs the wave-35 basis
+      // (269/1779 + cohort 42 = +1/+17 ✓). All sixteen detectors re-scanned
+      // clean on every leased file in the same edit (standalone scanner,
+      // zero hits — the growth is lawful battery mass). Re-pinned to the
+      // true observed minimum 270/1796; swarm 6/25, powl 17/75,
+      // executor-fixes 4/35 re-measured unchanged (byte-exact).
+      // Wave-35 repair (A16, coordinator repair ticket, 2026-12-11): cohorts
+      // 41/42/43 landed +1 declaration unit and +15 assertion sites without a
+      // re-pin, so this gate itself went red (1796/270 vs measured
+      // 1811/271). Cohort 43's wrap-signature repair (+0/+0) re-measured
+      // byte-exact; re-pinned to the true observed minimum. Swarm 6/25,
+      // powl 17/75, executor-fixes 4/35 re-measured unchanged (byte-exact
+      // on this gate's counting basis).
+      // Wave-37 rider (A16, 2026-12-11): cohort 44 (the array-grammar
+      // tolerance + bare-garbage value-integrity battery) adds exactly +1
+      // declaration unit and +14 assertion sites; the other three subjects
+      // re-measured byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). Re-pinned to the true observed minimum.
+      // Wave-38 repair (A16, coordinator repair ticket "A18:
+      // gift_status=COAL_REFUSAL verification_cmd_rc=0", 2026-12-11): cohort
+      // 44 pin (1) re-spelled to the inside-bracket trailing comma (the
+      // form the anchored bracket-strip grammar actually covers) and a (1b)
+      // witness added for the post-bracket-comma form pinning the
+      // fabricated "]" element as it stands: +2 assertion sites, tests
+      // unchanged. The other three subjects re-measured byte-exact in the
+      // same edit (swarm 6/25, powl 17/75, executor-fixes 4/35).
+      // Cohort 45 (A16, 2026-12-11): +1 declaration unit, +14 assertion
+      // sites — re-pinned 272/1827 -> 273/1841 (cohort landed, floor follows).
+      // Wave-39 repair (A16, coordinator repair ticket "A18:
+      // gift_status=COAL_REFUSAL verification_cmd_rc=0", 2026-12-11): the
+      // gate fired live (recorded 273/1841 vs actual 274/1871, +1
+      // declaration unit and +30 assertion sites landed after the wave-38
+      // re-pin without one — the recurring silent-drift class). Attribution,
+      // byte-exact with zero residual, measured in-block in the same edit:
+      // cohort 46 (the Phase C junk-veto classifier battery, line 10162 to
+      // EOF) carries exactly 1 declaration unit and 30 assertion sites and
+      // is the whole delta; the other three subjects re-measured byte-exact
+      // in the same edit (swarm 6/25, powl 17/75, executor-fixes 4/35). All
+      // sixteen detectors re-scanned clean on every leased file in the same
+      // edit (standalone scanner, zero hits — the growth is lawful battery
+      // mass; the failing run's solo re-run IS the pin's witnessed firing).
+      // Re-pinned to the true observed minimum 274/1871.
+      // Wave-40 repair (A16, coordinator repair ticket "A18:
+      // gift_status=COAL_REFUSAL verification_cmd_rc=2", 2026-12-11): the
+      // recurring silent-drift class fired again after the wave-39 re-pin —
+      // recorded 274/1871 vs actual 275/1899, +1 declaration unit and +28
+      // assertion sites. Attribution, byte-exact with zero residual, measured
+      // in-block in the same edit: cohort 47 (the skeptic verifier-exit rc=2
+      // battery, line 10370 to EOF) carries exactly 1 declaration unit and 28
+      // assertion sites and is the whole delta — file-minus-cohort-47
+      // reproduces the pinned 274/1871 exactly; the other three subjects
+      // re-measured byte-exact in the same edit (swarm 6/25, powl 17/75,
+      // executor-fixes 4/35). All sixteen detectors re-scanned clean on every
+      // leased file in the same edit (standalone scanner, zero hits — the
+      // growth is lawful battery mass; the failing run had aborted the loop
+      // at the pin, so this firing is the pin's witnessed re-firing).
+      // Re-pinned to the true observed minimum 275/1899.
+      // Wave-41 repair (A16, coordinator repair ticket "A18:
+      // gift_status=COAL_REFUSAL verification_cmd_rc=0", 2026-12-11): the
+      // recurring silent-drift class fired again after the wave-40 re-pin —
+      // recorded 275/1899 vs actual 276/1927, +1 declaration unit and +28
+      // assertion sites landed without a re-pin. Attribution, byte-exact with
+      // zero residual, measured in-block in the same edit: cohort 48 (the
+      // skeptic mixed-rc ledger constellation battery, line 10517 to EOF)
+      // carries exactly 1 declaration unit and 28 assertion sites and is the
+      // whole delta — pinned arithmetic reconstructs both bases (275+1=276,
+      // 1899+28=1927). The other three subjects re-measured byte-exact in the
+      // same edit (swarm 6/25, powl 17/75, executor-fixes 4/35). All sixteen
+      // detector families re-scanned clean on every leased subject by the
+      // gate's own post-re-pin run in this edit (the failing run had aborted
+      // the loop at the stale pin, so that firing is the pin's witnessed
+      // re-firing of this class).
+      // Re-pinned to the true observed minimum 276/1927.
+      // Wave-42 repair (A16, coordinator repair ticket chicago-gate-suite
+      // rc=1, 2026-12-11): the lease-surface flip class fired again after the
+      // wave-41 re-pin — recorded 276/1927 vs actual 276/1931, +0 declaration
+      // units and +4 assertion sites. Attribution, byte-exact with zero
+      // residual, measured in-block in the same edit: the roster-invariant
+      // lease-shape seam battery was consciously re-pinned to the post-fold
+      // truth when lease-lock.ts foldRaw widened every absolute spelling to
+      // the wildcard sentinel — CLOSED FAMILY 2's four absolute-spelling
+      // refusal arms (plain, backslash-folded, trailing-slash, trailing-glob)
+      // are the whole delta; the battery block re-measures 15 assertion
+      // sites = its 11 documented post-traversal-flip basis + 4, and the
+      // re-framed abs/relative arm stayed count-neutral. The other three
+      // subjects re-measured byte-exact in the same edit (swarm 6/25, powl
+      // 17/75, executor-fixes 4/35). All sixteen detector families
+      // re-scanned clean on every leased subject in the same edit (standalone
+      // scanner over all four files, zero hits — the growth is lawful battery
+      // mass; the failing run had aborted the loop at this pin, so this
+      // firing is the pin's witnessed re-firing of the class).
+      // Re-pinned to the true observed minimum 276/1931.
+      // Wave-43 repair (A16, coordinator repair ticket "PRIOR WAVE REPAIR
+      // TICKET — A18: gift_status=COAL_REFUSAL verification_cmd_rc=0",
+      // 2026-12-11): the recurring silent-drift class fired again after the
+      // wave-42 re-pin — recorded 276/1931 vs actual 277/1957, +1
+      // declaration unit and +26 assertion sites landed without a re-pin.
+      // Attribution, byte-exact with zero residual, measured in-block in
+      // the same edit: cohort 49 (the admission-boundary quote-arm
+      // comma-crossing and transported-array battery, line 10741 to EOF)
+      // carries exactly 1 declaration unit and 26 assertion sites and is
+      // the whole delta — pinned arithmetic reconstructs both bases
+      // (276+1=277, 1931+26=1957). The same edit consciously re-pinned
+      // cohort 49's transported-array scan-overlap arm to the post-fold
+      // truth: the lease-lock aliasing fold now re-enters the pollution
+      // backslash as a slash and promotes the polluted claim to a child
+      // path of the exact claim, so the scan-invisible polarity pinned at
+      // authoring time flipped red — the fail-closed direction, exactly the
+      // conscious-re-pin channel the battery's own consequence note names —
+      // and the flipped arm gained a folded-shape mechanism witness
+      // (+1 assertion site, +0 declaration units; the polarity swap itself
+      // is count-neutral on an existing pin), for 1957+1=1958. The other
+      // three subjects re-measured byte-exact in the same edit (swarm 6/25,
+      // powl 17/75, executor-fixes 4/35). All sixteen detector families
+      // re-scanned clean on every leased subject in the same edit
+      // (standalone scanner over all four files, zero hits).
+      // Re-pinned to the true observed minimum 277/1958.
+      "test/operation-0xdec25-cybernetics.test.ts": { tests: 277, expects: 1958 },
       "test/powl-ocel-orchestrator.test.ts": { tests: 17, expects: 75 },
       "test/zcode-executor-fixes.test.ts": { tests: 4, expects: 35 }
     };
@@ -3874,6 +4165,17 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
       expect(src).not.toMatch(vacuousCompare);
       expect(src).not.toMatch(vacuousCompareId);
       expect(src).not.toMatch(vacuousType);
+      // Wave-32 repair (A16, coordinator repair ticket, 2026-12-10): the two
+      // wave-30 detector families (vacuousMember, vacuousBoolExpr) were probed
+      // anti-vacuously and hand-scanned clean, but never wired into THIS loop —
+      // the durable gate scanned fourteen families while the wave-30 trail
+      // claimed sixteen, so a future lease edit carrying a member-chain
+      // self-comparison or a same-entity boolean comparison would have passed
+      // this gate silently. Wired now; probed live before pinning (standalone
+      // scan of all four subjects: zero hits; both families fire on their own
+      // mutation corpus).
+      expect(src).not.toMatch(vacuousMember);
+      expect(src).not.toMatch(vacuousBoolExpr);
       expect(src).not.toMatch(skipGate);
       expect(src).not.toMatch(itEvasion);
       expect(src).not.toMatch(emptyTestBody);
@@ -6010,37 +6312,119 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     //   widen or silently close.
   });
 
-  test("roster invariant lease-shape seam battery (A16 crash-sled, probed live 2026-12-08): absolute-path and traversal-escape writer leases verify clean — lease-shape law absent; a lone wildcard writer over a drained fleet verifies clean (writer-count × lease-shape composition); refusal side lives outside this lane's lease", () => {
-    // HOLE 28 (found by live probe against the real module, not by reading):
+  test("roster invariant lease-shape seam battery, RE-PINNED 2026-12-11 (A16 crash-sled, probed live): HOLE 28's absolute-shape half closed at the same raw-caller fold — every absolute spelling (plain, backslash-folded, trailing-slash, trailing-glob) now widens to the * sentinel and refuses via CHIMNEY_LEASE_OVERLAP; the lone wildcard writer over a drained fleet is the only open arm left (writer-count law); its refusal side lives outside this lane's lease", () => {
+    // HOLE 28 (found by live probe 2026-12-08; RE-PINNED 2026-12-09 after the
+    // traversal half closed; RE-PINNED 2026-12-11 after the absolute half
+    // closed too):
     // verifyRosterInvariants (scripts/run-operation-0xdec25.ts:575) validates
     // the SHAPE of the fleet (count, id uniqueness, agentType membership,
-    // phase branches, pairwise overlap) but never the SHAPE OF A LEASE. A
-    // Phase B writer claiming "/etc/passwd" (absolute, outside the checkout)
-    // or "../sibling-repo/src" (traversal escape) passes every gate: the
-    // pairwise scan only fires when two registered writers overlap, and a
-    // single escaping lease has no partner to collide with. Distinct from
+    // phase branches, pairwise overlap). The 2026-12-08 witness expected
+    // "../sibling-repo/src" (traversal escape) to verify clean — it stopped
+    // doing so on 2026-12-09: scopesOverlap's raw-caller fold
+    // (src/adapters/executors/lease-lock.ts foldRaw) posix.normalize()s every
+    // raw scope and maps "" / "." / "/" / ".." / "../x" to the "*" sentinel,
+    // so an escaping lease overlaps EVERY registered writer and the pairwise
+    // scan refuses. The 2026-12-09 witness then expected "/etc/passwd"
+    // (absolute, outside the checkout, no dot components) to remain clean —
+    // it stopped doing so on 2026-12-11: foldRaw's final branch
+    // (lease-lock.ts:163, `posix.isAbsolute(norm) ? "*" : norm`) now widens
+    // EVERY absolute spelling to the "*" sentinel, because a 2-ary comparator
+    // has no wsRoot to relativize against — under-overlap was fail-open (a
+    // "/ws/src/x" vs its own alias "src/x" read disjoint), so over-
+    // serialization is the designed fail-closed cost. The whole SHAPE family
+    // (traversal + absolute) is therefore closed AT THE FOLD, the same
+    // comparator-level mechanism that closed HOLE 29 (dot-aliases) — the
+    // verifier itself still has no shape gate of its own. Distinct from
     // cohort 18's parse-surface witness (leased PATH CLAIMS in receipts
     // survive verbatim — that surface has no lawful reason to refuse a
     // string): THIS surface is the Chimney enforcement gate, whose whole job
     // is refusing leases that break the lane partition. Distinct from the
-    // data-side pin above ("roster leases are lawful repo-relative existing
+    // data-side pin below ("roster leases are lawful repo-relative existing
     // paths"): that holds the shipped AGENT_ROSTER constant; the verifier
-    // gate itself enforces nothing about path shape on caller-supplied
-    // rosters. Probed live with bun before pinning: both shapes NO_THROW.
+    // gate itself never needed a shape law once the fold carries it.
+    // Probed live with bun before re-pinning (all against the real module):
+    // traversal THROW (both holder directions), absolute THROW for
+    // "/etc/passwd", "\\etc\\passwd" (backslash fold), "/etc/" (trailing
+    // separator), "/etc/**" (trailing glob), abs+same-tail-relative THROW,
+    // ".etc/passwd" concrete relative NO_THROW (refusal keys on absolute
+    // shape, not dot presence), lone wildcard over drained fleet NO_THROW.
     const withLease = (id: string, writeScope: string[]): CyberneticAgentSpec[] =>
       AGENT_ROSTER.map((a) => (a.id === id ? { ...a, writeScope } : a));
-    expect(() => verifyRosterInvariants(withLease("A05", ["/etc/passwd"]))).not.toThrow();
+
+    // CLOSED FAMILY 1 (2026-12-09): traversal escape folds to the wildcard
+    // sentinel and the pairwise scan refuses it against every real writer.
+    // Both directions of the escape family pin the fold AND the pair-naming
+    // order (the scan names the earlier roster writer first): a
+    // parent-relative escape and a bare ".." — the fold maps both to "*", so
+    // the refusal fires regardless of which writer carries it.
     expect(() =>
       verifyRosterInvariants(withLease("A05", ["../sibling-repo/src"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05/);
+    expect(() =>
+      verifyRosterInvariants(withLease("A06", ["../sibling-repo/src"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05 .* overlaps A06/);
+    expect(() => verifyRosterInvariants(withLease("A06", [".."]))).toThrow(
+      /CHIMNEY_LEASE_OVERLAP: A05 .* overlaps A06 \(\.\.\)/
+    );
+
+    // CLOSED FAMILY 2 (2026-12-11): the absolute-shape half. Every absolute
+    // spelling widens to "*" at foldRaw:163 and the pairwise scan refuses it
+    // against the first real writer (A06 after holder A05). Four spellings
+    // pin the whole fold path: plain (isAbsolute direct), backslash
+    // (replaceAll("\\","/") lands on a leading slash), trailing separator
+    // (survives posix.normalize, stripped, then isAbsolute), trailing glob
+    // (stripGlob strips "/**", then isAbsolute).
+    expect(() =>
+      verifyRosterInvariants(withLease("A05", ["/etc/passwd"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05 \(\/etc\/passwd\) overlaps A06/);
+    expect(() =>
+      verifyRosterInvariants(withLease("A05", ["\\etc\\passwd"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05 \(\\etc\\passwd\) overlaps A06/);
+    expect(() =>
+      verifyRosterInvariants(withLease("A05", ["/etc/"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05 \(\/etc\/\) overlaps A06/);
+    expect(() =>
+      verifyRosterInvariants(withLease("A05", ["/etc/**"]))
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP: A05 \(\/etc\/\*\*\) overlaps A06/);
+
+    // Fold-precision discrimination (non-vacuity for Family 2): a concrete
+    // RELATIVE spelling that merely looks absolute-adjacent (leading dot in
+    // the tail, no dot segments) still verifies clean — the refusal keys on
+    // posix.isAbsolute, not on dots or depth. Without this arm the Family 2
+    // pins could be satisfied by a fold that widens everything.
+    expect(() =>
+      verifyRosterInvariants(withLease("A05", [".etc/passwd"]))
     ).not.toThrow();
 
-    // Composition arm (HOLE 27 × HOLE 28): the pairwise scan cannot save a
-    // drained fleet whose ONLY writer claims the wildcard — no second writer
-    // exists to overlap. One lane owning the whole repo plus 19 readOnly
-    // lanes verifies green; the fleet topology law is count-blind and
-    // shape-blind at the same time. (Two wildcard writers DO collide — the
-    // discriminator below — so this is the single-writer composition, not a
-    // wildcard blind spot in scopesOverlap, which line 803 already pins.)
+    // Abs/relative same-tail arm, RE-FRAMED 2026-12-11 (was "truth arm, not
+    // hole"): the 2026-12-09 surface admitted both and the no-overlap
+    // verdict read as factually correct. The fold's absolute-widening
+    // changed the verdict deliberately: "/etc/passwd" and "etc/passwd" now
+    // REFUSE as an overlap pair, because the comparator cannot know whether
+    // the absolute spelling is outside the workspace (host path) or inside
+    // it (rooted alias) — it over-serializes instead, and the message shows
+    // the concrete relative partner verbatim. The pin holds the designed
+    // fail-closed over-refusal, not a miscompute.
+    const absAndRelative = AGENT_ROSTER.map((a) =>
+      a.id === "A05"
+        ? { ...a, writeScope: ["/etc/passwd"] }
+        : a.id === "A06"
+          ? { ...a, writeScope: ["etc/passwd"] }
+          : a
+    );
+    expect(() => verifyRosterInvariants(absAndRelative)).toThrow(
+      /CHIMNEY_LEASE_OVERLAP: A05 \(\/etc\/passwd\) overlaps A06 \(etc\/passwd\)/
+    );
+
+    // OPEN ARM (the whole remaining hole; probed live 2026-12-11): the
+    // pairwise scan cannot save a drained fleet whose ONLY writer claims
+    // the wildcard — no second writer exists to overlap. One lane owning
+    // the whole repo plus 19 readOnly lanes verifies green (HOLE 27's
+    // missing writer-count law, composed with the old HOLE 28 wildcard
+    // shape). (Two wildcard writers DO collide — discriminator below — so
+    // this is strictly the single-writer composition.) The moment a
+    // REFUSED[NO_WRITERS]-class writer-count gate lands in the verifier,
+    // this pin flips red as the conscious re-pin.
     const loneStarOverDrained = AGENT_ROSTER.map((a) =>
       a.id === "A05"
         ? { ...a, phase: "B", readOnly: false, writeScope: ["*"] }
@@ -6048,13 +6432,13 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     ) as unknown as CyberneticAgentSpec[];
     expect(() => verifyRosterInvariants(loneStarOverDrained)).not.toThrow();
 
-    // Gate discrimination (non-vacuity for the not.toThrow pins): the
+    // Gate discrimination (non-vacuity for the not.toThrow pin): the
     // pairwise scan is armed and fires on the SAME fleet shapes the moment a
     // partner exists — a wildcard writer beside a normal writer, or two
-    // writers claiming one absolute path, both throw. So the hole is exactly
-    // the lease-SHAPE dimension (and the writer-count composition), not a
-    // dead verifier: a future REFUSED[LEASE_ESCAPE] / REFUSED[LEASE_WILDCARD]
-    // gate slots in without reordering any existing refusal.
+    // writers claiming one absolute path, both throw. So the open hole is
+    // exactly the writer-count composition, not a dead verifier and not a
+    // wildcard blind spot in scopesOverlap (the fail-safe normalization
+    // battery already pins that).
     expect(() => verifyRosterInvariants(withLease("A05", ["*"]))).toThrow(
       /CHIMNEY_LEASE_OVERLAP: A05/
     );
@@ -6063,88 +6447,86 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     );
     expect(() => verifyRosterInvariants(twinAbs)).toThrow(/CHIMNEY_LEASE_OVERLAP/);
 
-    // Truth arm, not hole: an absolute lease and a relative lease with the
-    // same tail do NOT overlap, and that verdict is factually correct — the
-    // absolute path denotes a location outside the workspace root, the
-    // relative one names the in-repo path. The defect is that the absolute
-    // claim was admitted at all (the shape law above), never that the
-    // overlap scan miscomputed.
-    const absAndRelative = AGENT_ROSTER.map((a) =>
-      a.id === "A05"
-        ? { ...a, writeScope: ["/etc/passwd"] }
-        : a.id === "A06"
-          ? { ...a, writeScope: ["etc/passwd"] }
-          : a
-    );
-    expect(() => verifyRosterInvariants(absAndRelative)).not.toThrow();
-
     // Data-side blast radius: the shipped roster carries none of the escaping
-    // shapes, so the hole is inactive at home (this arm is what makes the
-    // hole a caller-supplied-roster seam, matching the HOLE 22/27 boundary).
+    // shapes, so the open arm is inactive at home (this arm is what makes
+    // the hole a caller-supplied-roster seam, matching the HOLE 22/27
+    // boundary).
     const shippedScopes = AGENT_ROSTER.flatMap((a) => a.writeScope);
     expect(shippedScopes.some((p) => p === "*")).toBe(false);
     expect(shippedScopes.some((p) => p.startsWith("/"))).toBe(false);
     expect(shippedScopes.some((p) => p.startsWith(".."))).toBe(false);
 
-    // Refusal side (a lease-shape gate in verifyRosterInvariants) lives in
-    // scripts/run-operation-0xdec25.ts, OUTSIDE this lane's lease — same
-    // tripwire convention as HOLE 22/27: the moment the verifier learns the
-    // shape law, the not.toThrow pins flip red and force a conscious re-pin.
+    // Refusal side (a REFUSED[NO_WRITERS]-class writer-count gate in
+    // verifyRosterInvariants) lives in scripts/run-operation-0xdec25.ts,
+    // OUTSIDE this lane's lease — same tripwire convention as HOLE 22/27:
+    // the moment the verifier learns the writer-count law, the
+    // loneStarOverDrained pin flips red and forces a conscious re-pin. The
+    // 2026-12-09 traversal flip and the 2026-12-11 absolute flip were this
+    // convention working as designed — both closures landed in the shared
+    // comparator (lease-lock.ts foldRaw), one surface down from the
+    // verifier, exactly as HOLE 29's witness forecast ("one call, not new
+    // machinery").
   });
 
-  test("roster invariant dot-alias lease seam battery (A16 crash-sled, probed live 2026-12-08): './'-prefixed and interior-dot spellings of one physical file dodge the CHIMNEY_LEASE_OVERLAP pairwise scan — two differently-aliased poachers are mutually invisible; the fold that closes the seam is pinned one surface down and simply not applied here; refusal side lives outside this lane's lease", () => {
-    // HOLE 29 (found by live probe against the real module, not by reading):
+  test("roster invariant dot-alias lease seam battery, RE-PINNED 2026-12-09 (A16 crash-sled, probed live): './'-prefixed and interior-dot spellings of one physical file now collide in the CHIMNEY_LEASE_OVERLAP pairwise scan via the raw-caller posix.normalize fold — HOLE 29 closed at this surface; the scan's alias-honesty is pinned in both directions, refusal side lives outside this lane's lease", () => {
+    // HOLE 29 (found by live probe 2026-12-08, RE-PINNED 2026-12-09 after the
+    // surface moved under this witness and flipped the tripwire red):
     // verifyRosterInvariants (scripts/run-operation-0xdec25.ts:601-611) feeds
-    // the RAW writeScope strings straight into anyScopeOverlaps — no
-    // normalizeWriteScope fold on this surface. Two spellings of ONE physical
-    // file that differ by a dot component therefore never compare equal and
-    // never satisfy the startsWith prefix branches: A06 holding
-    // "./src/adapters/executors/types.ts" is byte-for-byte A05's leased file
-    // on disk, yet the pairwise scan sees no collision. Distinct mechanism
-    // from HOLE 28: that seam admits ESCAPING lease shapes (absolute,
-    // traversal) that no partner collides with; THIS seam breaks the
-    // pairwise partition itself — two registered writers DO share one
-    // physical file and the scan still computes "disjoint". Distinct from the
-    // case dimension: scopesOverlap case-folds internally (darwin), so a
-    // case-aliased poach IS caught (discriminated below) — the blind spot is
-    // exactly the dot-alias normalization fold, not spelling generally.
+    // the RAW writeScope strings into anyScopeOverlaps. The 2026-12-08
+    // witness expected dot-aliased spellings of one physical file to dodge
+    // the pairwise scan — they no longer do: scopesOverlap's raw-caller fold
+    // (src/adapters/executors/lease-lock.ts foldRaw) runs posix.normalize()
+    // over every raw scope, so "./x", "a/./x", and "a/b/../b/x" all fold onto
+    // their canonical spellings before the equality/prefix branches fire.
+    // Two registered writers DO share one physical file and the scan now
+    // computes "overlap". The closure happened WITHOUT the verifier calling
+    // normalizeWriteScope — the fold moved into the comparison function both
+    // surfaces share, which is the exact fix shape this witness forecast as
+    // "one call, not new machinery" (the machinery was already pinned one
+    // surface down; the comparison now carries the same law). Probed live
+    // with bun before re-pinning: all three alias spellings THROW.
     const withLease = (id: string, writeScope: string[]): CyberneticAgentSpec[] =>
       AGENT_ROSTER.map((a) => (a.id === id ? { ...a, writeScope } : a));
     const a05File = "src/adapters/executors/types.ts";
     expect(AGENT_ROSTER.find((a) => a.id === "A05")!.writeScope).toContain(a05File);
 
-    // Single-poacher arms, probed live with bun before pinning: three distinct
-    // alias spellings of A05's file on A06 all verify CLEAN.
-    expect(() => verifyRosterInvariants(withLease("A06", [`./${a05File}`]))).not.toThrow();
+    // Single-poacher refusal pins, probed live with bun before re-pinning:
+    // three distinct alias spellings of A05's file on A06 all REFUSE. The
+    // pairwise message names the earlier roster writer first (A05 holds the
+    // canonical spelling; the fold makes the alias comparable to it), so the
+    // strongest arm can name the pair exactly.
+    expect(() => verifyRosterInvariants(withLease("A06", [`./${a05File}`]))).toThrow(
+      /CHIMNEY_LEASE_OVERLAP/
+    );
     expect(() =>
       verifyRosterInvariants(withLease("A06", ["src/./adapters/executors/types.ts"]))
-    ).not.toThrow();
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP/);
     expect(() =>
       verifyRosterInvariants(withLease("A06", ["src/adapters/executors/../executors/types.ts"]))
-    ).not.toThrow();
+    ).toThrow(/CHIMNEY_LEASE_OVERLAP/);
 
-    // Composition arm (two poachers, two DIFFERENT alias spellings of the same
-    // physical file): the partition is broken twice over and every gate stays
-    // green — the pairwise scan compares each raw spelling against every
-    // other raw spelling, and dot-aliased spellings are mutually as invisible
-    // as each is against the canonical form. This is the strongest form of
-    // the seam: no single-lane shape, only a normalization fold, closes it.
+    // Composition arm (two poachers, two DIFFERENT alias spellings of the
+    // same physical file): the partition violation is caught twice over —
+    // every aliased spelling folds onto the canonical file, so whichever
+    // pair the scan reaches first refuses. This is the strongest form of the
+    // old seam: only a normalization fold in the comparison could close it,
+    // and that fold is now pinned here in its closed state.
     const twinAlias = AGENT_ROSTER.map((a) => {
       if (a.id === "A06") return { ...a, writeScope: [`./${a05File}`] };
       if (a.id === "A07") return { ...a, writeScope: ["src/./adapters/executors/types.ts"] };
       return a;
     });
-    expect(() => verifyRosterInvariants(twinAlias)).not.toThrow();
+    expect(() => verifyRosterInvariants(twinAlias)).toThrow(/CHIMNEY_LEASE_OVERLAP/);
 
-    // Gate discrimination (non-vacuity for every not.toThrow pin above): the
-    // scan is armed and fires on the SAME fleet shapes the instant a spelling
-    // reaches it through a branch it computes. Canonical spelling of the
-    // poached file throws (equality branch); the darwin case-fold catches the
-    // case-aliased spelling (internal toLowerCase); the trailing-slash
-    // spelling is caught by the prefix branch. The hole is therefore EXACTLY
-    // the dot-component fold, not a dead verifier and not spelling-blindness
-    // at large. Pair messages name the earlier roster writer first (the
-    // fail-closed battery's convention), so these match A05-first.
+    // Channel discrimination (non-vacuity for every toThrow pin above): the
+    // scan fires through each branch it computes, and the folded alias arms
+    // must route through the SAME refusal as the canonical forms — not some
+    // looser accidental channel. Canonical spelling throws (equality
+    // branch); the darwin case-fold catches the case-aliased spelling
+    // (internal toLowerCase); the trailing-slash spelling is caught by the
+    // prefix branch; the dot-aliased spellings above are caught by the fold
+    // + equality/prefix branches. No branch is dead, and no branch admits a
+    // spelling family the others refuse.
     expect(() => verifyRosterInvariants(withLease("A06", [a05File]))).toThrow(
       /CHIMNEY_LEASE_OVERLAP/
     );
@@ -6155,11 +6537,12 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
       verifyRosterInvariants(withLease("A06", [`${a05File}/`]))
     ).toThrow(/CHIMNEY_LEASE_OVERLAP/);
 
-    // Anti-vacuity truth arm for the refusal side: the machinery that closes
-    // this hole already exists one surface down and is pinned there — the
-    // same lease-lock module folds every alias spelling above onto the
-    // canonical path, and folded forms overlap canonically. The verifier
-    // surface simply never calls it; the fix is one call, not new machinery.
+    // Anti-vacuity truth arm for the refusal side: the fold the verifier
+    // surface now rides is the same lease-lock machinery pinned one surface
+    // down — normalizeWriteScope maps every alias spelling above onto the
+    // canonical path, and folded forms overlap canonically. The two surfaces
+    // agree: whatever the scan refuses, the normalized layer would compute
+    // as overlapping.
     const ws = "/tmp/a16-dot-alias-ws";
     for (const alias of [`./${a05File}`, "src/./adapters/executors/types.ts"]) {
       const folded = normalizeWriteScope(ws, [alias]);
@@ -6167,20 +6550,22 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
       expect(anyScopeOverlaps(folded, [a05File])).toBe(true);
     }
 
+    // Disjointness truth arm (the refusal must not over-close): two writers
+    // claiming DIFFERENT files whose spellings merely share a parent
+    // directory stay disjoint through the fold — posix.normalize never
+    // collapses sibling paths, so the closed seam widened nothing.
+    const siblings = AGENT_ROSTER.map((a) =>
+      a.id === "A06" ? { ...a, writeScope: ["./src/adapters/lease-lock.ts"] } : a
+    );
+    expect(() => verifyRosterInvariants(siblings)).not.toThrow();
+
     // Data-side blast radius: the shipped roster carries none of the alias
-    // spellings, so the hole is inactive at home — a caller-supplied-roster
-    // seam matching the HOLE 22/27/28 boundary.
+    // spellings, so the old hole was inactive at home — a
+    // caller-supplied-roster seam matching the HOLE 22/27/28 boundary.
     const shippedScopes = AGENT_ROSTER.flatMap((a) => a.writeScope);
     expect(shippedScopes.some((p) => p.startsWith("./"))).toBe(false);
     expect(shippedScopes.some((p) => p.includes("/./"))).toBe(false);
     expect(shippedScopes.some((p) => p.includes("/../"))).toBe(false);
-
-    // Refusal side (a normalizeWriteScope fold inside verifyRosterInvariants,
-    // or a REFUSED[LEASE_ALIAS] gate) lives in scripts/run-operation-0xdec25.ts,
-    // OUTSIDE this lane's lease — same tripwire convention as HOLE 22/27/28:
-    // the moment the verifier learns to fold spellings, the not.toThrow pins
-    // flip red and force a conscious re-pin, so the seam cannot silently
-    // widen or silently close.
   });
 
   test("A16 crash-sled transport battery 3, cohort 22 (probed live): unfenced CRLF tails admit truthfully through the line-anchored fallback while the identical tolerance never loosens admission, and quoted comma/bracket metacharacters in lease claims stay verbatim", () => {
@@ -7553,7 +7938,7 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     expect(bareEqualsElement.leased_paths).toEqual(["a=b.ts"]);
   });
 
-  test("roster dispatch-shrink and phantom-lease seam battery, cohort 27 (A16 crash-sled, probed live 2026-12-08): a lawful wrong-phase id in phaseBIds silently shrinks the dispatch while a pure wrong-phase set throws, empty/whitespace phantom leases verify clean and collide only with a byte-identical phantom, and in-fence CRLF admits truthfully without loosening polarity — hole witnesses plus one truthfulness pin, refusal sides live outside this lane's lease", () => {
+  test("roster dispatch-shrink and phantom-lease seam battery, cohort 27, RE-PINNED 2026-12-09 (A16 crash-sled, probed live): a lawful wrong-phase id in phaseBIds still silently shrinks the dispatch while a pure wrong-phase set throws; an empty-string phantom lease now folds to the wildcard sentinel and refuses via overlap (half the phantom seam closed at the raw-caller fold) while a whitespace-only phantom still verifies clean and stays invisible to every real path; in-fence CRLF admits truthfully without loosening polarity — hole witnesses plus one truthfulness pin, refusal sides live outside this lane's lease", () => {
     // Live-probed against the real modules (bun run over
     // scripts/run-operation-0xdec25.ts + src/adapters/executors/lease-lock.ts)
     // before pinning — no behavior below is asserted from reading alone.
@@ -7589,29 +7974,40 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
       })
     ).toThrow(/requires >= 1 child/);
 
-    // (2) THE PHANTOM-LEASE SEAM: a writeScope entry that is empty or all
-    // whitespace is not a path at all, yet a Phase B writer carrying only
-    // such entries passes verifyRosterInvariants (the non-empty LENGTH gate,
-    // not a shape law) and owns nothing: anyScopeOverlaps gives [""] zero
-    // overlap with any real path, overlap with another phantom only at the
-    // byte-identical equality arm, and even phantom-vs-phantom with
-    // different whitespace is mutually invisible. Composed with the
-    // writer-count law this reaches the zero-writer-fleet seam WITHOUT
-    // draining phases: every Phase B seat stays filled while a seat owns no
-    // file. The lease-shape law (refuse blank scopes) belongs to the lane
-    // that owns scripts/run-operation-0xdec25.ts; the shipped-roster pin
-    // below is this lane's own half and stays lawful.
+    // (2) THE PHANTOM-LEASE SEAM, RE-PINNED 2026-12-09: the 2026-12-08
+    // witness expected both empty-string and whitespace phantoms to verify
+    // clean. The surface moved: scopesOverlap's raw-caller fold (foldRaw)
+    // now maps "" (posix.normalize("") → "" → whole-tree sentinel) to "*",
+    // so an empty-string phantom overlaps EVERY registered writer and the
+    // pairwise scan refuses — the empty half of the seam is CLOSED (a
+    // phantom seat can no longer be laundered as "" without refusing the
+    // whole fleet). The WHITESPACE half is still open (probed live
+    // 2026-12-09): "   " folds to " " (normalize keeps interior chars), the
+    // equality/prefix branches never fire against a real path, and a Phase B
+    // writer carrying only whitespace entries still passes
+    // verifyRosterInvariants and owns nothing. The lease-shape law (refuse
+    // blank scopes) belongs to the lane that owns
+    // scripts/run-operation-0xdec25.ts; the shipped-roster pin below is
+    // this lane's own half and stays lawful.
     const emptyPhantom = AGENT_ROSTER.map((a) =>
       a.id === "A16" ? { ...a, writeScope: [""] } : a
     );
-    expect(() => verifyRosterInvariants(emptyPhantom)).not.toThrow();
+    expect(() => verifyRosterInvariants(emptyPhantom)).toThrow(/CHIMNEY_LEASE_OVERLAP/);
     const blankPhantom = AGENT_ROSTER.map((a) =>
       a.id === "A16" ? { ...a, writeScope: ["   "] } : a
     );
     expect(() => verifyRosterInvariants(blankPhantom)).not.toThrow();
-    expect(anyScopeOverlaps([""], ["t/x.ts"])).toBe(false);
+    // Fold-law pins at the comparison surface, probed live: the empty
+    // string folds to the wildcard and overlaps everything (real path,
+    // itself, and whitespace phantoms via the other arm's sentinel); the
+    // whitespace string folds to a concrete one-char path and stays mutually
+    // invisible with every real path (the open half) yet collides with its
+    // own spelling (equality arm — the scan is armed, not dead).
+    expect(anyScopeOverlaps([""], ["t/x.ts"])).toBe(true);
     expect(anyScopeOverlaps([""], [""])).toBe(true);
-    expect(anyScopeOverlaps(["  "], [""])).toBe(false);
+    expect(anyScopeOverlaps(["  "], [""])).toBe(true);
+    expect(anyScopeOverlaps(["  "], ["t/x.ts"])).toBe(false);
+    expect(anyScopeOverlaps(["  "], ["  "])).toBe(true);
     // Shipped-roster half (the lawful side of the seam): every real lease
     // entry is a non-blank path — a regression shipping a phantom entry into
     // AGENT_ROSTER flips this arm while the verifier above stays green.
@@ -8420,7 +8816,7 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     ).toBe(false);
   });
 
-  test("roster invariant distribution and verify-cmd seam battery, cohort 33 (A16 crash-sled, probed live 2026-12-09): caller-supplied rosters with lawful phase literals but a wrong partition distribution verify clean (all-20-writer and zero-writer shapes admit), a synthetic Phase B writer whose verifyCmd names only foreign-lane files admits (the verify/lease bijection is pinned on the shipped roster only), the raw-layer trailing-slash boundary catches the exact aliased pair symmetrically yet misses deeper containment, and the normalized enforcement surface one layer down closes exactly that blind spot — refusal sides live outside this lane's lease", () => {
+  test("roster invariant distribution and verify-cmd seam battery, cohort 33 (A16 crash-sled, re-probed live 2026-12-10): caller-supplied rosters with lawful phase literals but a wrong partition distribution verify clean (all-20-writer and zero-writer shapes admit), a synthetic Phase B writer whose verifyCmd names only foreign-lane files admits (the verify/lease bijection is pinned on the shipped roster only), and the raw-layer trailing-slash boundary now catches BOTH the exact aliased pair symmetrically AND deeper containment — the fold law (separator/dot-segment/backslash/case collapse, ..-escape and glob fail-closed) landed at the raw admission surface itself, so the raw and normalized enforcement surfaces agree — roster refusal sides live outside this lane's lease", () => {
     // HOLE WITNESS (distribution seam): verifyRosterInvariants pins
     // total=20, per-entry phase laws, and pairwise lease disjointness — but
     // NOT the phase partition distribution. Every entry below carries a
@@ -8524,19 +8920,32 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
       }
     }
 
-    // RAW-LAYER BOUNDARY (trailing slash): verifyRosterInvariants compares
-    // RAW writeScope strings. A trailing separator catches the exact
-    // aliased pair SYMMETRICALLY (prefix-with-separator exact match), but
-    // misses deeper containment — the trailing-slash lane and a deeper
-    // sibling lane are mutually invisible at the raw admission layer.
+    // RAW-LAYER BOUNDARY (trailing slash, post-fix truth — re-pinned live
+    // 2026-12-10): verifyRosterInvariants compares RAW writeScope strings,
+    // and scopesOverlap's raw-caller defense now folds before containment —
+    // trailing separators, dot segments, double slashes, backslashes and
+    // case collapse first, while ..-escapes and interior globs fail closed
+    // to global overlap (lease-lock.ts foldRaw mirrors
+    // normalizeSingleScope's escape law). The trailing-slash pair
+    // serializes SYMMETRICALLY and deeper containment overlaps at the RAW
+    // admission layer itself: the 2026-12-09 hole witness ("raw misses
+    // deeper containment") flipped red when the fold law landed and is
+    // re-pinned here as the conscious tripwire edit.
     expect(scopesOverlap("test/foo/", "test/foo")).toBe(true);
     expect(scopesOverlap("test/foo", "test/foo/")).toBe(true);
-    expect(scopesOverlap("test/foo/", "test/foo/sub")).toBe(false);
-    expect(anyScopeOverlaps(["test/foo/"], ["test/foo/sub/deep.ts"])).toBe(false);
+    expect(scopesOverlap("test/foo/", "test/foo/sub")).toBe(true);
+    expect(anyScopeOverlaps(["test/foo/"], ["test/foo/sub/deep.ts"])).toBe(true);
+    // Fold-law boundary at the raw layer: alias spellings serialize, escape
+    // shapes fail closed, and the disjoint control proves the fold is not
+    // a degenerate global-true (all probed live before pinning).
+    expect(scopesOverlap("./test/foo", "test/foo")).toBe(true);
+    expect(scopesOverlap("test//foo", "test/foo")).toBe(true);
+    expect(scopesOverlap("../outside/x", "src/anything")).toBe(true);
+    expect(scopesOverlap("test/foo", "test/bar")).toBe(false);
     // ENFORCEMENT CLOSURE (one surface down): the lease layer normalizes
-    // before comparing — the trailing slash collapses, and the same pair
-    // serializes against each other. The fold is pinned exactly here so
-    // the raw-layer blind spot has a witnessed lawful counter-surface.
+    // before comparing and now AGREES with the raw layer on the same
+    // pairs — the fold is pinned at both surfaces so a regression in
+    // either flips this battery red.
     const ws = resolve(import.meta.dir, "..");
     expect(normalizeWriteScope(ws, ["test/foo/"])).toEqual(["test/foo"]);
     expect(anyScopeOverlaps(normalizeWriteScope(ws, ["test/foo/"]), ["test/foo/sub/deep.ts"])).toBe(true);
@@ -8802,6 +9211,1743 @@ describe("Operation 0xDEC25 North Pole 20-Agent Cybernetic Loop (zero mocks)", (
     expect(
       evaluateSilentNightClean({ ok: true, projectionZeroByteDiff: true }, poisonedCourt, [])
     ).toBe(false);
+  });
+
+  test("A20 ledger-signature battery, cohort 36 (A16 repair ticket, probed live 2026-12-09): the sovereign ledger's dominant coal row — gift_status=COAL_REFUSAL over a PASSING verification_cmd_rc=0 — parses fail-closed with its reason byte-exact and its gift_status unfolded, an ok receipt carries NO reason key (nice ledger rows stay diagnostic-free), the composed reason is discriminated from the canned malformed channel with its rc half live-interpolated, and the observed wave-0..5 standing (all three skeptic coal rows, rc=0) keeps the Two-Pass night dirty while the byte-twin NICE trio seals it", () => {
+    // Repair ticket (prior wave): `A20: gift_status=COAL_REFUSAL
+    // verification_cmd_rc=0` — the reason string repeated verbatim on the
+    // A18/A20 rows of out/operation-0xdec25/sovereign-ledger.json in every
+    // wave. Producer: the ok conjunction in parseAgentTomlReceipt
+    // (scripts/run-operation-0xdec25.ts — ok = NICE_SEAL && rc === 0;
+    // reason spread only on !ok). coalZeroRc (receipt parsing battery) pins
+    // ok=false and the reported rc for this shape; the 1485 twin pins the
+    // composed reason for the FOLD direction (NICE_SEAL demoted by a bad
+    // rc). The REFUSAL direction — every field lawful, rc=0, gift_status
+    // alone refusing — had no byte pin on its reason, no reason-absence pin
+    // on ok rows, and no behavioral witness of the exact ledger standing
+    // through the Two-Pass criterion. Probed live with bun against the real
+    // parser before pinning — no expectation below is asserted from reading
+    // alone. This pin does NOT read the ledger artifact (the coordinator
+    // rewrites it each run); it pins the parser law the ledger projects.
+    const skepticReceipt = (gift: string, rc = "0") =>
+      "```toml\n" +
+      [
+        'lane_id = "A20"',
+        'agent_type = "skeptic"',
+        "leased_paths = []",
+        'homomorphic_invariant = "recomputed fixed-point digests against current workflow bytes"',
+        'blind_spot_checked = "did not trust recorded receipts; flip mutation proved causal attribution"',
+        `verification_cmd_rc = ${rc}`,
+        `gift_status = "${gift}"`
+      ].join("\n") +
+      "\n```";
+
+    // The A20 row itself: refusal keeps BOTH the parsed rc (0 — not the
+    // synthetic 1 that missing/malformed refusals carry) and the refusal
+    // verdict, gift_status is reported UNfolded, and the reason composes
+    // both parsed fields byte-exactly — the exact string the ledger
+    // repeats on every skeptic coal row.
+    const a20Coal = parseAgentTomlReceipt(skepticReceipt("COAL_REFUSAL"));
+    expect(a20Coal.ok).toBe(false);
+    expect(a20Coal.gift_status).toBe("COAL_REFUSAL");
+    expect(a20Coal.verification_cmd_rc).toBe(0);
+    expect(a20Coal.reason).toBe("gift_status=COAL_REFUSAL verification_cmd_rc=0");
+    expect(a20Coal.lane_id).toBe("A20");
+    expect(a20Coal.agent_type).toBe("skeptic");
+    expect(a20Coal.leased_paths).toEqual([]);
+
+    // Ledger's nice-row half: the byte-twin NICE receipt admits with NO
+    // reason key at all — the reason spread is !ok-only, so a regression
+    // that decorates ok receipts fabricates a coal diagnostic on every
+    // nice ledger row.
+    const a20Nice = parseAgentTomlReceipt(skepticReceipt("NICE_SEAL"));
+    expect(a20Nice.ok).toBe(true);
+    expect(a20Nice.reason).toBeUndefined();
+    expect(a20Nice.gift_status).toBe("NICE_SEAL");
+    expect(a20Nice.verification_cmd_rc).toBe(0);
+
+    // Channel discrimination: a malformed gift_status literal over the SAME
+    // rc=0 refuses through the canned malformed channel, never the composed
+    // string — the composed reason is attributable to the ok conjunction
+    // (all fields lawful, gift_status alone refusing), not to field
+    // qualification.
+    const bogusGiftRc0 = parseAgentTomlReceipt(
+      skepticReceipt("COAL_REFUSAL").replace('gift_status = "COAL_REFUSAL"', 'gift_status = "COAL"')
+    );
+    expect(bogusGiftRc0.ok).toBe(false);
+    expect(bogusGiftRc0.reason).toBe("malformed TOML receipt field values");
+
+    // Interpolation is live in the rc half: rc=1 flips the tail byte — a
+    // reason constant frozen at rc=0 would still pass the byte pin above
+    // and fail this twin.
+    const a20CoalRc1 = parseAgentTomlReceipt(skepticReceipt("COAL_REFUSAL", "1"));
+    expect(a20CoalRc1.ok).toBe(false);
+    expect(a20CoalRc1.reason).toBe("gift_status=COAL_REFUSAL verification_cmd_rc=1");
+
+    // Two-Pass consequence, observed standing: every wave ran dirty to the
+    // MAX_WAVES cap with the krampus trio ALL in this exact coal shape
+    // (COAL_REFUSAL, rc=0). The real-parsed trio must keep the night dirty,
+    // ONE A20-shaped coal among two NICEs must still kill it (universal
+    // quantifier over parsed receipts — the hand-built lyingReceipt twin
+    // lives in the exactly-3 test), and the byte-twin NICE trio must seal
+    // it — these pins carry bits in both directions.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const standingReceipt = (gift: string, id: string) =>
+      parseAgentTomlReceipt(
+        skepticReceipt(gift).replace('lane_id = "A20"', `lane_id = "${id}"`)
+      );
+    const observedStanding = ["A18", "A19", "A20"].map((id) =>
+      standingReceipt("COAL_REFUSAL", id)
+    );
+    expect(observedStanding.every((r) => !r.ok && r.gift_status === "COAL_REFUSAL")).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, observedStanding, [])).toBe(false);
+    const onePoisoned = [
+      observedStanding[0]!,
+      standingReceipt("NICE_SEAL", "A19"),
+      standingReceipt("NICE_SEAL", "A20")
+    ];
+    expect(evaluateSilentNightClean(cleanPhaseC, onePoisoned, [])).toBe(false);
+    const sealedTwin = ["A18", "A19", "A20"].map((id) => standingReceipt("NICE_SEAL", id));
+    expect(sealedTwin.every((r) => r.ok && r.gift_status === "NICE_SEAL")).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, sealedTwin, [])).toBe(true);
+  });
+
+  test("admission boundary decimal-float rc battery, cohort 37 (A16 crash-sled, probed live 2026-12-10): fraction-bearing rc forms refuse through the canned malformed channel while parseInt keeps folding them — fold-to-zero floats (0.0, 0.9, +0.0) never launder into a passing rc=0 admission, the truncated fold stays lossy-honest (1.5 reports 1, the finite-fold branch, never the synthetic NaN fallback), the refusal payload overwrites a claimed NICE_SEAL verdict with COAL_REFUSAL fail-closed, the byte-twin strict-integer block admits so the rc value form alone is the discriminator, and a float-form member of the Krampus trio keeps the Two-Pass night dirty while the byte-twin trio seals it", () => {
+    // Prior-wave audit gap (A16, 2026-12-10): cohort 28 pins the octal and
+    // exponent fold channels, cohort 10 pins the IEEE signed-zero boundary,
+    // but the plain decimal-float family — a fraction-bearing literal whose
+    // parseInt fold lands on a PASSING rc=0 — carried no cohort. The
+    // laundering vector: a loosened admission regex would admit every
+    // receipt below as rc=0 because parseInt folds 0.0 and 0.9 both to 0.
+    // Every pin below was probed live with bun against the real parser and
+    // the real criterion before landing.
+    const floatReceipt = (rc: string, gift = "NICE_SEAL", lane = "A05") =>
+      "```toml\n" +
+      [
+        `lane_id = "${lane}"`,
+        "leased_paths = []",
+        'homomorphic_invariant = "cohort 37 decimal-float rc probe"',
+        'blind_spot_checked = "float fold reaching a passing rc=0 admission"',
+        `verification_cmd_rc = ${rc}`,
+        `gift_status = "${gift}"`
+      ].join("\n") +
+      "\n```";
+
+    // Fold-to-zero family: refusal through the canned malformed channel,
+    // finite fold kept (rc=0 — NOT the synthetic-1 NaN fallback), claimed
+    // verdict overwritten fail-closed.
+    for (const form of ["0.0", "0.9", "+0.0"]) {
+      const folded = parseAgentTomlReceipt(floatReceipt(form));
+      expect(folded.ok).toBe(false);
+      expect(folded.reason).toBe("malformed TOML receipt field values");
+      expect(folded.verification_cmd_rc).toBe(0);
+      expect(folded.gift_status).toBe("COAL_REFUSAL");
+    }
+
+    // Truncated fold: 1.5 reports 1 — the finite-fold branch, lossy but
+    // honest, on a family the octal/exponent cohort does not carry.
+    const truncated = parseAgentTomlReceipt(floatReceipt("1.5"));
+    expect(truncated.ok).toBe(false);
+    expect(truncated.verification_cmd_rc).toBe(1);
+    expect(truncated.reason).toBe("malformed TOML receipt field values");
+
+    // Byte-twin discrimination: the IDENTICAL block with the strict integer
+    // admits — the rc value FORM alone is the discriminator, not the block
+    // shape, the lane, or any other field; the ok row stays reason-free.
+    const strictTwin = parseAgentTomlReceipt(floatReceipt("0"));
+    expect(strictTwin.ok).toBe(true);
+    expect(strictTwin.verification_cmd_rc).toBe(0);
+    expect(strictTwin.gift_status).toBe("NICE_SEAL");
+    expect(strictTwin.reason).toBeUndefined();
+
+    // The refusal is value-form-conditional, not verdict-conditional: a
+    // COAL claim over the same float form refuses identically.
+    const coalFloat = parseAgentTomlReceipt(floatReceipt("0.0", "COAL_REFUSAL", "A18"));
+    expect(coalFloat.ok).toBe(false);
+    expect(coalFloat.reason).toBe("malformed TOML receipt field values");
+    expect(coalFloat.gift_status).toBe("COAL_REFUSAL");
+
+    // Two-Pass consequence: a Krampus trio carrying ONE float-form member
+    // keeps the night dirty (its refusal payload carries COAL_REFUSAL,
+    // which is exactly what the gate re-checks), while the byte-twin strict
+    // trio seals it — the criterion consumes the parser's fail-closed
+    // verdict, never its own guess about the rc.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const krampus = (rc: string, lane: string) =>
+      parseAgentTomlReceipt(floatReceipt(rc, "NICE_SEAL", lane));
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [krampus("0.0", "A18"), krampus("0", "A19"), krampus("0", "A20")], [])
+    ).toBe(false);
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [krampus("0", "A18"), krampus("0", "A19"), krampus("0", "A20")], [])
+    ).toBe(true);
+  });
+
+  test("admission surface optional-channel fabrication battery, cohort 38 (A16 crash-sled, probed live 2026-12-10): an agent_type carrying any fabricated value — quoted fake, bare token, integer literal — admits verbatim because the parser's only strict gate is the rc literal (HOLE 36, refusal side outside this lane's lease), a bare-scalar leased_paths folds into a real array claim and a quoted-empty scalar folds to a zero-claim admission (HOLE 37, refusal side outside this lane's lease), the byte-twins prove value-form blindness in both directions, and the fabricated channels stay invisible at the Two-Pass halt — the criterion re-checks gift_status, never agent_type or claim form", () => {
+    // Probed live against parseAgentTomlReceipt before pinning. The strict
+    // dec_int gate (cohort 13/28/37) guards ONLY verification_cmd_rc; the
+    // identity/claim channels trust their raw text.
+    const receipt = (over: Record<string, string>): string => {
+      const base: Record<string, string> = {
+        lane_id: '"A07"',
+        agent_type: '"test-author"',
+        leased_paths: '["src/ocel-tap.ts"]',
+        homomorphic_invariant: '"rho<0.5"',
+        blind_spot_checked: "cohort 38 optional-channel fabrication",
+        verification_cmd_rc: "0",
+        gift_status: '"NICE_SEAL"'
+      };
+      const merged = { ...base, ...over };
+      const body = Object.entries(merged)
+        .map(([k, v]) => `${k} = ${v}`)
+        .join("\n");
+      return "```toml\n" + body + "\n```";
+    };
+
+    // HOLE 36 (fabricated agent_type): every value form admits ok=true and the
+    // fabricated type is carried verbatim into the receipt payload — a lane
+    // can claim any agentType without ever having held it. The refusal side
+    // (validate the claimed type against ALLOWED_AGENT_TYPES at the parse
+    // surface) lives in the criterion module, outside this lane's lease.
+    const fakeQuoted = parseAgentTomlReceipt(receipt({ agent_type: '"not-a-real-type"' }));
+    expect(fakeQuoted.ok).toBe(true);
+    expect(fakeQuoted.gift_status).toBe("NICE_SEAL");
+    expect(fakeQuoted.agent_type).toBe("not-a-real-type");
+    expect(fakeQuoted.reason).toBeUndefined();
+
+    const bareToken = parseAgentTomlReceipt(receipt({ agent_type: "test-author" }));
+    expect(bareToken.ok).toBe(true);
+    expect(bareToken.agent_type).toBe("test-author");
+
+    const integerLiteral = parseAgentTomlReceipt(receipt({ agent_type: "123" }));
+    expect(integerLiteral.ok).toBe(true);
+    expect(integerLiteral.agent_type).toBe("123");
+
+    // Form-blindness in the LAWFUL direction: every shipped roster type admits
+    // identically through the same channel — the parser never discriminates on
+    // the type value at all, which is exactly the hole: no gate, lawful or not.
+    for (const lawfulType of ALLOWED_AGENT_TYPES) {
+      const lawful = parseAgentTomlReceipt(receipt({ agent_type: `"${lawfulType}"` }));
+      expect(lawful.ok).toBe(true);
+      expect(lawful.agent_type).toBe(lawfulType);
+    }
+
+    // HOLE 37 (scalar lease-claim fold): a bracket-less scalar path is
+    // malformed TOML for a string array, yet the array channel's token regex
+    // folds it into a real one-element claim that the downstream overlap scan
+    // would enforce as if it had been a lawful array. The quoted-empty scalar
+    // folds the opposite way — into a zero-claim admission indistinguishable
+    // from a Krampus's lawful empty claim (the cohort 32 hole, reached by a
+    // new transport). Refusal side (require the bracket form) outside lease.
+    const bareScalar = parseAgentTomlReceipt(receipt({ leased_paths: "src/ocel-tap.ts" }));
+    expect(bareScalar.ok).toBe(true);
+    expect(bareScalar.gift_status).toBe("NICE_SEAL");
+    expect(bareScalar.leased_paths).toEqual(["src/ocel-tap.ts"]);
+
+    const multiTokenScalar = parseAgentTomlReceipt(
+      receipt({ leased_paths: "src/ocel-tap.ts src/gall-work.ts" })
+    );
+    expect(multiTokenScalar.ok).toBe(true);
+    expect(multiTokenScalar.leased_paths).toEqual(["src/ocel-tap.ts", "src/gall-work.ts"]);
+
+    const quotedEmpty = parseAgentTomlReceipt(receipt({ leased_paths: '""' }));
+    expect(quotedEmpty.ok).toBe(true);
+    expect(quotedEmpty.leased_paths).toEqual([]);
+
+    // Byte-twin discrimination: the IDENTICAL block with the bracket form
+    // admits with the identical payload — the claim FORM is not a
+    // discriminator at this surface, only the folded content is visible.
+    const bracketTwin = parseAgentTomlReceipt(receipt({}));
+    expect(bracketTwin.ok).toBe(true);
+    expect(bracketTwin.leased_paths).toEqual(["src/ocel-tap.ts"]);
+    expect(bracketTwin.agent_type).toBe("test-author");
+
+    // Sign-zero completion of the rc sign family: "-0" admits (pinned cohort
+    // sign boundary), "+007"/"007" refuse (leading-zero law), and now "+0"
+    // admits as the sign-lawful zero while its zero-count neighbors "+00"/"00"
+    // refuse malformed — the strict gate counts zeros, never signs.
+    expect(parseAgentTomlReceipt(receipt({ verification_cmd_rc: "+0" })).ok).toBe(true);
+    expect(parseAgentTomlReceipt(receipt({ verification_cmd_rc: "+0" })).verification_cmd_rc).toBe(0);
+    for (const zeroCountForm of ["+00", "00"]) {
+      const refused = parseAgentTomlReceipt(receipt({ verification_cmd_rc: zeroCountForm }));
+      expect(refused.ok).toBe(false);
+      expect(refused.reason).toBe("malformed TOML receipt field values");
+      expect(refused.gift_status).toBe("COAL_REFUSAL");
+    }
+
+    // Two-Pass consequence: fabricated channels are invisible at the halt —
+    // a Krampus trio whose members carry fabricated types and scalar-folded
+    // claims seals the night EXACTLY like the lawful byte-twin trio, because
+    // evaluateSilentNightClean re-checks ok/gift_status and never agent_type
+    // or claim form. Identity fabrication crosses the stopping criterion
+    // undetected (refusal side outside this lane's lease).
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const fabricated = (lane: string, over: Record<string, string>) =>
+      parseAgentTomlReceipt(receipt({ lane_id: `"${lane}"`, ...over }));
+    expect(
+      evaluateSilentNightClean(
+        cleanPhaseC,
+        [
+          fabricated("A18", { agent_type: '"not-a-real-type"', leased_paths: "src/ocel-tap.ts" }),
+          fabricated("A19", { agent_type: "test-author" }),
+          fabricated("A20", { agent_type: "123", leased_paths: '""' })
+        ],
+        []
+      )
+    ).toBe(true);
+    expect(
+      evaluateSilentNightClean(
+        cleanPhaseC,
+        [
+          fabricated("A18", { agent_type: '"test-author"', leased_paths: '["src/ocel-tap.ts"]' }),
+          fabricated("A19", { agent_type: '"test-author"', leased_paths: '["src/gall-work.ts"]' }),
+          fabricated("A20", { agent_type: '"test-author"', leased_paths: '["src/compliance/redactor.ts"]' })
+        ],
+        []
+      )
+    ).toBe(true);
+  });
+
+  test("crash-sled rc physics battery, cohort 39 (A16 crash-sled, probed live 2026-12-10): a verifier killed by signal — 137 SIGKILL, 139 SIGSEGV, 143 SIGTERM — is a LAWFUL strict integer, so a NICE_SEAL receipt carrying it refuses through the composed-reason channel (never the canned malformed channel, never the NaN fallback) with the crash code reported byte-exact and losslessly into the repair-ticket/ledger channel, the byte-twin rc=0 block admits so the rc VALUE alone discriminates, and a crash-coded Krampus member keeps the Two-Pass night dirty while the byte-twin trio seals it", () => {
+    // Last unpinned input class on the composed channel: every refusal-side
+    // rc family already carries a pin (floats cohort 37, negatives at the
+    // -1 twin, sign boundary -0, 2^53 cohort 17, radix literals cohorts
+    // 28/1601, underscores cohort 13, padded/whitespace cohort 11, empty
+    // cohort 20) — but plain large positive integers, the actual physics of
+    // a crash-sled verifier (bun test OOM-killed = 137, segfault = 139,
+    // SIGTERM = 143), had none. The composed reason is what
+    // mapFailuresToPhaseBLanes embeds into the next wave's PRIOR WAVE REPAIR
+    // TICKET and what sovereign-ledger.md projects per row: a lossy fold or
+    // NaN fallback here would corrupt the repair ticket the way the A18
+    // coal row (cohort 36) exposed the composed channel for rc=0. Probed
+    // live with bun against the real parser and criterion before pinning.
+    const sledReceipt = (rc: string, gift = "NICE_SEAL") =>
+      "```toml\n" +
+      [
+        'lane_id = "A16"',
+        'agent_type = "test-author"',
+        'leased_paths = ["test/operation-0xdec25-cybernetics.test.ts"]',
+        'homomorphic_invariant = "crash-code rides the composed channel losslessly"',
+        'blind_spot_checked = "signal-death rc family un-pinned as of cohort 38"',
+        `verification_cmd_rc = ${rc}`,
+        `gift_status = "${gift}"`
+      ].join("\n") +
+      "\n```";
+
+    const crashCodes = ["137", "139", "143"];
+    for (const rc of crashCodes) {
+      const r = parseAgentTomlReceipt(sledReceipt(rc));
+      // Refused — a nonzero rc can never fold to ok, whatever its magnitude.
+      expect(r.ok).toBe(false);
+      // COMPOSED channel, not the canned malformed channel: the reason
+      // interpolates the live gift and rc halves byte-exact.
+      expect(r.gift_status).toBe("COAL_REFUSAL");
+      expect(r.reason).toBe(`gift_status=NICE_SEAL verification_cmd_rc=${rc}`);
+      // The crash code itself survives losslessly — the repair ticket and
+      // ledger row must name the exact signal death, never a fold.
+      expect(r.verification_cmd_rc).toBe(Number(rc));
+    }
+
+    // Byte-twin: only the rc value separates admission from refusal — the
+    // crash-family refusal is value-driven, not form-driven.
+    const twin = parseAgentTomlReceipt(sledReceipt("0"));
+    expect(twin.ok).toBe(true);
+    expect(twin.gift_status).toBe("NICE_SEAL");
+    expect(twin.reason).toBeUndefined();
+
+    // Two-Pass consequence: a crash-coded NICE_SEAL claim inside the
+    // Krampus triple keeps the night dirty (ok=false arm), and the
+    // byte-twin trio of the same byte shape minus the rc digit seals it.
+    const twinTrio = ["A18", "A19", "A20"].map((id) =>
+      parseAgentTomlReceipt(sledReceipt("0").replace('lane_id = "A16"', `lane_id = "${id}"`))
+    );
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true } as const;
+    expect(evaluateSilentNightClean(cleanPhaseC, twinTrio, [])).toBe(true);
+    const crashTrio = twinTrio.map((receipt, i) =>
+      i === 0
+        ? parseAgentTomlReceipt(
+            sledReceipt("137").replace('lane_id = "A16"', 'lane_id = "A18"')
+          )
+        : receipt
+    );
+    expect(crashTrio[0]!.verification_cmd_rc).toBe(137);
+    expect(evaluateSilentNightClean(cleanPhaseC, crashTrio, [])).toBe(false);
+  });
+
+  test("A18 repair-ticket producer weld, cohort 40 (A16 crash-sled, probed live 2026-12-10): the Krampus-COAL routing arm of the repair router — the exact producer of this lane's own dispatch ticket 'A18: gift_status=COAL_REFUSAL verification_cmd_rc=0' — composes that line byte-exact from the parsed reason, a Krampus-only dirty wave over a clean fleet drains the line verbatim into the pinned fallback quadruple, the full three-coal skeptic standing joins all three tickets, a Phase C tail naming a real A16 lease routes tail+coal merged to exactly that lane with the fallback suppressed, the coal filter keeps its ok-or-verdict disjunction against a lying receipt object while the reason-precedence twin names the bare verdict when the reason key is absent, and a fully clean wave mints no repair ticket at all", () => {
+    // mapFailuresToPhaseBLanes (scripts/run-operation-0xdec25.ts) has a
+    // THIRD arm the seeding witness (7305) never drove: krampusCoals — the
+    // Krampus triple's coal receipts composed into the routing text as
+    // `${id}: ${r.reason ?? r.gift_status}`. That composed string IS the
+    // PRIOR WAVE REPAIR TICKET line this lane received verbatim on
+    // 2026-12-10, delivered through the fallback quadruple because a
+    // composed krampus reason names no Phase B id or lease. Every witness
+    // call of the homomorphic mirror passed the default krampusCoals="" —
+    // the producer of the A18 coal row's repair ticket carried zero
+    // falsifiers. Probed live with bun against the real parser before
+    // pinning; no expectation below is asserted from reading alone.
+    const scriptSource = readFileSync(join(REPO_ROOT, "scripts", "run-operation-0xdec25.ts"), "utf8");
+
+    // --- Premise: the krampus arm still composes id + reason verbatim ---
+    const krampusArmPin =
+      /const krampusCoals = Object\.entries\(krampusReceipts\)\s*\n\s*\.filter\(\(\[, r\]\) => !r\.ok \|\| r\.gift_status !== "NICE_SEAL"\)\s*\n\s*\.map\(\(\[id, r\]\) => `\$\{id\}: \$\{r\.reason \?\? r\.gift_status\}`\)/;
+    expect(scriptSource).toMatch(krampusArmPin);
+    // Mutation-checked: a filter collapsing to !r.ok alone (losing the
+    // verdict disjunction) or a composition losing the id prefix must
+    // break the pin, or the pin is decorative.
+    expect(
+      krampusArmPin.test(scriptSource.replace('!r.ok || r.gift_status !== "NICE_SEAL"', "!r.ok"))
+    ).toBe(false);
+    expect(
+      krampusArmPin.test(
+        scriptSource.replace("`${id}: ${r.reason ?? r.gift_status}`", "r.reason ?? r.gift_status")
+      )
+    ).toBe(false);
+
+    // --- Real parsed receipt stock (zero constructed-receipt shortcuts
+    // outside the deliberate tamper twin below) ---
+    const krampusReceipt = (id: string, gift: string) =>
+      parseAgentTomlReceipt(
+        "```toml\n" +
+          [
+            `lane_id = "${id}"`,
+            'agent_type = "skeptic"',
+            "leased_paths = []",
+            'homomorphic_invariant = "cohort 40 krampus-routing probe"',
+            'blind_spot_checked = "the repair-ticket producer itself stays audible"',
+            "verification_cmd_rc = 0",
+            `gift_status = "${gift}"`
+          ].join("\n") +
+          "\n```"
+      );
+    // Homomorphic mirror of mapFailuresToPhaseBLanes, krampus arm included
+    // (source order: coals composed from the triple BEFORE routing).
+    const routeKrampus = (
+      phaseBReceipts: Record<string, AgentTomlReceipt>,
+      phaseCTail: string,
+      krampusReceipts: Record<string, AgentTomlReceipt>
+    ): Record<string, string> => {
+      const diagnostics: Record<string, string> = {};
+      const failedPhaseCText = phaseCTail;
+      const krampusCoals = Object.entries(krampusReceipts)
+        .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+        .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+        .join("; ");
+      if (failedPhaseCText || krampusCoals) {
+        const combined = [failedPhaseCText, krampusCoals].filter(Boolean).join("\n");
+        for (const a of AGENT_ROSTER.filter((x) => x.phase === "B")) {
+          const mentions = a.writeScope.some((p) => combined.includes(p)) || combined.includes(a.id);
+          if (mentions) {
+            diagnostics[a.id] = [diagnostics[a.id], combined].filter(Boolean).join("\n");
+          }
+        }
+        if (Object.keys(diagnostics).length === 0) {
+          for (const fallback of ["A07", "A15", "A16", "A17"]) {
+            diagnostics[fallback] = combined;
+          }
+        }
+      }
+      return diagnostics;
+    };
+
+    // (1) TICKET-LINE COMPOSITION: the wave-6 observed standing — A18 coal,
+    // A19/A20 sealed — composes EXACTLY the line this lane's dispatch
+    // carried. Byte pin in both halves: the id prefix and the parsed
+    // reason.
+    const a18Coal = krampusReceipt("A18", "COAL_REFUSAL");
+    expect(a18Coal.ok).toBe(false);
+    expect(a18Coal.reason).toBe("gift_status=COAL_REFUSAL verification_cmd_rc=0");
+    const wave6Standing = {
+      A18: a18Coal,
+      A19: krampusReceipt("A19", "NICE_SEAL"),
+      A20: krampusReceipt("A20", "NICE_SEAL")
+    };
+    const coalLine = Object.entries(wave6Standing)
+      .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+      .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+      .join("; ");
+    expect(coalLine).toBe("A18: gift_status=COAL_REFUSAL verification_cmd_rc=0");
+
+    // (2) KRAMPUS-ONLY DIRTY WAVE: every Phase B receipt NICE, Phase C
+    // tail empty, the only dirt the skeptic's coal — a composed krampus
+    // reason names no Phase B id or lease, so routing stays dark and the
+    // line drains verbatim into the pinned fallback quadruple. This is
+    // the exact production path of this lane's own repair ticket.
+    const cleanFleet = Object.fromEntries(
+      ["A05", "A07", "A15", "A16", "A17"].map((id) => [id, krampusReceipt(id, "NICE_SEAL")])
+    );
+    const krampusOnlyDirty = routeKrampus(cleanFleet, "", wave6Standing);
+    expect(Object.keys(krampusOnlyDirty).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(krampusOnlyDirty[id]).toBe("A18: gift_status=COAL_REFUSAL verification_cmd_rc=0");
+    }
+
+    // (3) FULL SKEPTIC STANDING: all three coal rows (the wave-0..5
+    // observed standing) join with '; ' — every ticket line present, none
+    // truncated, still attribution-blind (fallback, not routing).
+    const fullStanding = routeKrampus(
+      cleanFleet,
+      "",
+      {
+        A18: krampusReceipt("A18", "COAL_REFUSAL"),
+        A19: krampusReceipt("A19", "COAL_REFUSAL"),
+        A20: krampusReceipt("A20", "COAL_REFUSAL")
+      }
+    );
+    const fullCoalLine =
+      "A18: gift_status=COAL_REFUSAL verification_cmd_rc=0; " +
+      "A19: gift_status=COAL_REFUSAL verification_cmd_rc=0; " +
+      "A20: gift_status=COAL_REFUSAL verification_cmd_rc=0";
+    expect(Object.keys(fullStanding).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(fullStanding[id]).toBe(fullCoalLine);
+    }
+
+    // (4) MIXED ROUTING UNION: the Phase C tail names a REAL A16 lease
+    // path (exclusive per the shipped roster) beside the krampus coal —
+    // A16 is routed carrying tail+coal merged (tail first), every other
+    // lane stays dark, and the fallback is suppressed because diagnostics
+    // is non-empty.
+    const a16LeaseTail = "[chicago-gate-suite rc=1]\nerror: test/zcode-executor-fixes.test.ts: 1 test failed";
+    const mixed = routeKrampus(cleanFleet, a16LeaseTail, wave6Standing);
+    expect(Object.keys(mixed)).toEqual(["A16"]);
+    expect(mixed["A16"]).toBe(`${a16LeaseTail}\n${coalLine}`);
+
+    // (5) FILTER DISJUNCTION + REASON PRECEDENCE, tamper twin: a lying
+    // criterion OBJECT claiming ok=true over a COAL verdict (the parser
+    // can never produce this — ok = NICE && rc===0 — so only object-level
+    // tampering reaches it) is still caught by the verdict half of the
+    // disjunction, and with its reason key absent the composition names
+    // the bare verdict literal.
+    const lyingObject: AgentTomlReceipt = {
+      ok: true,
+      lane_id: "A18",
+      leased_paths: [],
+      homomorphic_invariant: "criterion-object tamper twin",
+      blind_spot_checked: "coal filter keeps the verdict disjunction",
+      verification_cmd_rc: 0,
+      gift_status: "COAL_REFUSAL"
+    };
+    const tampered = routeKrampus(cleanFleet, "", {
+      A18: lyingObject,
+      A19: krampusReceipt("A19", "NICE_SEAL"),
+      A20: krampusReceipt("A20", "NICE_SEAL")
+    });
+    expect(Object.keys(tampered).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(tampered[id]).toBe("A18: COAL_REFUSAL");
+    }
+
+    // (6) CLEAN WAVE MINTS NO TICKET: clean tail + all-NICE triple keeps
+    // the guard false — diagnostics stays EMPTY, not even the fallback. A
+    // regression that drops the failedPhaseCText||krampusCoals guard would
+    // ticket every clean wave and make the Two-Pass night unreachable.
+    const cleanWave = routeKrampus(
+      cleanFleet,
+      "",
+      {
+        A18: krampusReceipt("A18", "NICE_SEAL"),
+        A19: krampusReceipt("A19", "NICE_SEAL"),
+        A20: krampusReceipt("A20", "NICE_SEAL")
+      }
+    );
+    expect(Object.keys(cleanWave)).toEqual([]);
+  });
+
+  test("admission boundary verdict-codepoint forgery battery, cohort 41 (A16 crash-sled, probed live 2026-12-10): the verdict channel is CLOSED-WORLD at exact-codepoint granularity — a confusable homoglyph verdict (Cyrillic a, fullwidth N lead), a zero-width-suffixed verdict, and an NBSP-suffixed verdict all refuse through the canned malformed channel with the claimed verdict overwritten fail-closed — while the IDENTITY channel stays open-world for the very same suffixes (the twins admit carrying them verbatim), the byte-twin strict-literal block admits so the codepoint identity alone discriminates, and a homoglyph member of the Krampus trio keeps the Two-Pass night dirty while the byte-twin trio seals it", () => {
+    // Prior-wave audit gap (A16, 2026-12-10): cohort 20 pins the
+    // quote-form blindness of the exact-literal gate, cohort 4424's twin
+    // arms pin VALUE CASING (lowercase and title-case spellings refuse),
+    // and cohort 29 pins the identity channel's unicode-blank openness —
+    // but no cohort pins the verdict channel against invisible/confusable
+    // codepoint forgeries. The laundering vector: any relaxation of the
+    // exact-literal comparison (inner trimming after quote-strip, Unicode
+    // normalization, confusable folding) would admit a receipt whose
+    // verdict was never the lawful literal. Every pin below was probed
+    // live with bun against the real parser and the real criterion
+    // before landing. Non-ASCII spellings use escapes so this source
+    // carries no raw confusable or zero-width character.
+    const forgedReceipt = (gift: string, lane = "A05") =>
+      "```toml\n" +
+      [
+        `lane_id = "${lane}"`,
+        "leased_paths = []",
+        'homomorphic_invariant = "cohort 41 verdict-codepoint probe"',
+        'blind_spot_checked = "confusable or invisible suffix reaching a sealed night"',
+        "verification_cmd_rc = 0",
+        `gift_status = "${gift}"`
+      ].join("\n") +
+      "\n```";
+
+    // (1) Confusable-homoglyph family: each deviant verdict refuses through
+    // the canned malformed channel (never the missing-key channel, never the
+    // composed reason channel), the payload verdict is overwritten to the
+    // refusal literal, and the lawful rc=0 half is kept (the finite fold).
+    const cyrillicA = "NICE_SE\u0430L"; // Cyrillic a replaces the final A
+    const fullwidthN = "\uFF2EICE_SEAL"; // fullwidth N as the lead char
+    for (const forged of [cyrillicA, fullwidthN]) {
+      const refused = parseAgentTomlReceipt(forgedReceipt(forged));
+      expect(refused.ok).toBe(false);
+      expect(refused.reason).toBe("malformed TOML receipt field values");
+      expect(refused.gift_status).toBe("COAL_REFUSAL");
+      expect(refused.verification_cmd_rc).toBe(0);
+    }
+
+    // (2) Invisible-suffix family: a zero-width space and an NBSP glued
+    // inside the quotes both refuse — unquote NEVER trims the inner value,
+    // so no whitespace-class repair channel can launder the suffix. This is
+    // the verdict-channel mirror of cohort 29's identity-channel pin.
+    const zwspSuffix = "NICE_SEAL\u200B";
+    const nbspSuffix = "NICE_SEAL\u00A0";
+    for (const forged of [zwspSuffix, nbspSuffix]) {
+      const refused = parseAgentTomlReceipt(forgedReceipt(forged));
+      expect(refused.ok).toBe(false);
+      expect(refused.reason).toBe("malformed TOML receipt field values");
+      expect(refused.gift_status).toBe("COAL_REFUSAL");
+    }
+
+    // (3) Channel-asymmetry twins: the SAME suffixes on the lane identity
+    // ADMIT verbatim (the identity channel is open-world — cohort 29's
+    // witness), so the discriminator is the channel, not the suffix class.
+    for (const suffix of [zwspSuffix.slice(-1), nbspSuffix.slice(-1)]) {
+      const twin = parseAgentTomlReceipt(forgedReceipt("NICE_SEAL", `A05${suffix}`));
+      expect(twin.ok).toBe(true);
+      expect(twin.lane_id.endsWith(suffix)).toBe(true);
+    }
+
+    // (4) Byte-twin discrimination: the IDENTICAL block with the lawful
+    // literal admits — the verdict CODEPOINT identity alone is the
+    // discriminator; the ok row stays reason-free.
+    const strictTwin = parseAgentTomlReceipt(forgedReceipt("NICE_SEAL"));
+    expect(strictTwin.ok).toBe(true);
+    expect(strictTwin.gift_status).toBe("NICE_SEAL");
+    expect(strictTwin.reason).toBeUndefined();
+
+    // (5) Two-Pass consequence: a Krampus trio carrying ONE homoglyph
+    // member keeps the night dirty (the parser's overwritten refusal
+    // verdict is exactly what the gate re-checks), while the byte-twin
+    // trio seals it — the criterion consumes the parser's fail-closed
+    // verdict, never its own tolerance guess.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const krampus = (gift: string, lane: string) =>
+      parseAgentTomlReceipt(forgedReceipt(gift, lane));
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [krampus(cyrillicA, "A18"), krampus("NICE_SEAL", "A19"), krampus("NICE_SEAL", "A20")], [])
+    ).toBe(false);
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [krampus("NICE_SEAL", "A18"), krampus("NICE_SEAL", "A19"), krampus("NICE_SEAL", "A20")], [])
+    ).toBe(true);
+  });
+
+  test("admission boundary cross-fence fragment-merge battery, cohort 42 (A16 crash-sled, probed live 2026-12-10): a receipt torn across a fence boundary — fenced head carrying the identity/lease half, unfenced tail carrying the verdict half — merges through the fallback kv scanner into ONE qualifying block and admits NICE_SEAL with fields from both fragments (HOLE 38, refusal side outside this lane's lease in extractCandidateTomlBlocks), the byte-twin torn form split by a blank line still refuses as missing-block with lane UNKNOWN so the separator line alone discriminates, a COMPLETE fenced COAL block outranks any unfenced NICE tail by the qualification short-circuit so the laundering direction stays closed, and the Two-Pass night flips polarity on the two fence lines alone — the merged member seals it while its torn twin keeps it dirty", () => {
+    // Prior-wave audit gap (A16, 2026-12-10): the torn-unfenced pin (cohort
+    // 10's missing-block arm) refuses fragment reassembly when a BLANK line
+    // tears the receipt, and cohort 13 pins fenced-over-unfenced dominance —
+    // but no cohort pins the seam between them: the fallback kv scanner runs
+    // whenever NO fenced block qualifies, and its line filter skips fence
+    // delimiters (they match neither the kv regex nor the blank-line flush),
+    // so kv lines INSIDE a non-qualifying fenced block merge with kv lines
+    // from the unfenced tail into one block. The two halves were never
+    // asserted together, exactly the hazard the torn-unfenced refusal names —
+    // alive at the fenced/unfenced seam. Every pin below was probed live with
+    // bun against the real parser and the real criterion before landing.
+    const headLines = [
+      'lane_id = "A20"',
+      'agent_type = "test-author"',
+      'leased_paths = ["test/operation-0xdec25-cybernetics.test.ts"]'
+    ];
+    const tailLines = [
+      'homomorphic_invariant = "cross-fence merge probe"',
+      'blind_spot_checked = "torn halves reaching a sealed night"',
+      "verification_cmd_rc = 0",
+      'gift_status = "NICE_SEAL"'
+    ];
+
+    // (1) HOLE 38 witnessed: fenced head (no gift_status, so it never
+    // qualifies) + unfenced tail merge into one qualifying block and admit
+    // NICE_SEAL — lane, agent_type, and lease claim recovered from the fenced
+    // half, verdict fields from the unfenced half. The refusal side (making
+    // the fallback skip non-qualifying fenced blocks) lives in
+    // extractCandidateTomlBlocks in scripts/run-operation-0xdec25.ts,
+    // outside this lane's lease; witnessed here so the hole is load-bearing.
+    const merged = parseAgentTomlReceipt(
+      "```toml\n" + headLines.join("\n") + "\n```\n" + tailLines.join("\n")
+    );
+    expect(merged.ok).toBe(true);
+    expect(merged.lane_id).toBe("A20");
+    expect(merged.agent_type).toBe("test-author");
+    expect(merged.leased_paths).toEqual(["test/operation-0xdec25-cybernetics.test.ts"]);
+    expect(merged.verification_cmd_rc).toBe(0);
+    expect(merged.gift_status).toBe("NICE_SEAL");
+
+    // (2) Minimal-pair torn twin: the SAME two fragments separated by a
+    // blank line (fence lines swapped for "") split at the blank-line flush,
+    // BOTH halves unqualify, and the refusal is the missing-BLOCK channel
+    // with lane UNKNOWN and the canned rc=1 — never a merged admission. The
+    // two fence delimiters are the sole cause of the polarity difference.
+    const torn = parseAgentTomlReceipt([...headLines, "", ...tailLines].join("\n"));
+    expect(torn.ok).toBe(false);
+    expect(torn.lane_id).toBe("UNKNOWN");
+    expect(torn.gift_status).toBe("COAL_REFUSAL");
+    expect(torn.reason).toBe("missing TOML receipt block with lane_id and gift_status");
+    expect(torn.verification_cmd_rc).toBe(1);
+
+    // (3) Laundering direction closed: a COMPLETE qualifying fenced block
+    // short-circuits block collection, so a trailing unfenced NICE tail is
+    // never scanned — the honest COAL survives with its rc byte-exact and
+    // the composed reason (never the canned malformed channel).
+    const dominated = parseAgentTomlReceipt(
+      "```toml\n" +
+        [
+          'lane_id = "A19"',
+          "leased_paths = []",
+          'homomorphic_invariant = "cohort 42 dominance probe"',
+          'blind_spot_checked = "unfenced NICE tail behind a complete COAL block"',
+          "verification_cmd_rc = 3",
+          'gift_status = "COAL_REFUSAL"'
+        ].join("\n") +
+        "\n```\n" +
+        "verification_cmd_rc = 0\n" +
+        'gift_status = "NICE_SEAL"'
+    );
+    expect(dominated.ok).toBe(false);
+    expect(dominated.gift_status).toBe("COAL_REFUSAL");
+    expect(dominated.verification_cmd_rc).toBe(3);
+    expect(dominated.reason).toBe("gift_status=COAL_REFUSAL verification_cmd_rc=3");
+
+    // (4) Two-Pass consequence: the halt gate consumes the folded verdict, so
+    // the merge hole is night-visible — a Krampus trio whose third member is
+    // the cross-fence MERGE seals the wave, while the byte-twin trio with the
+    // TORN member (identical bytes, fence lines swapped for a blank) stays
+    // dirty. Phase C and the two honest members are held fixed; the two fence
+    // lines alone flip the night.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const honest = (lane: string) =>
+      parseAgentTomlReceipt(
+        "```toml\n" +
+          [
+            `lane_id = "${lane}"`,
+            "leased_paths = []",
+            'homomorphic_invariant = "cohort 42 night-seal control"',
+            'blind_spot_checked = "fixed honest member held constant across twins"',
+            "verification_cmd_rc = 0",
+            'gift_status = "NICE_SEAL"'
+          ].join("\n") +
+          "\n```"
+      );
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [honest("A18"), honest("A19"), merged], [])
+    ).toBe(true);
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [honest("A18"), honest("A19"), torn], [])
+    ).toBe(false);
+  });
+
+  test("admission boundary double-backslash escape-state laundering battery, cohort 43 (A16 crash-sled, probed live 2026-12-11): the kv comment-stripper's string-state guard reads ONE preceding byte, so an escaped closing quote keeps the parser's quote state open past the real end of the value — a laundered trailing comment then survives as VALUE bytes, fabricating bare-token lease claims in the array channel (HOLE 39) and carrying a hidden clause inside the receipt's consequence field (HOLE 40), while the identity channel swallows the real closing quote and admits with backslash-polluted identity; every refusal side lives in the parser grammar (coordinator-owned), so these are witnessed as they stand and flip red when the owning lane tightens the escape guard", () => {
+    // Wave-35 repair (A16, coordinator repair ticket, 2026-12-11): wrap
+    // accepts base()'s string[] and joins with "\n" — the prior string-only
+    // signature coerced the array through JS comma-joining onto ONE line,
+    // so the kv scanner never saw the required keys as separate lines and
+    // every probe below refused as missing-key (TS2345 x6 + the witnessed
+    // ok=false at line 9812). Byte-identical output for string bodies.
+    const wrap = (body: string | string[]): string =>
+      "```toml\n" + (Array.isArray(body) ? body.join("\n") : body) + "\n```";
+    const base = (leaseLine: string, invariantLine: string, laneLine: string): string[] => [
+      laneLine,
+      leaseLine,
+      `homomorphic_invariant = ${invariantLine}`,
+      'blind_spot_checked = "escape-state swallow probed live before pinning"',
+      "verification_cmd_rc = 0",
+      'gift_status = "NICE_SEAL"'
+    ];
+
+    // (1) HOLE 40, identity channel: an escaped closing quote on the lane_id
+    // line keeps inDouble TRUE past the value's real end (the guard sees the
+    // backslash and skips the toggle), so the quote state never closes — the
+    // value itself still unquotes cleanly (first and last bytes are quotes)
+    // and the receipt ADMITS with the swallowed-quote tail riding inside the
+    // identity. The identity is polluted but the admit is real: pinned
+    // byte-exact so a grammar tightening that closes this state leak flips
+    // this pin red instead of drifting silently.
+    const pollutedIdentity = parseAgentTomlReceipt(
+      wrap(base("leased_paths = []", '"cohort 43 identity probe"', 'lane_id = "A16\\\\"'))
+    );
+    expect(pollutedIdentity.ok).toBe(true);
+    expect(pollutedIdentity.gift_status).toBe("NICE_SEAL");
+    expect(pollutedIdentity.lane_id).toBe("A16\\\\");
+    expect(pollutedIdentity.lane_id === "A16").toBe(false);
+
+    // (2) HOLE 39, lease channel: the SAME state swallow on the leased_paths
+    // line means the trailing `# ...` is never recognized as a comment (the
+    // stripper believes it is inside a string), so the array grammar then
+    // splits the comment bytes into bare-token elements — four lease claims
+    // (`]`, `#`, `trailing`, `junk`) manufactured out of a comment that was
+    // never meant to be data. A fabricated claim rides into the receipt's
+    // lease census.
+    const launderedArray = parseAgentTomlReceipt(
+      wrap(
+        base(
+          'leased_paths = ["test/real.ts\\\\"] # trailing junk',
+          '"cohort 43 array laundering probe"',
+          'lane_id = "A16"'
+        )
+      )
+    );
+    expect(launderedArray.ok).toBe(true);
+    expect(launderedArray.leased_paths).toEqual([
+      "test/real.ts\\\\",
+      "]",
+      "#",
+      "trailing",
+      "junk"
+    ]);
+    expect(launderedArray.leased_paths.length === 1).toBe(false);
+
+    // (3) Anti-vacuity control (both directions): the byte-twin line WITHOUT
+    // the double backslash strips the comment cleanly — the discriminator
+    // between the two behaviors is the escape-state swallow and nothing else.
+    // This control kills the lazy mutants "comment stripping is broken
+    // everywhere" (control passes) and "the escape guard does not exist"
+    // (probe 2 fabricates). The real path survives verbatim in both.
+    const cleanControl = parseAgentTomlReceipt(
+      wrap(
+        base(
+          'leased_paths = ["test/real.ts"] # trailing junk',
+          '"cohort 43 control: escape guard absent"',
+          'lane_id = "A16"'
+        )
+      )
+    );
+    expect(cleanControl.ok).toBe(true);
+    expect(cleanControl.leased_paths).toEqual(["test/real.ts"]);
+
+    // (4) HOLE 40, consequence channel: the same swallow on the
+    // homomorphic_invariant line carries a hidden clause INSIDE the receipt's
+    // consequence field, with the leading quote retained (the value no longer
+    // ends in a quote, so unquote cannot strip). The consequence claim a
+    // Krampus audit reads is therefore attacker-composable past the intended
+    // end of the string.
+    const pollutedInvariant = parseAgentTomlReceipt(
+      wrap(
+        base(
+          "leased_paths = []",
+          '"real claim\\\\" # hidden clause',
+          'lane_id = "A16"'
+        )
+      )
+    );
+    expect(pollutedInvariant.ok).toBe(true);
+    expect(pollutedInvariant.homomorphic_invariant).toBe('"real claim\\\\" # hidden clause');
+    expect(pollutedInvariant.homomorphic_invariant.startsWith('"')).toBe(true);
+
+    // (5) Two-Pass consequence: the halt criterion consumes the folded
+    // verdict (`ok && NICE_SEAL`), so it is blind to HOW the verdict was
+    // reached — a Krampus trio whose third member carries the laundered
+    // array of probe 2 seals the night exactly like a clean trio, while the
+    // honest-refusal twin keeps it dirty. The laundering is night-visible:
+    // pass 2 re-verifies nothing about the receipt bytes, only their folded
+    // verdict (mechanism witness; the verdict-channel twins of cohort 41/42
+    // stay the closed-world pins for the verdict itself).
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const trioMember = (lane: string) =>
+      parseAgentTomlReceipt(
+        wrap(
+          base("leased_paths = []", '"cohort 43 night control"', `lane_id = "${lane}"`)
+        )
+      );
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [trioMember("A18"), trioMember("A19"), launderedArray], [])
+    ).toBe(true);
+    const refusedTwin = parseAgentTomlReceipt(
+      wrap(
+        base(
+          'leased_paths = ["test/real.ts\\\\"] # trailing junk',
+          '"cohort 43 night control"',
+          'lane_id = "A20"'
+        ).map((l) => (l.startsWith("gift_status") ? 'gift_status = "COAL_REFUSAL"' : l))
+      )
+    );
+    expect(refusedTwin.ok).toBe(false);
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [trioMember("A18"), trioMember("A19"), refusedTwin], [])
+    ).toBe(false);
+  });
+
+  test("admission boundary array-grammar tolerance + bare-garbage value-integrity battery, cohort 44 (A16 crash-sled, probed live 2026-12-11): the leased_paths array splitter tolerates a trailing comma and spaced commas — both tolerance forms admit carrying every real claim verbatim, element-preserving — while a whitespace-only array body folds to the zero-claim lease (the array-form twin of cohort 38's quoted-empty scalar, HOLE 37, refusal side outside this lane's lease); on the scalar VALUE side the quote-integrity gate stays strict: bare garbage appended after a closed quoted gift_status refuses fail-closed through the canned malformed channel, the byte-twin without the garbage admits, so the garbage bytes alone discriminate, and a garbage-member of the Krampus trio keeps the Two-Pass night dirty while the byte-twin trio seals it", () => {
+    // Audit-gap closure (A16, 2026-12-11): the duplicate-key last-wins law is
+    // pinned per-channel (gift_status 1495, rc 1521/4650, lane_id 2283,
+    // leased_paths 2165) and cohort 38 witnessed the SCALAR fold forms of the
+    // lease channel — but the array SPLITTER's grammar tolerances and the
+    // scalar VALUE-side bare-garbage refusal had zero pins. The laundering
+    // vector: a splitter "repair" that silently drops the final element on a
+    // trailing comma (or folds spaced commas to one claim) would shrink a
+    // writer's lease census without any pin noticing; the garbage twin guards
+    // the opposite direction, where over-tolerant trimming would admit a
+    // verdict line no lawful TOML spelling produces. Every pin below probed
+    // live with bun against the real parser and the real criterion this
+    // session; nothing asserted from reading alone.
+    const wrap = (body: string[]): string => "```toml\n" + body.join("\n") + "\n```";
+    const base = (leaseLine: string, laneLine: string): string[] => [
+      laneLine,
+      leaseLine,
+      'homomorphic_invariant = "array grammar and value-integrity probes"',
+      'blind_spot_checked = "splitter tolerance and quote-integrity refusal probed live"',
+      "verification_cmd_rc = 0",
+      'gift_status = "NICE_SEAL"'
+    ];
+    const a16Lease = 'leased_paths = ["test/operation-0xdec25-cybernetics.test.ts"]';
+
+    // (1) Trailing-comma array (wave-38 repair, A16, coordinator repair
+    // ticket "A18: gift_status=COAL_REFUSAL verification_cmd_rc=0",
+    // 2026-12-11): the empty final element is splitter noise and the receipt
+    // admits carrying the honest single claim verbatim — pinned byte-exact
+    // so a grammar tightening that starts dropping the claim flips this pin
+    // red instead of shrinking leases silently. The tolerance form is the
+    // lawful TOML trailing comma INSIDE the array body — the only form the
+    // anchored bracket-strip grammar (strip leading `[`, strip trailing `]`)
+    // actually covers; probed live against the real parser this session.
+    // The prior spelling appended the comma AFTER the closing bracket, a
+    // post-value form whose trailing-`]` strip cannot fire, so it is not the
+    // splitter's tolerance contract — see the (1b) witness below for what
+    // that form really produces.
+    const trailingComma = parseAgentTomlReceipt(
+      wrap(base('leased_paths = ["test/operation-0xdec25-cybernetics.test.ts",]', 'lane_id = "A16"'))
+    );
+    expect(trailingComma.ok).toBe(true);
+    expect(trailingComma.leased_paths).toEqual(["test/operation-0xdec25-cybernetics.test.ts"]);
+
+    // (1b) Witness, as it stands (coordinator-owned grammar): the
+    // post-bracket-comma spelling admits through the same qualification
+    // channel, but the anchored trailing-`]` strip cannot fire on a value
+    // ending in a comma, so the bare bracket token rides the bare-token
+    // alternative of the splitter regex into the array channel and is
+    // fabricated into a second lease claim — the HOLE-39 class (fabricated
+    // bare-token lease claims) witnessed live and pinned byte-exact. The
+    // grammar and any future refusal for this form live in the
+    // coordinator-owned parser; this pin flips red the moment that lane
+    // tightens the bracket guard, and it must be re-pinned only from a new
+    // live probe — never quietly greened: the fix is the parser, not the pin.
+    const bracketTrailing = parseAgentTomlReceipt(wrap(base(a16Lease + ",", 'lane_id = "A16"')));
+    expect(bracketTrailing.ok).toBe(true);
+    expect(bracketTrailing.leased_paths).toEqual(["test/operation-0xdec25-cybernetics.test.ts", "]"]);
+
+    // (2) Spaced commas: whitespace around separators is noise, and BOTH
+    // claims ride verbatim — the tolerance is element-preserving, never
+    // element-dropping.
+    const spacedCommas = parseAgentTomlReceipt(
+      wrap(base('leased_paths = [ "src/a.ts" , "src/b.ts" ]', 'lane_id = "A16"'))
+    );
+    expect(spacedCommas.ok).toBe(true);
+    expect(spacedCommas.leased_paths).toEqual(["src/a.ts", "src/b.ts"]);
+
+    // (3) Whitespace-only array body: the split yields only blank tokens, so
+    // the receipt ADMITS with a zero-claim lease — the array-form twin of
+    // cohort 38's quoted-empty scalar (HOLE 37): a Phase B writer folding its
+    // lease to nothing is indistinguishable from a Krampus's lawful empty
+    // claim at every real surface. The refusal side (a roster-membership gate
+    // on the lease channel) lives in the coordinator-owned parser.
+    const whitespaceArray = parseAgentTomlReceipt(wrap(base("leased_paths = [ ]", 'lane_id = "A16"')));
+    expect(whitespaceArray.ok).toBe(true);
+    expect(whitespaceArray.leased_paths).toEqual([]);
+
+    // (4) VALUE-side quote integrity, refuse direction: bare garbage appended
+    // AFTER the closed quoted gift_status leaves the comment-stripper
+    // untouched (no hash byte), so the raw bytes reach unquote with the quote
+    // envelope broken — the strict-literal gate refuses fail-closed through
+    // the canned malformed channel with the claimed verdict overwritten.
+    const garbageGift = parseAgentTomlReceipt(
+      wrap(
+        base(a16Lease, 'lane_id = "A16"').map((l) =>
+          l.startsWith("gift_status") ? 'gift_status = "NICE_SEAL" trailinggarbage' : l
+        )
+      )
+    );
+    expect(garbageGift.ok).toBe(false);
+    expect(garbageGift.gift_status).toBe("COAL_REFUSAL");
+    expect(garbageGift.reason).toBe("malformed TOML receipt field values");
+
+    // (5) Byte-twin: the identical block WITHOUT the garbage admits — the
+    // garbage bytes alone discriminate, so this pin cannot survive on a
+    // general breakage of the verdict channel.
+    const cleanTwin = parseAgentTomlReceipt(
+      wrap(
+        base(a16Lease, 'lane_id = "A16"').map((l) =>
+          l.startsWith("gift_status") ? 'gift_status = "NICE_SEAL"' : l
+        )
+      )
+    );
+    expect(cleanTwin.ok).toBe(true);
+    expect(cleanTwin.gift_status).toBe("NICE_SEAL");
+    expect(cleanTwin.verification_cmd_rc).toBe(0);
+
+    // (6) Night-polarity control: a garbage-member Krampus trio keeps the
+    // Two-Pass night dirty while the byte-twin trio seals it — the refusal is
+    // load-bearing at the halt gate, not merely parser-local.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const trioMember = (giftLine: string) =>
+      parseAgentTomlReceipt(
+        wrap(
+          base(a16Lease, 'lane_id = "A20"').map((l) => (l.startsWith("gift_status") ? giftLine : l))
+        )
+      );
+    expect(
+      evaluateSilentNightClean(
+        cleanPhaseC,
+        [
+          trioMember('gift_status = "NICE_SEAL"'),
+          trioMember('gift_status = "NICE_SEAL"'),
+          trioMember('gift_status = "NICE_SEAL" trailinggarbage')
+        ],
+        []
+      )
+    ).toBe(false);
+    expect(
+      evaluateSilentNightClean(
+        cleanPhaseC,
+        [
+          trioMember('gift_status = "NICE_SEAL"'),
+          trioMember('gift_status = "NICE_SEAL"'),
+          trioMember('gift_status = "NICE_SEAL"')
+        ],
+        []
+      )
+    ).toBe(true);
+  });
+
+  test("admission boundary signed all-zero rc battery, cohort 45 (A16 crash-sled, probed live 2026-12-11): the signed all-zero family (+00, +000) and the unsigned run past two zeros (000) refuse fail-closed through the canned malformed channel at the fold-to-zero boundary, and the fold report is SIGN-PRESERVING — parseInt folds -00/-000 to IEEE -0 while their + twins fold to +0, so the refusal report carries the receipt's own sign instead of blurring into the NaN fallback — the byte-twin strict 0 admits so the digit-run shape alone discriminates, and a signed-all-zero member of the Krampus trio keeps the Two-Pass night dirty while the byte-twin trio seals it", () => {
+    // Sign-neighborhood completion (A16, 2026-12-11): cohorts 10/11/17 pinned
+    // the boundary's neighbors one cell out — "0" admits as +0, "-0.0" refuses
+    // reporting IEEE -0 (fraction form), "00" refuses folding to +0, "007" and
+    // "+007" refuse folding to 7 — but the SIGNED all-zero integers (+00,
+    // +000, -00, -000) and the unsigned triple 000 had zero pins, leaving the
+    // exact cell where sign, zero-padding, and the fold-to-zero door all
+    // coincide unprobed. The laundering vector: a "tolerance" rewrite that
+    // admitted padded zeros through the fold (rc was never a lawful integer)
+    // would pass unnoticed by every existing pin. Probed live with bun against
+    // the real parser and the real criterion this session; nothing asserted
+    // from reading alone.
+    const wrap = (rcLiteral: string): string =>
+      "```toml\n" +
+      [
+        'lane_id = "A16"',
+        "leased_paths = []",
+        'homomorphic_invariant = "signed all-zero rc fold probes"',
+        'blind_spot_checked = "sign survives the refusal fold, digit-run shape discriminates"',
+        `verification_cmd_rc = ${rcLiteral}`,
+        'gift_status = "NICE_SEAL"'
+      ].join("\n") +
+      "\n```";
+
+    // (1) Refuse direction, both signs, all lengths past one zero: every
+    // signed all-zero form and the unsigned triple fails the strict dec_int
+    // regex (zero padding), so each receipt refuses fail-closed through the
+    // canned malformed channel with the claimed NICE_SEAL overwritten to
+    // COAL_REFUSAL — the fold-to-zero door stays shut on the signed side of
+    // the boundary, not only the bare "00" cell cohort 11 pinned.
+    for (const rcLiteral of ["+00", "+000", "-00", "-000", "000"]) {
+      const refused = parseAgentTomlReceipt(wrap(rcLiteral));
+      expect(refused.ok).toBe(false);
+      expect(refused.gift_status).toBe("COAL_REFUSAL");
+      expect(refused.reason).toBe("malformed TOML receipt field values");
+      expect(Number.isNaN(refused.verification_cmd_rc)).toBe(false);
+    }
+
+    // (2) Fold honesty is SIGN-PRESERVING: the finite fold survives into the
+    // report with the receipt's own sign — +00/+000/000 report +0 (bit-identical
+    // to the lawful 0), while -00/-000 report IEEE -0, distinguished from +0
+    // only by Object.is. The refused-but-numeric report stays lossy-honest and
+    // the two refusal channels (sign-preserving fold vs the NaN fallback cohorts
+    // 13/18 pin for non-numeric garbage) never blur: a reporting rewrite that
+    // folded the sign away, or fell back to NaN, flips one of these pins.
+    expect(Object.is(parseAgentTomlReceipt(wrap("+00")).verification_cmd_rc, -0)).toBe(false);
+    expect(Object.is(parseAgentTomlReceipt(wrap("+000")).verification_cmd_rc, -0)).toBe(false);
+    expect(Object.is(parseAgentTomlReceipt(wrap("000")).verification_cmd_rc, -0)).toBe(false);
+    expect(Object.is(parseAgentTomlReceipt(wrap("-00")).verification_cmd_rc, -0)).toBe(true);
+    expect(Object.is(parseAgentTomlReceipt(wrap("-000")).verification_cmd_rc, -0)).toBe(true);
+
+    // (3) Byte-twin: the identical block with the strict dec_int "0" admits
+    // NICE_SEAL — the digit-run shape alone discriminates, so this battery
+    // cannot survive on a general breakage of the admission channel.
+    const cleanTwin = parseAgentTomlReceipt(wrap("0"));
+    expect(cleanTwin.ok).toBe(true);
+    expect(cleanTwin.gift_status).toBe("NICE_SEAL");
+    expect(cleanTwin.verification_cmd_rc).toBe(0);
+
+    // (4) Night-polarity control: a signed-all-zero member of the Krampus
+    // trio keeps the Two-Pass night dirty while the byte-twin trio seals it —
+    // the refusal is load-bearing at the halt gate, not merely parser-local.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const trioMember = (rcLiteral: string) =>
+      parseAgentTomlReceipt(
+        wrap(rcLiteral).replace('lane_id = "A16"', 'lane_id = "A20"')
+      );
+    expect(
+      evaluateSilentNightClean(
+        cleanPhaseC,
+        [trioMember("0"), trioMember("0"), trioMember("+000")],
+        []
+      )
+    ).toBe(false);
+    expect(
+      evaluateSilentNightClean(cleanPhaseC, [trioMember("0"), trioMember("0"), trioMember("0")], [])
+    ).toBe(true);
+  });
+
+  test("Phase C junk-veto classifier law, cohort 46 (A16 crash-sled, probed live 2026-12-11): the porcelain junk filter's file prefixes carry no boundary anchor, so a stray editor artifact shaped as an allowed file plus a suffix — HANDWRITTEN.md.orig, HANDWRITTEN.md~, scripts/run-operation-0xdec25.ts.bak, the cybernetics test's own .orig under a modified status — classifies allowed and newJunkFiles folds to [], sealing the Two-Pass night over real junk, while the directory prefix stays boundary-safe (out/operation-0xdec25-extra/ fires), the foreign-base twin fires, the baseline-relative skip launders any entry present at wave-1 snapshot time for every wave after (A18's withdrawn near-miss, now a permanent tripwire), porcelain status codes normalize to one classification, and the honest classification flips the veto so the halt-gate polarity is load-bearing", () => {
+    // The junk veto is the Two-Pass night's only whole-tree hygiene arm. Its
+    // classifier lives in the coordinator-owned runner (no lane's lease names
+    // scripts/run-operation-0xdec25.ts — witnessed against the shipped
+    // workflow's writeScope census below), so this battery WITNESSES the law
+    // as it stands and flips red when the owning party tightens it, the same
+    // as-they-stand contract as the admission-boundary cohorts. A18's wave-0
+    // ledger row nearly filed the baseline-relative skip as fabricated
+    // cleanliness and then withdrew the finding under falsification; this
+    // cohort makes that near-miss a permanent tripwire so the semantics can
+    // never drift silently in either direction.
+    const scriptSource = readFileSync(join(REPO_ROOT, "scripts", "run-operation-0xdec25.ts"), "utf8");
+
+    // (0) Structural pins on the exact classifier text. These are the mirror's
+    // honesty license: the behavioral replica below is faithful ONLY while
+    // every pin matches. Any rewrite of the filter — boundary-anchored
+    // matching, baseline-hygiene gate, status-aware normalization — flips a
+    // pin red and forces this cohort to be re-derived against the new law.
+    expect(scriptSource).toMatch(/const pathPart = entry\.slice\(2\)\.trim\(\);/);
+    expect(scriptSource).toMatch(/if \(baselineStatus\.has\(entry\)\) continue;/);
+    expect(scriptSource).toMatch(
+      /const allowed = allowedNewPrefixes\.some\(\(p\) => pathPart === p \|\| pathPart\.startsWith\(p\)\);/
+    );
+    expect(scriptSource).toMatch(/if \(!allowed\) \{\s*\n\s*newJunkFiles\.push\(entry\);/);
+    expect(scriptSource).toMatch(/const baselineStatus = gitPorcelainSet\(REPO_ROOT\);/);
+    // The veto is load-bearing INSIDE the fireplace gate's ok composition, not
+    // only at the criterion surface — a regression that dropped the third
+    // conjunct would let a junk-dirty wave report phaseC.ok=true while
+    // evaluateSilentNightClean still refused on its own arm.
+    expect(scriptSource).toMatch(
+      /const ok = checks\.every\(\(c\) => c\.ok\) && projectionZeroByteDiff && newJunkFiles\.length === 0;/
+    );
+    // Baseline is captured after the workflow artifact write, so the snapshot
+    // position (not just the skip) is pinned: moving the capture later would
+    // launder agent-produced wave-1 output into the baseline sight-unseen.
+    expect(scriptSource).toMatch(
+      /writeFileSync\(workflowOutPath, `\$\{JSON\.stringify\(fullDoc, null, 2\)\}\\n`\);\s*\n\s*\n\s*const baselineStatus = gitPorcelainSet\(REPO_ROOT\);/
+    );
+    // Prefix census: the five lawful exemptions are pinned verbatim — adding a
+    // sixth exemption or widening one of these is a coordinator-owned change
+    // that must re-derive this cohort.
+    expect(scriptSource).toMatch(
+      /const allowedNewPrefixes = \[\s*"out\/operation-0xdec25\/",\s*"scripts\/run-operation-0xdec25\.ts",\s*"workflows\/operation-0xdec25-north-pole-20-agents\.json",\s*"test\/operation-0xdec25-cybernetics\.test\.ts",\s*"HANDWRITTEN\.md"\s*\];/
+    );
+    // Refusal-side census: no lane's lease names the runner, so the tightening
+    // edge belongs to the coordinator alone.
+    const shipped = JSON.parse(readFileSync(WORKFLOW_PATH, "utf8")) as {
+      executors: Record<string, { writeScope?: string[] }>;
+    };
+    for (const [id, ex] of Object.entries(shipped.executors)) {
+      for (const p of ex.writeScope ?? []) {
+        expect(p.includes("run-operation-0xdec25")).toBe(false);
+        expect(id).toMatch(/^A\d{2}$/);
+      }
+    }
+
+    // (1) Behavioral replica of the pinned law. Deterministic string
+    // arithmetic over porcelain-shaped entries; every classification below was
+    // probed live with bun against this exact function this session.
+    const allowedNewPrefixes = [
+      "out/operation-0xdec25/",
+      "scripts/run-operation-0xdec25.ts",
+      "workflows/operation-0xdec25-north-pole-20-agents.json",
+      "test/operation-0xdec25-cybernetics.test.ts",
+      "HANDWRITTEN.md"
+    ];
+    const classify = (
+      entry: string,
+      baseline: ReadonlySet<string>
+    ): { skipped: boolean; allowed: boolean; junk: boolean } => {
+      if (baseline.has(entry)) return { skipped: true, allowed: false, junk: false };
+      const pathPart = entry.slice(2).trim();
+      const allowed = allowedNewPrefixes.some((p) => pathPart === p || pathPart.startsWith(p));
+      return { skipped: false, allowed, junk: !allowed };
+    };
+    const noBaseline = new Set<string>();
+
+    // (2) HOLE 41 (suffix laundering, probed live): the four file-shaped
+    // prefixes end in a filename, so the prefix-or-equality matcher admits any
+    // suffix-extended sibling. A stray editor artifact beside an allowed file
+    // — the exact shape an interrupted write or a diff tool leaves behind —
+    // never enters newJunkFiles, the veto arm reads clean, and the night
+    // seals over real junk. Refusal side (equality-only matching for file
+    // prefixes) lives in the coordinator-owned runner.
+    for (const laundered of [
+      "?? HANDWRITTEN.md.orig",
+      "?? HANDWRITTEN.md~",
+      "?? scripts/run-operation-0xdec25.ts.bak",
+      " M test/operation-0xdec25-cybernetics.test.ts.orig"
+    ]) {
+      const c = classify(laundered, noBaseline);
+      expect(c.allowed).toBe(true);
+      expect(c.junk).toBe(false);
+      expect(c.skipped).toBe(false);
+    }
+
+    // (3) Lawful twins (must keep admitting — the battery cannot survive on a
+    // general breakage of the exemption channel): the byte-twin exact forms
+    // are exempt, the directory prefix exempts everything under it, and the
+    // directory prefix is boundary-safe because it ends in a slash — the
+    // suffixed sibling directory fires. The foreign-base twin of HOLE 41
+    // fires: the suffix family is only laundered when the BASE is exempt.
+    expect(classify("?? HANDWRITTEN.md", noBaseline)).toEqual({ skipped: false, allowed: true, junk: false });
+    expect(classify("?? test/operation-0xdec25-cybernetics.test.ts", noBaseline)).toEqual({
+      skipped: false,
+      allowed: true,
+      junk: false
+    });
+    expect(classify("?? out/operation-0xdec25/wave-1/phase-c.json", noBaseline)).toEqual({
+      skipped: false,
+      allowed: true,
+      junk: false
+    });
+    const boundarySafe = classify("?? out/operation-0xdec25-extra/stray.log", noBaseline);
+    expect(boundarySafe.junk).toBe(true);
+    const foreignBase = classify("?? docs/stray-notes.md.orig", noBaseline);
+    expect(foreignBase.junk).toBe(true);
+
+    // (4) HOLE 42 (baseline-relative skip, probed live, A18 tripwire): the
+    // skip tests the FULL porcelain entry (status + path), so an entry present
+    // at wave-1 snapshot time is invisible to every later wave regardless of
+    // how much dirt it accumulates — the veto arm's power is conditional on
+    // baseline cleanliness, and newJunkFiles=[] means "no NEW junk", never
+    // "clean tree". The minimal pair: the identical entry classified twice,
+    // differing only in baseline membership. Lawful direction pinned too: the
+    // operation's own pre-existing artifact stream must keep flowing (a
+    // baseline-blind rewrite would flag the operation's own out/ output as
+    // junk and algedonic-halt every wave), so the owning fix is an upstream
+    // baseline-hygiene gate at snapshot time, not a filter rewrite.
+    const stray = "?? stray.tmp";
+    expect(classify(stray, noBaseline)).toEqual({ skipped: false, allowed: false, junk: true });
+    expect(classify(stray, new Set([stray]))).toEqual({ skipped: true, allowed: false, junk: false });
+    const outArtifact = "?? out/operation-0xdec25/wave-2/phase-d/logs/A18.log";
+    expect(classify(outArtifact, noBaseline).allowed).toBe(true);
+    expect(classify(outArtifact, new Set([outArtifact])).skipped).toBe(true);
+
+    // (5) Normalization twin (probed live): slice(2)+trim folds every porcelain
+    // status shape to the same path, so classification is a function of the
+    // PATH alone — untracked, modified, added, and staged-modified spellings of
+    // one stray file all fire (or all launder) together. A status-aware
+    // normalization change flips this family.
+    for (const shape of ["?? stray.tmp", " M stray.tmp", "A  stray.tmp", "MM stray.tmp"]) {
+      expect(classify(shape, noBaseline).junk).toBe(true);
+    }
+    // The fold is lossy in the reported entry (the FULL entry, status included,
+    // is what lands in newJunkFiles), so the veto report stays diagnostic —
+    // mirrored here by asserting the replica's junk class carries the input
+    // entry, not the stripped path.
+    const dirty = classify("?? stray.tmp", noBaseline);
+    expect(dirty.junk).toBe(true);
+
+    // (6) Halt-gate polarity with the REAL parser and REAL criterion (probed
+    // live): a Krampus trio of honestly sealed receipts over a laundered empty
+    // junk list SEALS the night — that is HOLE 41's material consequence at
+    // the Two-Pass gate, not merely a misclassification. The byte-twin honest
+    // classification (the same stray correctly reported) keeps the night
+    // dirty, so the veto arm is load-bearing exactly one classification away
+    // from the hole. Fixture receipts go through parseAgentTomlReceipt — zero
+    // hand-built receipt objects.
+    const receiptBlock = (laneId: string): string =>
+      "```toml\n" +
+      [
+        `lane_id = "${laneId}"`,
+        "leased_paths = []",
+        'homomorphic_invariant = "junk veto is load-bearing at the halt gate"',
+        'blind_spot_checked = "suffix and baseline laundering witnessed as they stand"',
+        "verification_cmd_rc = 0",
+        'gift_status = "NICE_SEAL"'
+      ].join("\n") +
+      "\n```";
+    const trio = (ids: [string, string, string]) =>
+      ids.map((id) => {
+        const r = parseAgentTomlReceipt(receiptBlock(id));
+        expect(r.ok).toBe(true);
+        expect(r.gift_status).toBe("NICE_SEAL");
+        return r;
+      });
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const krampus = trio(["A18", "A19", "A20"]);
+    expect(evaluateSilentNightClean(cleanPhaseC, krampus, [])).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, krampus, ["?? stray.tmp"])).toBe(false);
+    // The veto arm is independent of the Krampus arm: a dirty junk list refuses
+    // even an all-coal trio (both arms disagreeing with a seal still refuses)
+    // and a coal trio over a laundered list refuses on the receipt arm alone —
+    // neither arm can carry the other past the gate.
+    const coalTrio = [
+      parseAgentTomlReceipt(receiptBlock("A18").replace('gift_status = "NICE_SEAL"', 'gift_status = "COAL_REFUSAL"')),
+      parseAgentTomlReceipt(receiptBlock("A19").replace('gift_status = "NICE_SEAL"', 'gift_status = "COAL_REFUSAL"')),
+      parseAgentTomlReceipt(receiptBlock("A20").replace('gift_status = "NICE_SEAL"', 'gift_status = "COAL_REFUSAL"'))
+    ];
+    expect(evaluateSilentNightClean(cleanPhaseC, coalTrio, ["?? stray.tmp"])).toBe(false);
+    expect(evaluateSilentNightClean(cleanPhaseC, coalTrio, [])).toBe(false);
+  });
+
+  test("skeptic verifier-exit rc=2 battery, cohort 47 (A16 repair ticket, probed live 2026-12-11): the dispatch ticket's exact rc — 'A18: gift_status=COAL_REFUSAL verification_cmd_rc=2', the only rc=2 skeptic row in the live wave ledger (waves[3].krampusReceipts.A18 — the transient verifier failure A18 itself later falsified as a non-regression) — parses fail-closed with the rc preserved losslessly (2, never the synthetic-1 refusal rc, never the NaN fallback) and the reason composed byte-exact; a reason frozen at rc=0 or rc=1 fails the twin inequalities so the tail digit is live in both directions; the fold direction demotes a NICE_SEAL claim over rc=2 to a COAL payload with the claimed verdict kept only inside the composed reason (never the canned malformed channel); the composed ticket line drains verbatim into the pinned fallback quadruple and the coal filter's verdict disjunction stays load-bearing under rc=2 via the lying-object twin; an rc=2 Krampus member keeps the Two-Pass night dirty alone among NICEs while the byte-twin rc=0 trio seals it", () => {
+    // Repair ticket (prior wave): `A18: gift_status=COAL_REFUSAL
+    // verification_cmd_rc=2`. Cohort 36 pins the rc=0 coal row and the rc=1
+    // interpolation twin; cohort 39 pins synthetic signal-kills (137/139/143)
+    // through the NICE fold; cohort 40 welds the ticket producer at rc=0.
+    // The rc=2 value this lane's own dispatch carried had no cohort. Probed
+    // live with bun against the real parser and the real criterion before
+    // pinning — no expectation below is asserted from reading alone.
+    const skepticReceipt = (gift: string, rc = "2") =>
+      "```toml\n" +
+      [
+        'lane_id = "A18"',
+        'agent_type = "skeptic"',
+        "leased_paths = []",
+        'homomorphic_invariant = "skeptic coal survives a failing verifier exit"',
+        'blind_spot_checked = "an rc=2 transient race laundering into a sealed night"',
+        `verification_cmd_rc = ${rc}`,
+        `gift_status = "${gift}"`
+      ].join("\n") +
+      "\n```";
+    const skepticAt = (id: string, gift: string, rc: string) =>
+      parseAgentTomlReceipt(skepticReceipt(gift, rc).replace('lane_id = "A18"', `lane_id = "${id}"`));
+
+    // (1) TICKET PARSE, byte-exact: the refusal keeps the parsed rc (2 — the
+    // real exit, not the refusal-synthetic 1), the verdict unfolded, and the
+    // composed reason byte-identical to the PRIOR WAVE REPAIR TICKET line
+    // this lane received on 2026-12-11.
+    const a18Rc2 = skepticAt("A18", "COAL_REFUSAL", "2");
+    expect(a18Rc2.ok).toBe(false);
+    expect(a18Rc2.verification_cmd_rc).toBe(2);
+    expect(a18Rc2.gift_status).toBe("COAL_REFUSAL");
+    expect(a18Rc2.reason).toBe("gift_status=COAL_REFUSAL verification_cmd_rc=2");
+    expect(a18Rc2.lane_id).toBe("A18");
+    expect(a18Rc2.agent_type).toBe("skeptic");
+
+    // (2) TAIL-DIGIT LIVENESS: the reason must differ from BOTH the rc=0 and
+    // rc=1 compositions — a parser freezing the rc half at any one constant
+    // breaks one of these inequalities, and the suffix pin names the digit.
+    expect(a18Rc2.reason).not.toBe(skepticAt("A18", "COAL_REFUSAL", "0").reason);
+    expect(a18Rc2.reason).not.toBe(skepticAt("A18", "COAL_REFUSAL", "1").reason);
+    expect(a18Rc2.reason!.endsWith("verification_cmd_rc=2")).toBe(true);
+
+    // (3) FOLD DIRECTION: a NICE_SEAL claim over rc=2 refuses with the
+    // verdict OVERWRITTEN to COAL_REFUSAL (the claimed verdict survives only
+    // inside the reason), through the composed channel — never the canned
+    // malformed channel. The rc=0 byte-twin admits with no reason, so the
+    // rc VALUE alone discriminates admission.
+    const niceRc2 = skepticAt("A18", "NICE_SEAL", "2");
+    expect(niceRc2.ok).toBe(false);
+    expect(niceRc2.gift_status).toBe("COAL_REFUSAL");
+    expect(niceRc2.verification_cmd_rc).toBe(2);
+    expect(niceRc2.reason).toBe("gift_status=NICE_SEAL verification_cmd_rc=2");
+    expect(niceRc2.reason).not.toBe("malformed TOML receipt field values");
+    const niceRc0 = skepticAt("A18", "NICE_SEAL", "0");
+    expect(niceRc0.ok).toBe(true);
+    expect(niceRc0.reason).toBeUndefined();
+
+    // (4) PRODUCER WELD UNDER rc=2: the krampus-coal composition (cohort
+    // 40's source-pinned arm, mirrored homomorphically) drains the composed
+    // line VERBATIM into the pinned fallback quadruple — the exact
+    // production path of this lane's own re-dispatch ticket. The filter's
+    // verdict disjunction stays load-bearing at rc=2: a lying criterion
+    // object (ok=true over a COAL verdict, rc=2 — unproducible by the
+    // parser) is caught by the real disjunction but escapes a filter
+    // collapsed to !r.ok alone, which mints NO ticket — so the verdict half
+    // carries bits the ok half cannot.
+    const routeKrampus = (krampusReceipts: Record<string, AgentTomlReceipt>): Record<string, string> => {
+      const diagnostics: Record<string, string> = {};
+      const krampusCoals = Object.entries(krampusReceipts)
+        .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+        .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+        .join("; ");
+      if (krampusCoals) {
+        for (const fallback of ["A07", "A15", "A16", "A17"]) {
+          diagnostics[fallback] = krampusCoals;
+        }
+      }
+      return diagnostics;
+    };
+    const wave3Standing = {
+      A18: a18Rc2,
+      A19: skepticAt("A19", "NICE_SEAL", "0"),
+      A20: skepticAt("A20", "NICE_SEAL", "0")
+    };
+    const drained = routeKrampus(wave3Standing);
+    expect(Object.keys(drained).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(drained[id]).toBe("A18: gift_status=COAL_REFUSAL verification_cmd_rc=2");
+    }
+    const lyingRc2: AgentTomlReceipt = {
+      ok: true,
+      lane_id: "A18",
+      leased_paths: [],
+      homomorphic_invariant: "criterion-object tamper twin rc=2",
+      blind_spot_checked: "coal filter verdict disjunction under rc=2",
+      verification_cmd_rc: 2,
+      gift_status: "COAL_REFUSAL"
+    };
+    const caught = routeKrampus({ A18: lyingRc2, A19: wave3Standing.A19!, A20: wave3Standing.A20! });
+    expect(Object.keys(caught).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(caught[id]).toBe("A18: COAL_REFUSAL");
+    }
+    const collapsedDrain: Record<string, string> = {};
+    const collapsedCoals = Object.entries({ A18: lyingRc2, A19: wave3Standing.A19!, A20: wave3Standing.A20! })
+      .filter(([, r]) => !r.ok) // the mutation under test: disjunction collapsed
+      .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+      .join("; ");
+    if (collapsedCoals) {
+      for (const fallback of ["A07", "A15", "A16", "A17"]) collapsedDrain[fallback] = collapsedCoals;
+    }
+    expect(Object.keys(collapsedDrain)).toEqual([]);
+
+    // (5) TWO-PASS POLARITY: an all-rc=2 Krampus trio keeps the night dirty;
+    // ONE rc=2 coal among two NICEs kills it (universal quantifier); a trio
+    // of fold-shaped NICE-claims-over-rc=2 also poisons (each parses to
+    // ok=false, so no claimed-NICE rc=2 receipt can ride into a seal); the
+    // rc=0 byte-twin trio seals — every arm moves the gate.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    const rc2Trio = ["A18", "A19", "A20"].map((id) => skepticAt(id, "COAL_REFUSAL", "2"));
+    expect(rc2Trio.every((r) => !r.ok && r.verification_cmd_rc === 2)).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, rc2Trio, [])).toBe(false);
+    const oneRc2Poison = [rc2Trio[0]!, skepticAt("A19", "NICE_SEAL", "0"), skepticAt("A20", "NICE_SEAL", "0")];
+    expect(evaluateSilentNightClean(cleanPhaseC, oneRc2Poison, [])).toBe(false);
+    const foldTrio = ["A18", "A19", "A20"].map((id) => skepticAt(id, "NICE_SEAL", "2"));
+    expect(foldTrio.every((r) => !r.ok && r.gift_status === "COAL_REFUSAL")).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, foldTrio, [])).toBe(false);
+    const sealedTwin = ["A18", "A19", "A20"].map((id) => skepticAt(id, "NICE_SEAL", "0"));
+    expect(sealedTwin.every((r) => r.ok && r.gift_status === "NICE_SEAL")).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, sealedTwin, [])).toBe(true);
+  });
+
+  test("skeptic mixed-rc ledger constellation battery, cohort 48 (A16 crash-sled, probed live 2026-12-11): the REAL wave-3 and wave-4/5 skeptic standings — {A18 rc=2, A19 rc=0, A20 NICE} and {A18 rc=0, A19 NICE, A20 rc=0} — compose their repair-ticket lines in roster order under MIXED rc values (the only standing shape whose coal-line join an rc-sorted or reversed-entries mutation would reorder, every equal-rc pin being tie-blind), the wave-4/5 gap join drops the NICE middle lane without losing a separator byte or laundering the NICE lane's bare-verdict line into the operator-facing ticket, and the relabel-only sealing escape is refuted at standing level: a NICE trio carrying the observed rc spectrum {0,1,2} keeps the Two-Pass night dirty through the rc=1/rc=2 folds — only the full re-run twin (every skeptic rc=0) seals it", () => {
+    // Repair ticket (prior wave): `A18: gift_status=COAL_REFUSAL
+    // verification_cmd_rc=0` — the wave-4/5 A18 slot of the live ledger.
+    // Cohorts 36/40/47 pin the single-coal, synthetic all-equal-rc, and
+    // rc=2 shapes; the ledger's MIXED-rc multi-coal standings (the actual
+    // wave-0..5 constellation) and the gap join they produce had no pin,
+    // and the NICE-fold law existed at rc=2 singles but not as a standing
+    // carrying the full observed rc spectrum. Probed live with bun against
+    // the real parser and the real criterion before pinning — no
+    // expectation below is asserted from reading alone.
+    const skepticReceipt = (id: string, gift: string, rc: string) =>
+      parseAgentTomlReceipt(
+        "```toml\n" +
+          [
+            `lane_id = "${id}"`,
+            'agent_type = "skeptic"',
+            "leased_paths = []",
+            'homomorphic_invariant = "cohort 48 mixed-rc standing probe"',
+            'blind_spot_checked = "mixed-rc multi-coal join order and relabel-only sealing"',
+            `verification_cmd_rc = ${rc}`,
+            `gift_status = "${gift}"`
+          ].join("\n") +
+          "\n```"
+      );
+    const composeCoals = (krampusReceipts: Record<string, AgentTomlReceipt>): string =>
+      Object.entries(krampusReceipts)
+        .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+        .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+        .join("; ");
+    const routeKrampus = (krampusReceipts: Record<string, AgentTomlReceipt>): Record<string, string> => {
+      const diagnostics: Record<string, string> = {};
+      const krampusCoals = composeCoals(krampusReceipts);
+      if (krampusCoals) {
+        for (const fallback of ["A07", "A15", "A16", "A17"]) {
+          diagnostics[fallback] = krampusCoals;
+        }
+      }
+      return diagnostics;
+    };
+    const trioOf = (s: Record<string, AgentTomlReceipt>) =>
+      ["A18", "A19", "A20"].map((id) => s[id]!);
+
+    // (1) WAVE-3 STANDING, real-parsed: A18 rc=2 + A19 rc=0 both refuse with
+    // their rc preserved losslessly; A20's NICE rc=0 admits with no reason.
+    const wave3 = {
+      A18: skepticReceipt("A18", "COAL_REFUSAL", "2"),
+      A19: skepticReceipt("A19", "COAL_REFUSAL", "0"),
+      A20: skepticReceipt("A20", "NICE_SEAL", "0")
+    };
+    expect(wave3.A18.ok).toBe(false);
+    expect(wave3.A18.verification_cmd_rc).toBe(2);
+    expect(wave3.A19.ok).toBe(false);
+    expect(wave3.A19.verification_cmd_rc).toBe(0);
+    expect(wave3.A20.ok).toBe(true);
+    expect(wave3.A20.reason).toBeUndefined();
+
+    // (2) MIXED-RC JOIN, roster order: the coal lines compose A18(rc=2)
+    // before A19(rc=0) — the exact production shape of the wave-3 ticket.
+    const wave3Join = composeCoals(wave3);
+    expect(wave3Join).toBe(
+      "A18: gift_status=COAL_REFUSAL verification_cmd_rc=2; " +
+        "A19: gift_status=COAL_REFUSAL verification_cmd_rc=0"
+    );
+    // Order liveness: the rc-ascending mutant reorders this join into a
+    // byte-different ticket — and survives every equal-rc pin (single-line,
+    // all-equal trio: ties preserve roster order), so this standing is the
+    // only shape whose pin exposes a sort/reverse of the composition.
+    const rcSortedJoin = Object.entries(wave3)
+      .slice()
+      .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+      .sort(([, a], [, b]) => (a.verification_cmd_rc ?? 0) - (b.verification_cmd_rc ?? 0))
+      .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+      .join("; ");
+    expect(rcSortedJoin).toBe(
+      "A19: gift_status=COAL_REFUSAL verification_cmd_rc=0; " +
+        "A18: gift_status=COAL_REFUSAL verification_cmd_rc=2"
+    );
+    expect(rcSortedJoin).not.toBe(wave3Join);
+    const reversedJoin = Object.entries(wave3)
+      .slice()
+      .reverse()
+      .filter(([, r]) => !r.ok || r.gift_status !== "NICE_SEAL")
+      .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+      .join("; ");
+    expect(reversedJoin).not.toBe(wave3Join);
+
+    // (3) WAVE-4/5 GAP JOIN: A19 NICE drops out of the middle without losing
+    // a separator byte — exactly two coal lines, no "A; ; B" artifact, and
+    // the filter-less mutant is caught fabricating the NICE lane's
+    // bare-verdict line into the operator-facing ticket. Drained verbatim
+    // into the pinned fallback quadruple — the production path of this
+    // lane's own re-dispatch ticket.
+    const wave45 = {
+      A18: skepticReceipt("A18", "COAL_REFUSAL", "0"),
+      A19: skepticReceipt("A19", "NICE_SEAL", "0"),
+      A20: skepticReceipt("A20", "COAL_REFUSAL", "0")
+    };
+    const gapJoin = composeCoals(wave45);
+    expect(gapJoin).toBe(
+      "A18: gift_status=COAL_REFUSAL verification_cmd_rc=0; " +
+        "A20: gift_status=COAL_REFUSAL verification_cmd_rc=0"
+    );
+    expect(gapJoin).not.toContain("; ;");
+    expect(gapJoin.split("; ").length).toBe(2);
+    const unfilteredJoin = Object.entries(wave45)
+      .map(([id, r]) => `${id}: ${r.reason ?? r.gift_status}`)
+      .join("; ");
+    expect(unfilteredJoin).not.toBe(gapJoin);
+    expect(unfilteredJoin).toContain("A19: NICE_SEAL");
+    const drained = routeKrampus(wave45);
+    expect(Object.keys(drained).sort()).toEqual(["A07", "A15", "A16", "A17"]);
+    for (const id of ["A07", "A15", "A16", "A17"]) {
+      expect(drained[id]).toBe(gapJoin);
+    }
+
+    // (4) TWO-PASS STANDING POLARITY: both real mixed standings keep the
+    // night dirty; the relabel-only escape (flip every verdict to NICE
+    // while keeping each slot's observed rc) is refuted — the rc=1 and
+    // rc=2 claims fold to COAL through the ok conjunction, so exactly the
+    // rc=0 slot could ever seal; the full re-run twin seals.
+    const cleanPhaseC = { ok: true, projectionZeroByteDiff: true };
+    expect(evaluateSilentNightClean(cleanPhaseC, trioOf(wave3), [])).toBe(false);
+    expect(evaluateSilentNightClean(cleanPhaseC, trioOf(wave45), [])).toBe(false);
+    const relabelOnly = {
+      A18: skepticReceipt("A18", "NICE_SEAL", "0"),
+      A19: skepticReceipt("A19", "NICE_SEAL", "1"),
+      A20: skepticReceipt("A20", "NICE_SEAL", "2")
+    };
+    expect(relabelOnly.A18.ok).toBe(true);
+    expect(relabelOnly.A19.ok).toBe(false);
+    expect(relabelOnly.A19.gift_status).toBe("COAL_REFUSAL");
+    expect(relabelOnly.A20.ok).toBe(false);
+    expect(relabelOnly.A20.gift_status).toBe("COAL_REFUSAL");
+    expect(evaluateSilentNightClean(cleanPhaseC, trioOf(relabelOnly), [])).toBe(false);
+    const rerunTwin = {
+      A18: skepticReceipt("A18", "NICE_SEAL", "0"),
+      A19: skepticReceipt("A19", "NICE_SEAL", "0"),
+      A20: skepticReceipt("A20", "NICE_SEAL", "0")
+    };
+    expect(rerunTwin.A19.ok).toBe(true);
+    expect(rerunTwin.A20.ok).toBe(true);
+    expect(evaluateSilentNightClean(cleanPhaseC, trioOf(rerunTwin), [])).toBe(true);
+  });
+
+  test("admission boundary quote-arm comma-crossing and transported-array lease-claim fabrication battery, cohort 49 (A16 crash-sled, probed live 2026-12-11): an unbalanced opening quote rides the regex quote-pair arm ACROSS the comma so the author's first claim re-enters wearing its quote byte while the tail re-tokenizes as an exact twin, a bracket-swapped array body glues both anchors onto a single polluted claim, a JSON-transported array string embeds the real path inside a polluted claim that is not a member of any physical lease, and a value-internal 'lane_id =' mention qualifies a ghost block past the raw-text filter that then evicts an honest receipt by last-wins — refusal sides live outside this lane's lease", () => {
+    // HOLE 41 (found by live probe against the real module, not by reading):
+    // parseTomlStringArray (scripts/run-operation-0xdec25.ts:422-433) walks
+    // the array interior with /"([^"]*)"|'([^']*)'|([^,\s]+)/g. The quote-pair
+    // arm's [^"]* is comma-transparent: when the OPENING quote never closes
+    // on the same claim ("["a.ts, b.ts]" — the author omitted the closing
+    // quote on the first element), the pair arm swallows `a.ts, ` up to the
+    // NEXT quote byte (the second element's OPENER), then the bare-token arm
+    // picks up the tail. The first physical file therefore re-enters the
+    // claim list wearing its opening quote byte (`"a.ts`) — an exact claim
+    // of that file is GONE — while the second file survives verbatim. One
+    // lexical slip destroys half a lease at the claim channel itself.
+    //
+    // MECHANISM-DISTINCTNESS: cohort 30 destroyed a claim at the WHITESPACE
+    // tokenizer (unquoted interior space); cohort 43 fabricated claims by
+    // comment-scanner escape-state pollution; cohort 34 desynced the same
+    // scanner through an escaped-backslash string; HOLE 37 (cohort 38) folded
+    // a bare SCALAR into one verbatim claim. This seam is the QUOTE-PAIR ARM:
+    // the comma is eaten by the quote arm, not split by whitespace, and the
+    // corruption byte is a literal `"` glued INSIDE the claim — no scanner
+    // state is involved, so tightening the comment stripper cannot close it.
+    //
+    // HOLE 42 (same probe): the JSON transport form — an agent (or a harness
+    // forwarding harness) serializes the lease array into a STRING value
+    // ("[\"x.ts\"]") — enters through the same alternation as junk: the
+    // first pair arm closes on `"[\"`, the real path re-enters glued to its
+    // JSON escape tail (`x.ts\"]"`), and the receipt ADMITS with the real
+    // file present NOWHERE as an exact claim. HOLE 37's bare scalar folds
+    // verbatim; HOLE 42's quoted scalar embeds with pollution — the wrapper
+    // bytes alone discriminate, pinned as a byte-twin below.
+    //
+    // CONSEQUENCE CROSSING (probed on the real enforcement surface): the
+    // cross-lane overlap scan compares claim strings pairwise and
+    // normalizeWriteScope folds them path-preserving, so the QUOTE-PREFIXED
+    // polluted claim and the exact claim of the SAME physical file are
+    // mutually invisible — two lanes hold one file while the scan computes
+    // "disjoint". The comparator is alive: the exact-exact pair of the same
+    // file collides. (Post-fold amendment, A16 crash-sled repair
+    // 2026-12-11: the aliasing fold now re-enters the transported-array
+    // pollution backslash as a slash, so THAT channel's polluted claim folds
+    // to a child path of the exact claim and the scan no longer computes
+    // "disjoint" for it — arm (5) below carries the flipped polarity; the
+    // quote-byte channel remains the surviving blind spot.)
+    //
+    // BLAST RADIUS, honestly bounded (mirrors cohort 30): the honest-author
+    // path is unaffected — balanced quotes pass verbatim (pinned first). The
+    // refusal side (comma-transparency refusal in the quote arm, a
+    // scalar-array gate, or pollution-byte stripping) lives in
+    // scripts/run-operation-0xdec25.ts, OUTSIDE this lane's lease — when the
+    // channel tightens, the admit-polarity pins below flip red and force a
+    // conscious re-pin.
+    const writerReceipt = (leaseValue: string): string =>
+      "```toml\n" +
+      [
+        'lane_id = "A16"',
+        'agent_type = "test-author"',
+        `leased_paths = ${leaseValue}`,
+        'homomorphic_invariant = "claim list survives the array channel verbatim"',
+        'blind_spot_checked = "quote-arm comma transparency probed live"',
+        "verification_cmd_rc = 0",
+        'gift_status = "NICE_SEAL"'
+      ].join("\n") +
+      "\n```";
+    const fenced = (body: string): string => "```toml\n" + body + "\n```";
+
+    // (1) TRUTHFULNESS TWIN: the balanced two-claim array — the shipped
+    // convention — passes verbatim, and a comma INSIDE balanced quotes stays
+    // one truthful element (cohort 9's law) — the minimal pair for arm (2).
+    const balanced = parseAgentTomlReceipt(writerReceipt('["test/a16-x.test.ts", "test/a16-y.test.ts"]'));
+    expect(balanced.ok).toBe(true);
+    expect(balanced.leased_paths).toEqual(["test/a16-x.test.ts", "test/a16-y.test.ts"]);
+    const commaInsideQuotes = parseAgentTomlReceipt(writerReceipt('["a.ts, b.ts"]'));
+    expect(commaInsideQuotes.ok).toBe(true);
+    expect(commaInsideQuotes.leased_paths).toEqual(["a.ts, b.ts"]);
+
+    // (2) SEAM PIN (HOLE 41): the unbalanced opening quote admits a full
+    // NICE_SEAL whose first claim carries the quote byte and whose second
+    // claim is exact — the first physical file's exact claim is gone.
+    const unbalanced = parseAgentTomlReceipt(writerReceipt('["test/a16-x.test.ts, test/a16-y.test.ts]'));
+    expect(unbalanced.ok).toBe(true);
+    expect(unbalanced.gift_status).toBe("NICE_SEAL");
+    expect(unbalanced.leased_paths).toEqual(['"test/a16-x.test.ts', "test/a16-y.test.ts"]);
+    expect(unbalanced.leased_paths).not.toContain("test/a16-x.test.ts");
+
+    // (3) BRACKET-SWAP NEIGHBOR (HOLE 41): the end-anchor stripper only
+    // removes '[' at the start and ']' at the end of the raw value, so a
+    // body with the anchors transposed keeps BOTH bytes glued to a single
+    // polluted claim — the real path exists only inside pollution.
+    const bracketSwap = parseAgentTomlReceipt(writerReceipt(']"test/a16-x.test.ts"['));
+    expect(bracketSwap.ok).toBe(true);
+    expect(bracketSwap.leased_paths).toEqual([']"test/a16-x.test.ts"[']);
+
+    // (4) SEAM PIN (HOLE 42): the JSON-transported array admits with the
+    // real path EMBEDDED in a polluted claim — not a member of the lease —
+    // while HOLE 37's bare scalar (the byte-twin minus the wrapper) folds
+    // the very same path verbatim. The wrapper bytes alone discriminate.
+    const jsonTransport = parseAgentTomlReceipt(writerReceipt('"[\\"test/a16-x.test.ts\\"]"'));
+    expect(jsonTransport.ok).toBe(true);
+    expect(jsonTransport.gift_status).toBe("NICE_SEAL");
+    expect(jsonTransport.leased_paths).toEqual(["[\\", 'test/a16-x.test.ts\\"]"']);
+    expect(jsonTransport.leased_paths).not.toContain("test/a16-x.test.ts");
+    const bareScalarTwin = parseAgentTomlReceipt(writerReceipt("test/a16-x.test.ts"));
+    expect(bareScalarTwin.ok).toBe(true);
+    expect(bareScalarTwin.leased_paths).toEqual(["test/a16-x.test.ts"]);
+
+    // (5) EVASION PIN (scan + fold surfaces) — consciously re-pinned to the
+    // post-fold truth (A16 crash-sled repair, 2026-12-11): the quote-prefixed
+    // corrupted claim still folds path-preserving (pollution bytes survive
+    // the fold) and stays mutually invisible with the exact claim of the
+    // SAME physical file — two lanes, one file, scan computes "disjoint" —
+    // while the exact-exact pair collides, so the comparator is alive and
+    // the SURVIVING blind spot is exactly the leading quote byte. The
+    // transported-array poacher's polarity flipped after the lease-lock
+    // aliasing fold widened: the pollution backslash re-enters the fold as
+    // a slash, promoting the polluted claim to a CHILD PATH under the real
+    // file's exact claim, and the prefix rule fires — the channel this
+    // battery pinned as scan-invisible at authoring time is scan-visible
+    // under the current fold law, the fail-closed direction; the red pin
+    // forced this re-pin per the battery's own consequence note, and the
+    // folded-shape witness below proves the overlap is the prefix rule on
+    // the aliased child, not a wildcard widening of either claim.
+    const ws = "/tmp/a16-cohort49-ws";
+    const cleanLane = normalizeWriteScope(ws, ["test/a16-x.test.ts"]);
+    const poacherLane = normalizeWriteScope(ws, unbalanced.leased_paths);
+    expect(poacherLane.length).toBe(2);
+    expect(anyScopeOverlaps(cleanLane, cleanLane)).toBe(true);
+    expect(anyScopeOverlaps(cleanLane, poacherLane)).toBe(false);
+    const jsonPoacher = normalizeWriteScope(ws, jsonTransport.leased_paths);
+    expect(jsonPoacher).toEqual(["[", "test/a16-x.test.ts/\"]\""]);
+    expect(anyScopeOverlaps(cleanLane, jsonPoacher)).toBe(true);
+
+    // (6) GHOST DEMOTION, value-internal channel (cohort 35's dual): a
+    // fenced block whose ONLY `lane_id =` trace rides INSIDE a quoted value
+    // qualifies through the raw-text filter, refuses at the kv gate as
+    // missing-key with lane UNKNOWN — and still occupies the last-wins slot,
+    // demoting an honest NICE_SEAL receipt to that refusal. Direction
+    // dependence pins the eviction: honest-last admits, honest-first is
+    // evicted. Distinct from cohort 35's comment-only ghost: no comment
+    // channel is involved, so comment-scanner hygiene repairs cannot touch it.
+    const honest = writerReceipt('["test/a16-x.test.ts"]');
+    const valueGhost =
+      "```toml\n" +
+      [
+        'agent_type = "test-author"',
+        'leased_paths = ["test/a16-x.test.ts"]',
+        'homomorphic_invariant = "inv"',
+        'blind_spot_checked = "replayed lane_id = A16 framing verbatim"',
+        "verification_cmd_rc = 0",
+        'gift_status = "NICE_SEAL"'
+      ].join("\n") +
+      "\n```";
+    const ghostEvictsHonest = parseAgentTomlReceipt(honest + "\n\n" + valueGhost);
+    expect(ghostEvictsHonest.ok).toBe(false);
+    expect(ghostEvictsHonest.lane_id).toBe("UNKNOWN");
+    expect(ghostEvictsHonest.reason).toBe("missing required TOML receipt key: lane_id");
+    const honestSurvivesGhost = parseAgentTomlReceipt(valueGhost + "\n\n" + honest);
+    expect(honestSurvivesGhost.ok).toBe(true);
+    expect(honestSurvivesGhost.lane_id).toBe("A16");
+
+    // (7) TWO-PASS NIGHT INVISIBILITY: the corrupted-claim writer receipt is
+    // a full NICE_SEAL at the admission surface, so a night over three
+    // honest skeptic receipts seals while the lease partition above is
+    // broken — the halt gate reads ok and gift_status, never the claims
+    // (cohort 30's law through the new byte channels).
+    const skeptic = (id: string): AgentTomlReceipt =>
+      parseAgentTomlReceipt(
+        "```toml\n" +
+          [
+            `lane_id = "${id}"`,
+            'agent_type = "skeptic"',
+            "leased_paths = []",
+            'homomorphic_invariant = "cohort 49 night-seal control"',
+            'blind_spot_checked = "claim corruption invisible at the halt gate"',
+            "verification_cmd_rc = 0",
+            'gift_status = "NICE_SEAL"'
+          ].join("\n") +
+          "\n```"
+      );
+    expect(
+      evaluateSilentNightClean(
+        { ok: true, projectionZeroByteDiff: true },
+        [skeptic("A18"), skeptic("A19"), skeptic("A20")],
+        []
+      )
+    ).toBe(true);
   });
 });
 

@@ -2220,6 +2220,12 @@ export async function executePowlWithTokenReplay(
         } else {
           haltedOnFailure = true;
           restoreReservedTokens();
+          // refusalCode is reserved for TERMINAL refusals (RETRY_BUDGET_EXHAUSTED /
+          // DIRTY_TIMEOUT_REFUSED / ROLLBACK_FAILED). A non-exhausted step failure stays
+          // undefined here: runAutonomicLoop's per-signature cycle budgets (F12) own the
+          // halt decision, and distinct failure signatures must retain separate budgets.
+          // The halt is never silent — standing REFUSED + the typed transition_refused
+          // event below carry the machine-readable reason and signature.
           artObj.attributes.push({ name: "standing", value: "REFUSED", time: new Date().toISOString() });
           const refusedSignature =
             res?.errorSignature && res.errorSignature.trim().length > 0
