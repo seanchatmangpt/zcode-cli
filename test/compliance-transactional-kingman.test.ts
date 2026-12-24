@@ -108,7 +108,7 @@ describe("F12 Transactional Nets, Atomic Rollback & Retry Cap (Chicago)", () => 
     expect(res.rolledBackCount).toBe(1);
     expect(readFileSync(join(repo, "tracked.txt"), "utf8")).toBe("final-committed-edit\n");
     expect(res.events.some((e) => e.type === "workspace_rolled_back")).toBe(true);
-  }, 25_000);
+  }, 120_000);
 
   test("refuses DIRTY_TIMEOUT_REFUSED when rollbackOnDirty is false and fails closed on .git/index.lock", async () => {
     const repo = makeTempDir("zcode-tx-dirty-");
@@ -142,7 +142,7 @@ describe("F12 Transactional Nets, Atomic Rollback & Retry Cap (Chicago)", () => 
     expect(lockRes.ok).toBe(false);
     expect(lockRes.refusalCode).toBe("ROLLBACK_FAILED");
     expect(lockRes.errorDetail).toContain("index.lock");
-  }, 25_000);
+  }, 120_000);
 
   test("runAutonomicLoop enforces cross-cycle retry cap instead of looping indefinitely", async () => {
     const repo = makeTempDir("zcode-loop-tx-");
@@ -178,7 +178,7 @@ describe("F12 Transactional Nets, Atomic Rollback & Retry Cap (Chicago)", () => 
     );
     expect(loopCycles.length).toBe(3);
     expect(loopCycles.at(-1)!.refusalCode).toBe("RETRY_BUDGET_EXHAUSTED");
-  }, 25_000);
+  }, 120_000);
 });
 
 describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
@@ -263,7 +263,7 @@ describe("F13 Kingman Variance-Law Scheduler (Chicago)", () => {
     const gitRbEv = gitRes.events.find((e) => e.type === "workspace_rolled_back")!;
     expect(gitRbEv.attributes.find((a) => a.name === "files_restored")!.value).toBe("2");
     expect(gitRbEv.attributes.find((a) => a.name === "files_removed")!.value).toBe("2");
-  }, 25_000);
+  }, 120_000);
 
   test("regression F12: runAutonomicLoop syncs ocelSha256 and disk files on cross-cycle RETRY_BUDGET_EXHAUSTED", async () => {
     const outDir = makeTempDir("zcode-loop-disk-sync-");

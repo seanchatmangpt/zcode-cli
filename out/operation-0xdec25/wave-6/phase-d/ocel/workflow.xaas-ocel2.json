@@ -51,6 +51,9 @@
       "name": "cure_obligation_discharged"
     },
     {
+      "name": "cure_discharge_unwitnessed"
+    },
+    {
       "name": "cure_obligation_unsettled"
     }
   ],
@@ -59,24 +62,16 @@
       "id": "wf:operation-0xdec25-wave-6",
       "type": "Workflow",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       }
     },
     {
       "id": "art:A18",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-6",
           "qualifier": "part_of"
@@ -87,7 +82,7 @@
       "id": "art:A19",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
         {
@@ -100,7 +95,7 @@
       "id": "art:A20",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "RUNNING"
       },
       "relationships": [
         {
@@ -114,7 +109,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-11T19:35:30.249Z",
+      "time": "2026-12-20T10:43:34.155Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
         "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
@@ -134,7 +129,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-11T19:35:30.252Z",
+      "time": "2026-12-20T10:43:34.158Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
         "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
@@ -154,7 +149,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-11T19:35:30.253Z",
+      "time": "2026-12-20T10:43:34.161Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
         "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
@@ -173,16 +168,31 @@
     },
     {
       "id": "e_00004",
-      "type": "transition_completed",
-      "time": "2026-12-11T19:39:55.497Z",
+      "type": "wip_backoff",
+      "time": "2026-12-20T10:46:56.467Z",
+      "attributes": {
+        "transition": "__powl_t_act_A20_13",
+        "old_wip": "4",
+        "new_wip": "2",
+        "reason": "transport_timeout_md",
+        "signature": "A20:transport_backpressure"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-6",
+          "qualifier": "workflow"
+        }
+      ]
+    },
+    {
+      "id": "e_00005",
+      "type": "transition_refused",
+      "time": "2026-12-20T10:48:35.459Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
-        "service_ms": "265241",
-        "wip": "4",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0000",
-        "rho": "22103.4167",
-        "lambda_alive": "0.0000"
+        "reason": "(node:83405) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 400ab9ff-d17a-4dcf-b3d2-82c304f02f39)",
+        "signature": "(node:83405) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 400ab9ff-d17a-4dcf-b3d2-82c304f02f39)",
+        "detail": "(node:83405) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 400ab9ff-d17a-4dcf-b3d2-82c304f02f39)"
       },
       "relationships": [
         {
@@ -191,60 +201,19 @@
         },
         {
           "objectId": "art:A19",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00005",
-      "type": "transition_completed",
-      "time": "2026-12-11T19:40:18.918Z",
-      "attributes": {
-        "transition": "__powl_t_act_A20_13",
-        "service_ms": "288665",
-        "wip": "4",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0036",
-        "rho": "34619.1250",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A20",
-          "qualifier": "verifies"
+          "qualifier": "blocks"
         }
       ]
     },
     {
       "id": "e_00006",
-      "type": "wip_backoff",
-      "time": "2026-12-11T19:40:38.294Z",
+      "type": "transition_refused",
+      "time": "2026-12-20T10:48:35.574Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
-        "old_wip": "4",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A18:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00007",
-      "type": "transition_fired",
-      "time": "2026-12-11T19:40:43.295Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
-        "wip": "2"
+        "reason": "(node:83404) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: b01d43c9-2969-471f-a40e-2da2d2ac16ce)",
+        "signature": "(node:83404) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: b01d43c9-2969-471f-a40e-2da2d2ac16ce)",
+        "detail": "(node:83404) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: b01d43c9-2969-471f-a40e-2da2d2ac16ce)"
       },
       "relationships": [
         {
@@ -253,69 +222,7 @@
         },
         {
           "objectId": "art:A18",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00008",
-      "type": "wip_backoff",
-      "time": "2026-12-11T19:45:44.953Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "old_wip": "2",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A18:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
-      "type": "transition_fired",
-      "time": "2026-12-11T19:45:54.957Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A18",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00010",
-      "type": "transition_completed",
-      "time": "2026-12-11T19:49:30.155Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "service_ms": "215195",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.0214",
-        "rho": "2.4677",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-6",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A18",
-          "qualifier": "verifies"
+          "qualifier": "blocks"
         }
       ]
     }

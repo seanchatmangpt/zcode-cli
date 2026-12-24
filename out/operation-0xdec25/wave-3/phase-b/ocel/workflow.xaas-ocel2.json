@@ -51,6 +51,9 @@
       "name": "cure_obligation_discharged"
     },
     {
+      "name": "cure_discharge_unwitnessed"
+    },
+    {
       "name": "cure_obligation_unsettled"
     }
   ],
@@ -85,30 +88,6 @@
         {
           "objectId": "wf:operation-0xdec25-wave-3",
           "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
         }
       ]
     },
@@ -116,13 +95,9 @@
       "id": "art:A16",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-3",
           "qualifier": "part_of"
@@ -147,7 +122,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-11T22:10:41.294Z",
+      "time": "2026-12-21T17:13:35.805Z",
       "attributes": {
         "transition": "__powl_t_act_A07_7",
         "label": "[ggen-author] WAFER ELF A07 (KINGMAN & AIMD GEOMETRY)",
@@ -167,7 +142,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-11T22:10:41.298Z",
+      "time": "2026-12-21T17:13:35.811Z",
       "attributes": {
         "transition": "__powl_t_act_A15_10",
         "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
@@ -187,7 +162,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-11T22:10:41.301Z",
+      "time": "2026-12-21T17:13:35.816Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
@@ -207,7 +182,7 @@
     {
       "id": "e_00004",
       "type": "transition_fired",
-      "time": "2026-12-11T22:10:41.303Z",
+      "time": "2026-12-21T17:13:35.819Z",
       "attributes": {
         "transition": "__powl_t_act_A17_16",
         "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
@@ -227,14 +202,38 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-11T22:12:31.185Z",
+      "time": "2026-12-21T17:16:04.478Z",
+      "attributes": {
+        "transition": "__powl_t_act_A07_7",
+        "service_ms": "148672",
+        "wip": "5",
+        "aimd_reason": "clean_completion_ai",
+        "cs2": "0.0000",
+        "rho": "0.4545",
+        "lambda_alive": "0.0151"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-3",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A07",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_completed",
+      "time": "2026-12-21T17:17:03.111Z",
       "attributes": {
         "transition": "__powl_t_act_A17_16",
-        "service_ms": "109881",
-        "wip": "4",
+        "service_ms": "207292",
+        "wip": "5",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0000",
-        "rho": "13735.1250",
+        "cs2": "0.0542",
+        "rho": "11865.4667",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -249,111 +248,14 @@
       ]
     },
     {
-      "id": "e_00006",
-      "type": "transition_completed",
-      "time": "2026-12-11T22:13:39.808Z",
-      "attributes": {
-        "transition": "__powl_t_act_A07_7",
-        "service_ms": "178510",
-        "wip": "4",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.1133",
-        "rho": "1.0507",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A07",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
       "id": "e_00007",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:15:42.363Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "4",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00008",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:15:42.387Z",
+      "type": "transition_refused",
+      "time": "2026-12-21T17:18:36.736Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
-        "old_wip": "2",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:15:47.364Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00010",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:20:47.674Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00011",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:20:47.675Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "1"
+        "reason": "(node:44628) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 1e183ad4-77db-4275-9e5b-8f2b3efa08f4)",
+        "signature": "(node:44628) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 1e183ad4-77db-4275-9e5b-8f2b3efa08f4)",
+        "detail": "(node:44628) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 1e183ad4-77db-4275-9e5b-8f2b3efa08f4)"
       },
       "relationships": [
         {
@@ -362,235 +264,19 @@
         },
         {
           "objectId": "art:A16",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00012",
-      "type": "transition_completed",
-      "time": "2026-12-11T22:25:35.424Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "service_ms": "287749",
-        "wip": "1",
-        "aimd_reason": "saturated_hold",
-        "cs2": "0.2182",
-        "rho": "1.5616",
-        "lambda_alive": "0.0000"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00013",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:25:35.424Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00014",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:30:38.625Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00015",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:30:58.647Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00016",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:36:01.038Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00017",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:36:31.039Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00018",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:41:34.613Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00019",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:42:04.616Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00020",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:47:05.175Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00021",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:47:35.362Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00022",
-      "type": "retry_budget_exhausted",
-      "time": "2026-12-11T22:52:38.084Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "signature": "A15:transport_backpressure",
-        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A15:transport_backpressure\" (7 > cap 6)"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-3",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
           "qualifier": "blocks"
         }
       ]
     },
     {
-      "id": "e_00023",
+      "id": "e_00008",
       "type": "transition_refused",
-      "time": "2026-12-11T22:52:38.084Z",
+      "time": "2026-12-21T17:18:36.764Z",
       "attributes": {
         "transition": "__powl_t_act_A15_10",
-        "reason": "RETRY_BUDGET_EXHAUSTED",
-        "signature": "A15:transport_backpressure",
-        "detail": "RETRY_BUDGET_EXHAUSTED: Remediation retry budget exhausted for signature \"A15:transport_backpressure\" (7 > cap 6)"
+        "reason": "(node:44627) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 24d2cfd2-0063-4365-b773-120f0e2f4881)",
+        "signature": "(node:44627) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 24d2cfd2-0063-4365-b773-120f0e2f4881)",
+        "detail": "(node:44627) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 24d2cfd2-0063-4365-b773-120f0e2f4881)"
       },
       "relationships": [
         {

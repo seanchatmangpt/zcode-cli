@@ -881,7 +881,8 @@ export interface ConstructOutcome {
   outputTail: string;
   durationMs: number;
   spawnError?: string;
-  /** Heartbeat failures observed while the turn ran; surfaced, never dropped. */
+  /** Heartbeat failures observed by a construct override. Real-path turns record at the
+   * orchestrator's onHeartbeat (source of truth); the close-evidence union never drops either list. */
   heartbeatFailures?: string[];
   /** Receipt sealed by the OCEL tap when ZCODE_OCEL=1 (ZCODE-26922-06). */
   ocelReceiptPath?: string;
@@ -1083,13 +1084,16 @@ export async function runConstruct(
     child.stderr?.on("data", absorb);
 
     const heartbeat = setInterval(() => {
-      // Heartbeat failures are SURFACED (collected into the construct
-      // outcome and close evidence), never silently dropped.
+      // Failures are recorded exactly once, at the source of truth (the
+      // orchestrator's onHeartbeat), and surfaced on stderr here. This
+      // interval does NOT keep a second copy: the orchestrator unions
+      // construct.heartbeatFailures into close evidence, so a duplicate
+      // push here would double-count every failed beat (one physical
+      // failure -> two evidence rows, inflated heartbeat_failure_count).
       onHeartbeat().then(
         () => undefined,
         (error) => {
           const message = error instanceof Error ? error.message : String(error);
-          heartbeatFailures.push(`${new Date().toISOString()} ${message}`);
           console.error(`gall-work: heartbeat failed: ${message}`);
         }
       );
@@ -1133,7 +1137,12 @@ export async function runConstruct(
     };
 
     child.once("error", (error) => {
-      exit = { exitCode: null, signal: null, spawnError: error.message };
+      // Guard: a late 'error' (e.g. failed kill-signal delivery) must not
+      // clobber a naturally recorded 'exit' -- that would misclassify a
+      // completed turn as spawn_failed and seal a REFUSED receipt over live
+      // work. A real spawn failure fires 'error' while exit is unset, so
+      // this guard changes nothing on the failure path it exists for.
+      if (exit === undefined) exit = { exitCode: null, signal: null, spawnError: error.message };
       settle();
     });
     child.once("exit", (code, signal) => {
@@ -1577,6 +1586,13 @@ export async function runGallWork(
     ];
 
     if (construct.spawnError === undefined && cancelReason !== undefined) {
+      // A cancel reason is only outcome-authoritative when it actually stopped
+      // the turn. If the turn settled naturally (exit recorded, no kill
+      // signal), the reason landed on an already-finished epoch: fall through
+      // to the close stage so the verifier court judges the captured head
+      // instead of cancelling a completed turn.
+      const turnSettledNaturally = construct.exitCode !== null && construct.signal === null;
+      if (!turnSettledNaturally) {
       // -- cancelled (signal or internal deadline): close the lease typed, never orphan
       emitFalsifierRun({
         outcome: "refused",
@@ -1620,6 +1636,7 @@ export async function runGallWork(
           cleanup
         }
       };
+      }
     }
 
     if (construct.spawnError !== undefined) {

@@ -628,7 +628,13 @@ export function parseComplianceConfigToml(
       redactPii = true;
     } else if (rawFlag === "0" || rawFlag === "false") {
       redactPii = false;
-    } else if (rawFlag.length > 0) {
+    } else {
+      // Whitespace-only / empty values refuse too — same house convention as
+      // ZCODE_COMPLIANCE_DIR / ZCODE_OVERSEER_ID / ZCODE_COMPLIANCE_PROFILE. The
+      // prior `rawFlag.length > 0` guard silently IGNORED a defined-but-empty
+      // override (witnessed A06 audit 2026-12-18): an invalid operator input to a
+      // privacy guard fail-opened into the TOML/default value instead of a typed
+      // refusal — the silent-swallow class the env crosswalk elsewhere refuses.
       throw new ComplianceRefusalError(
         "INVALID_COMPLIANCE_CONFIG",
         `ZCODE_REDACT_PII must be 1|0|true|false, got '${env.ZCODE_REDACT_PII}'.`
@@ -643,7 +649,10 @@ export function parseComplianceConfigToml(
       complianceLogEnabled = true;
     } else if (rawLog === "0") {
       complianceLogEnabled = false;
-    } else if (rawLog.length > 0) {
+    } else {
+      // Empty/whitespace refuses — twin of the ZCODE_REDACT_PII closure (witnessed
+      // A06 audit 2026-12-18): a defined-but-unparseable Art. 12 logging override
+      // must never silently fall through to the profile default.
       throw new ComplianceRefusalError(
         "INVALID_COMPLIANCE_CONFIG",
         `ZCODE_COMPLIANCE_LOG must be 1 or 0, got '${env.ZCODE_COMPLIANCE_LOG}'.`

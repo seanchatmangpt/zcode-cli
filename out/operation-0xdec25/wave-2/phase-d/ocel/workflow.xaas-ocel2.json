@@ -51,6 +51,9 @@
       "name": "cure_obligation_discharged"
     },
     {
+      "name": "cure_discharge_unwitnessed"
+    },
+    {
       "name": "cure_obligation_unsettled"
     }
   ],
@@ -69,10 +72,6 @@
         "standing": "ALIVE"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-2",
           "qualifier": "part_of"
@@ -110,7 +109,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-11T22:01:34.538Z",
+      "time": "2026-12-21T17:09:06.852Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
         "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
@@ -130,7 +129,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-11T22:01:34.540Z",
+      "time": "2026-12-21T17:09:06.854Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
         "label": "[skeptic] KRAMPUS S3* A19 (DOCTRINE, ZERO-MOCK & COAL SCANNER)",
@@ -150,7 +149,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-11T22:01:34.541Z",
+      "time": "2026-12-21T17:09:06.855Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
         "label": "[skeptic] KRAMPUS S3* A20 (IDEMPOTENCE & SEAM BIJECTIVITY)",
@@ -170,14 +169,14 @@
     {
       "id": "e_00004",
       "type": "transition_completed",
-      "time": "2026-12-11T22:04:08.927Z",
+      "time": "2026-12-21T17:11:18.963Z",
       "attributes": {
         "transition": "__powl_t_act_A19_10",
-        "service_ms": "154386",
+        "service_ms": "132109",
         "wip": "4",
         "aimd_reason": "saturated_hold",
         "cs2": "0.0000",
-        "rho": "19298.2500",
+        "rho": "16513.6250",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -194,14 +193,14 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-11T22:05:17.046Z",
+      "time": "2026-12-21T17:12:48.454Z",
       "attributes": {
         "transition": "__powl_t_act_A20_13",
-        "service_ms": "222503",
+        "service_ms": "221598",
         "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0653",
-        "rho": "23555.5625",
+        "cs2": "0.1280",
+        "rho": "29475.5833",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -217,53 +216,15 @@
     },
     {
       "id": "e_00006",
-      "type": "wip_backoff",
-      "time": "2026-12-11T22:06:35.028Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "old_wip": "4",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A18:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00007",
-      "type": "transition_fired",
-      "time": "2026-12-11T22:06:40.029Z",
-      "attributes": {
-        "transition": "__powl_t_act_A18_7",
-        "label": "[skeptic] KRAMPUS S3* A18 (PHYSICS, ABI & RECEIPT CONSERVATION)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-2",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A18",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00008",
       "type": "transition_completed",
-      "time": "2026-12-11T22:10:41.252Z",
+      "time": "2026-12-21T17:13:35.771Z",
       "attributes": {
         "transition": "__powl_t_act_A18_7",
-        "service_ms": "241222",
-        "wip": "2",
+        "service_ms": "268919",
+        "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.0492",
-        "rho": "1.0117",
+        "cs2": "0.1121",
+        "rho": "3.2894",
         "lambda_alive": "0.0000"
       },
       "relationships": [

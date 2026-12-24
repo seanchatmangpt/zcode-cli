@@ -14,6 +14,7 @@ import {
   validatePowlTree,
   type PowlNode
 } from "../src/powl-ocel-orchestrator.ts";
+import { normalizeWriteScope, scopesOverlap } from "../src/adapters/executors/lease-lock.ts";
 
 describe("POWL v2 -> Workflow Net -> Token-Based Replay & OCEL 2.0", () => {
   test("rejects cycles and irreflexive violations in nested PartialOrder", () => {
@@ -48,8 +49,28 @@ describe("POWL v2 -> Workflow Net -> Token-Based Replay & OCEL 2.0", () => {
     };
 
     const net = compilePowlToWorkflowNet(powl);
-    expect(net.sourcePlace).toBeTruthy();
-    expect(net.sinkPlace).toBeTruthy();
+    // A16 crash-sled hardening (was: two toBeTruthy() existence probes, which
+    // stay green on any truthy garbage — a renamed, swapped, or duplicated
+    // boundary place would pass them). Allocation law verified live 2026-12-12:
+    // the shared seq counter allocates the source place FIRST, then the sink,
+    // before any body place, so a fresh compile pins to deterministic ids.
+    expect(net.sourcePlace).toBe("p_source_1");
+    expect(net.sinkPlace).toBe("p_sink_2");
+    // WF-net structural preconditions the soundness checker itself refuses on
+    // (checkWfNetStructuralPreconditions): both boundary places exist in the
+    // net and are distinct (•i = ∅ / i == o are compile-time refusals there).
+    const placeIds = new Set(net.places.map((p) => p.id));
+    expect(placeIds.has(net.sourcePlace)).toBe(true);
+    expect(placeIds.has(net.sinkPlace)).toBe(true);
+    expect(net.sourcePlace).not.toBe(net.sinkPlace);
+    // Replay path actually flows through the pinned boundaries: some
+    // transition consumes from the source (pre, keyed by transition id →
+    // input places) and some transition produces into the sink (post →
+    // output places). A net with dangling boundary places would fail these.
+    const consumesSource = net.transitions.some((t) => net.pre.get(t.id)?.includes(net.sourcePlace));
+    const producesSink = net.transitions.some((t) => net.post.get(t.id)?.includes(net.sinkPlace));
+    expect(consumesSource).toBe(true);
+    expect(producesSink).toBe(true);
 
     const fired: string[] = [];
     const res = await executePowlWithTokenReplay(powl, async (t) => {
@@ -375,6 +396,83 @@ describe("A1 POWL AST soundness (transition-id namespace + write scopes)", () =>
       order: []
     };
     expect(() => validatePowlTree(readonlyFanout)).not.toThrow();
+  });
+
+  test("falsifier: defaultResolveOverlap is form-blind — equivalent-path spellings of ONE physical file pass the unordered disjointness court that the exact spelling refuses, while the lease-layer fold law (lease-lock, the runtime disjointness surface) overlaps every one of them; refusal side lives in the resolver, outside this lane's lease", () => {
+    // A16 crash-sled, probed live 2026-12-11. defaultResolveOverlap compares
+    // raw spellings (exact equality + a trailing-glob prefix approximation),
+    // so two unordered mutating activities claiming the same physical file
+    // under different path forms compile clean: no violation, no
+    // WRITE_SCOPE_CONFLICT. The lease layer that actually serializes runs the
+    // fold law (separator/dot-segment/glob-strip collapse) and maps each alias
+    // pair to one physical scope — the compile-time court and the runtime
+    // court disagree, and the runtime layer is the one that sees the
+    // collision. Each admit is pinned as it stands and flips red when the
+    // owning lane folds the resolver.
+    const poFor = (x: string, y: string, id: string) => {
+      const po: PowlNode = {
+        kind: "partial_order",
+        id,
+        children: [
+          { kind: "activity", id: "w1", label: "W1", objectType: "Artifact", targetFile: x },
+          { kind: "activity", id: "w2", label: "W2", objectType: "Artifact", targetFile: y }
+        ],
+        order: []
+      };
+      if (po.kind !== "partial_order") throw new Error("unreachable");
+      return po;
+    };
+    // Literal non-existent root keeps normalizeWriteScope in its deterministic
+    // literal-fold branch (no realpath dependence on the probe environment).
+    const leaseOverlaps = (x: string, y: string): boolean => {
+      const a = normalizeWriteScope("a16-alias-probe-ws", [x]);
+      const b = normalizeWriteScope("a16-alias-probe-ws", [y]);
+      return a.some((p) => b.some((q) => scopesOverlap(p, q)));
+    };
+
+    // (1) The alias family the resolver misses, one form per fold rule:
+    // "./" lead segment, doubled separator, interior dot segment, trailing
+    // separator (directory scope), and the `/**` globstar suffix (the
+    // resolver's arms match "/*" and "*" suffixes but not "/**").
+    const aliasForms: Array<[string, string]> = [
+      ["./src/a.ts", "src/a.ts"],
+      ["src//a.ts", "src/a.ts"],
+      ["src/./a.ts", "src/a.ts"],
+      ["src/", "src/a.ts"],
+      ["src/**", "src/a.ts"]
+    ];
+    for (const [x, y] of aliasForms) {
+      const po = poFor(x, y, `alias-${x}->${y}`);
+      expect(validateDisjointWriteScopes(po)).toHaveLength(0);
+      expect(() => validatePowlTree(po)).not.toThrow();
+      // Cross-surface discrimination: the runtime fold sees the collision the
+      // compile-time court just admitted.
+      expect(leaseOverlaps(x, y)).toBe(true);
+    }
+
+    // (2) The miss is exactly the unfolded alias class, not glob-blindness:
+    // the single-star arm fires, so the identical directory prefix with a
+    // "/*" suffix still conflicts.
+    const star = poFor("src/*", "src/a.ts", "alias-single-star");
+    expect(validateDisjointWriteScopes(star)).toHaveLength(1);
+    expect(() => validatePowlTree(star)).toThrow("WRITE_SCOPE_CONFLICT");
+
+    // (3) Case form: raw equality is case-sensitive, so the court always
+    // misses it; the lease layer folds case only on darwin/win32 (CASE_FOLD).
+    // Each side is asserted under its own platform law so the battery stays
+    // falsifiable everywhere and load-bearing where the fold is real.
+    const casePo = poFor("SRC/a.ts", "src/a.ts", "alias-case");
+    expect(validateDisjointWriteScopes(casePo)).toHaveLength(0);
+    if (process.platform === "darwin" || process.platform === "win32") {
+      expect(leaseOverlaps("SRC/a.ts", "src/a.ts")).toBe(true);
+    }
+
+    // (4) Negative control: the exact spelling conflicts on both surfaces —
+    // the admit direction above cannot be confused with universal blindness.
+    const exact = poFor("src/a.ts", "src/a.ts", "alias-exact");
+    expect(validateDisjointWriteScopes(exact)).toHaveLength(1);
+    expect(() => validatePowlTree(exact)).toThrow("WRITE_SCOPE_CONFLICT");
+    expect(leaseOverlaps("src/a.ts", "src/a.ts")).toBe(true);
   });
 });
 

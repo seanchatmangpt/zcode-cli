@@ -517,13 +517,19 @@ export function joinPathHasParentSegment(value: string): boolean {
  * (XAAS_EPOCH_ID), so URL punctuation and traversal separators are scrubbed
  * before they can escape ZCODE_OCEL_DIR — same hostile class as
  * sanitizeSessionFileId, minus the unknown fallback (the join builders refuse
- * empty epoch ids already, keeping the name deterministic). */
+ * empty epoch ids already, keeping the name deterministic). Length obeys the
+ * same law: past 180 cleaned chars the name suffixes a digest of the full
+ * cleaned id, so an oversized epoch seals under a bounded basename instead of
+ * crashing the write with ENAMETOOLONG, and two distinct long epochs sharing
+ * a prefix never collapse onto one sidecar (A13 audit 0xDEC25). */
 export function dualLogJoinBasename(epochId: string): string {
   const safe = epochId
     .replace(/[/\\?%*:|"<>#&=]+/g, "_")
     .replace(/_+/g, "_")
     .replace(/^_|_$/g, "");
-  return `gall-work-${safe}.join.json`;
+  if (safe.length <= 180) return `gall-work-${safe}.join.json`;
+  const digest = createHash("sha256").update(safe, "utf8").digest("hex").slice(0, 12);
+  return `gall-work-${safe.slice(0, 167)}-${digest}.join.json`;
 }
 
 /**
@@ -612,14 +618,31 @@ export function parseDualLogJoinManifest(raw: unknown): DualLogJoinManifest | un
   // segments, so a manifest carrying one is hostile log-injection, and
   // resolveDualLogJoinPaths consumers must never follow it.
   if (joinPathHasParentSegment(stream_ocel) || joinPathHasParentSegment(gall_ocel)) return undefined;
+  // Reader parity with the builder's redact-or-refuse law: a lease field that
+  // redaction had to rewrite is a manufactured husk, not a witnessed identity,
+  // and no writer can emit one (buildDualLogJoinManifest refuses instead) —
+  // so a husk on disk is hand-crafted and the manifest refuses rather than
+  // launder a manufactured join key into consumers (A13 audit 0xDEC25).
+  if (
+    work_order_iri !== sanitizeLeaseIdentityString(work_order_iri)
+    || epoch_id !== sanitizeLeaseIdentityString(epoch_id)
+  ) {
+    return undefined;
+  }
 
   let sessions: DualLogJoinManifest["sessions"];
   if (r.sessions !== undefined) {
     if (r.sessions === null || typeof r.sessions !== "object" || Array.isArray(r.sessions)) return undefined;
     const s = r.sessions as Record<string, unknown>;
-    const stream = typeof s.stream === "string" ? s.stream.trim() : undefined;
-    const gall = typeof s.gall === "string" ? s.gall.trim() : undefined;
-    if ((s.stream !== undefined && !stream) || (s.gall !== undefined && !gall)) return undefined;
+    const rawStream = typeof s.stream === "string" ? s.stream.trim() : undefined;
+    const rawGall = typeof s.gall === "string" ? s.gall.trim() : undefined;
+    if ((s.stream !== undefined && !rawStream) || (s.gall !== undefined && !rawGall)) return undefined;
+    // Session ids obey the same clean-from-start law as the writer's
+    // joinSessionId: a rewritten REDACTED husk drops per field (writer parity)
+    // instead of binding a manufactured join key; a present-but-empty string
+    // still refuses the whole manifest (also writer-impossible).
+    const stream = rawStream !== undefined ? joinSessionId(rawStream) : undefined;
+    const gall = rawGall !== undefined ? joinSessionId(rawGall) : undefined;
     if (stream || gall) {
       sessions = {
         ...(stream ? { stream } : {}),
@@ -753,13 +776,20 @@ export function sessionOf(record: unknown): string | undefined {
 /** Path-safe session file id: redacted session strings may still carry URL
  * punctuation (`/`, `?`, `#`) that would escape the OCEL output directory.
  * B4 pre-fix: a secret-bearing URL sessionId was used verbatim as the
- * `<session>.jsonocel` basename before redaction ran. */
+ * `<session>.jsonocel` basename before redaction ran. Truncation suffixes a
+ * digest of the full cleaned id: a bare slice let two distinct long session
+ * ids sharing a 180-char prefix collapse onto one basename and one
+ * receipt.session, silently overwriting the first seal's witness (A13
+ * falsifier 0xDEC25 — same collapse class as the join-sidecar epoch
+ * self-identification, guarded at the write edge here). */
 export function sanitizeSessionFileId(sessionId: string): string {
   const cleaned = sessionId
     .replace(/[/\\?%*:|"<>#&=]+/g, "_")
     .replace(/_+/g, "_")
     .replace(/^_|_$/g, "");
-  return (cleaned.slice(0, 180) || `unknown-${Date.now()}`);
+  if (cleaned.length <= 180) return cleaned || `unknown-${Date.now()}`;
+  const digest = createHash("sha256").update(cleaned, "utf8").digest("hex").slice(0, 12);
+  return `${cleaned.slice(0, 167)}-${digest}`;
 }
 
 /** Replaces credential-shaped values with REDACTED before they enter the event

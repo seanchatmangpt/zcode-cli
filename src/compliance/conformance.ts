@@ -1226,6 +1226,14 @@ function runAStarCore(
     }
   }
 
+  // worstCaseCost is the achievable log-everything + empty-model-replay upper bound, so
+  // fitness stays in [0,1] for every cost function admitted by the admissibility guard.
+  // Calibration invariant: "fitness === 1 iff zero-deviation trace" holds for syncCost = 0
+  // (the process-mining standard pinned by the courts). At nonzero syncCost — admissible up
+  // to the triangle boundary sync = log + model — a perfectly conforming trace scores
+  // fitness < 1 (witnessed: sync=2, log=model=1 on net a->b, trace [a,b]: optimal cost 4,
+  // worstCase 4, fitness 0, optimal=true). Optimality is unaffected for all admitted costs;
+  // only the perfect-trace-fitness reading of fitness is syncCost-dependent.
   const worstCaseCost = traceLen * logMoveCost + emptyModelCost;
   const fitness = worstCaseCost === 0 ? 1 : Math.max(0, Math.min(1, 1 - goalCost / worstCaseCost));
   const precision = computeSingleTracePrecision(net, internalMoves, maxTokensPerPlace);

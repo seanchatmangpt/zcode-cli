@@ -180,19 +180,29 @@ export class KingmanScheduler {
     const finiteWip = Number.isFinite(this.wip)
       ? Math.max(1, this.wip)
       : Math.max(1, this.peakEquilibriumWip || 1);
-    const finiteMax = Number.isFinite(this.maxWip)
-      ? Math.max(2, this.maxWip)
-      : Math.max(2, finiteWip * 2 + 1);
-    // Zero-arrival-evidence fallback must never synthesize a congestion signal:
-    // rho is clamped strictly below 0.5. The unbounded branch (finiteWip*2+1)
-    // guarantees that structurally; the bounded branch hits finiteWip/finiteMax
-    // = 0.5 exactly (maxWip<=2) up to 1.0 at full cap (wip == maxWip), so the
-    // clamp enforces the invariant: no inter-arrival evidence => no congestion
-    // signal, no false saturated=true.
+    // Zero-arrival-evidence fallback must never synthesize a congestion signal.
+    // The honest assumption with no inter-arrival samples is "strictly below
+    // half utilized" (one third at finiteWip = 1, approaching one half from
+    // below as finiteWip grows), expressed structurally:
+    // finiteWip / (finiteWip * 2 + 1) < 0.5
+    // for every finiteWip >= 1, in BOTH the bounded and unbounded maxWip cases
+    // (dividing by maxWip instead reaches 0.5 at maxWip<=2 and 1.0 at full cap,
+    // i.e. a congestion signal fabricated from zero evidence). The IEEE-754
+    // guard pins by INPUT domain, never by output clamp: 2*finiteWip + 1 is
+    // exact only while 2w+1 <= 2^53, i.e. finiteWip <= 2^52 - 1 (above that the
+    // addend rounds away and the quotient would land exactly on 0.5), so such
+    // inputs are pinned to the largest double below 0.5. An output clamp
+    // (Math.min(quotient, 0.5-ulp)) is forbidden here: it would mask a
+    // structural regression of the denominator (e.g. 2w instead of 2w+1,
+    // yielding exactly 0.5) back into a passing value and silently defeat the
+    // equal-ts rho court. Evidence-based rho (mean service over mean
+    // inter-arrival per in-flight unit) is untouched.
     const rho =
       arrStats.count >= 1 && arrStats.meanMs > 0
         ? meanSvc / (arrStats.meanMs * finiteWip)
-        : Math.min(0.49, finiteWip / finiteMax);
+        : finiteWip <= 4503599627370495
+          ? finiteWip / (finiteWip * 2 + 1)
+          : 0.49999999999999994;
     return computeKingmanQueueEstimate(
       rho,
       ca2,

@@ -419,6 +419,123 @@ describe("Chicago Gall foundry loop (zero-mock)", () => {
     expect(hits).toContain(`src/clock.ts:new Date(`);
   });
 
+  test("A11-F14: wall-clock gate catches chrono/time-crate bare-import forms (Utc::now / Local::now / OffsetDateTime::now_utc)", () => {
+    const root = mkdtempSync(join(tmpdir(), "chicago-clock-chrono-"));
+    mkdirSync(join(root, "src"), { recursive: true });
+    // The needle "chrono::Utc::now" requires the crate path — `use chrono::Utc;`
+    // + the bare call carries zero needle substrings and evaluated the live
+    // wall-clock with 0 hits pre-fix (witnessed A11 audit 2026-12-14,
+    // OPERATION 0xDEC25 wave 1). All four bare forms must hit.
+    writeFileSync(
+      join(root, "src", "clock.rs"),
+      "use chrono::Utc;\n" +
+        "use chrono::Local;\n" +
+        "use time::OffsetDateTime;\n" +
+        "pub fn stamp() {\n" +
+        "    let a = Utc::now();\n" +
+        "    let b = Local::now();\n" +
+        "    let c = OffsetDateTime::now_utc();\n" +
+        "    let d = OffsetDateTime::now_local();\n" +
+        "    let _ = (a, b, c, d);\n" +
+        "}\n"
+    );
+    const hits = findDomainWallClock(root, DEFAULT_FORBID_DOMAIN_WALL_CLOCK);
+    expect(hits).toContain("src/clock.rs:chrono::Utc::now");
+    expect(hits).toContain("src/clock.rs:Local::now");
+    expect(hits).toContain("src/clock.rs:OffsetDateTime::now_utc");
+
+    // Dedupe law: the full-path needle form reports once — needle and tripwire
+    // sibling share the label.
+    writeFileSync(join(root, "src", "full.rs"), "let t = chrono::Utc::now();\n");
+    const fullHits = findDomainWallClock(root, DEFAULT_FORBID_DOMAIN_WALL_CLOCK);
+    expect(fullHits.filter((h) => h === "src/full.rs:chrono::Utc::now")).toHaveLength(1);
+
+    // Boundary FP control: a domain type whose name merely ends in the API
+    // token carries no word boundary and must not fire.
+    writeFileSync(
+      join(root, "src", "ctrl.rs"),
+      "struct MyUtc;\nstruct MyLocal;\nimpl MyUtc { fn now() -> i32 { 0 } }\nlet _ = (MyUtc::now(), MyLocal::now());\n"
+    );
+    expect(findDomainWallClock(root, DEFAULT_FORBID_DOMAIN_WALL_CLOCK).filter((h) => h.startsWith("src/ctrl.rs"))).toEqual([]);
+  });
+
+  test("pack.toml [pack] table redefinition refuses (invalid TOML cannot ride the minimal schema)", async () => {
+    const root = mkdtempSync(join(tmpdir(), "chicago-dup-pack-"));
+    const packDir = join(root, "packs", "demo");
+    mkdirSync(packDir, { recursive: true });
+    const court = new MarketplaceCourtAdapter({
+      packDirs: [packDir],
+      requireDoubleCapsuleCheck: false
+    });
+
+    // 1. Required keys split across two [pack] headers: tomllib refuses the
+    //    redefinition ("Cannot declare ('pack',) twice"); the union-scan
+    //    previously merged both blocks and scored ok:true — a qualification
+    //    stamp on a subject the owning TOML parser cannot parse (witnessed A11
+    //    audit 2026-12-14, OPERATION 0xDEC25 wave 1).
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[pack]\nname = "demo"\n[other]\nx = 1\n[pack]\nversion = "0.1.0"\n'
+    );
+    const dup = await court.verifyPostTransition(root);
+    expect(dup.exitCode).toBe(1);
+    expect(dup.standing).toBe("REFUSED");
+    expect(dup.diagnostics.join("\n")).toContain("redefines table [pack]");
+
+    // 2. Repeated [[pack]] array-of-tables is valid TOML — stays lawful.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[[pack]]\nname = "demo"\nversion = "0.1.0"\ndescription = "a"\n[[pack]]\nname = "demo2"\nversion = "0.2.0"\n'
+    );
+    const arrayForm = await court.verifyPostTransition(root);
+    expect(arrayForm.exitCode).toBe(0);
+    expect(arrayForm.standing).toBe("ALIVE");
+
+    // 3. Plain-after-array mix is invalid TOML in the other direction → refuse.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[[pack]]\nname = "demo"\nversion = "0.1.0"\n[pack]\nversion = "0.2.0"\n'
+    );
+    const mixed = await court.verifyPostTransition(root);
+    expect(mixed.exitCode).toBe(1);
+    expect(mixed.standing).toBe("REFUSED");
+
+    // 4. Control: single [pack] with required keys still qualifies (no FP).
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[pack]\nname = "demo"\nversion = "0.1.0"\ndescription = "ok"\n'
+    );
+    const ctrl = await court.verifyPostTransition(root);
+    expect(ctrl.exitCode).toBe(0);
+    expect(ctrl.standing).toBe("ALIVE");
+
+    // 5. Required keys split across [[pack]] array elements: valid TOML
+    //    (tomllib: two array elements), but the owning parse yields NO element
+    //    carrying both required keys — the union-scan previously accumulated
+    //    `found` across elements and scored ok:true (witnessed A11 falsifier
+    //    2026-12-15, OPERATION 0xDEC25 wave 1; the array/array survivor of the
+    //    same union-merge class case 1 refuses for plain/plain).
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[[pack]]\nname = "demo"\n[[pack]]\nversion = "0.1.0"\n'
+    );
+    const splitArray = await court.verifyPostTransition(root);
+    expect(splitArray.exitCode).toBe(1);
+    expect(splitArray.standing).toBe("REFUSED");
+    expect(splitArray.diagnostics.join("\n")).toContain("cannot union across array elements");
+
+    // 6. Empty first element before a complete second: element 0 carries no
+    //    keys — the boundary check refuses it, it never rides element 1's
+    //    completeness.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[[pack]]\n[[pack]]\nname = "demo"\nversion = "0.1.0"\n'
+    );
+    const emptyFirst = await court.verifyPostTransition(root);
+    expect(emptyFirst.exitCode).toBe(1);
+    expect(emptyFirst.standing).toBe("REFUSED");
+  });
+
   test("private-namespace scan refuses scheme-relative IRIs (<//host/…>) — authority override without @base", () => {
     const packDir = mkdtempSync(join(tmpdir(), "chicago-netpath-"));
     const ontDir = join(packDir, "ontology");
@@ -456,5 +573,121 @@ describe("Chicago Gall foundry loop (zero-mock)", () => {
       "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n<#Widget> a <Widget> .\n"
     );
     expect(structuralPrivateNamespaceScan(localPack, rqPath).status).toBe(0);
+  });
+
+  test("A11-F13: capsule double-run refuses a silent-success cmd (empty stdout = no proof payload)", async () => {
+    // Real execution, zero mock: `python3 -c "import sys; sys.exit(0)"` exits 0
+    // on both runs with EMPTY stdout — pre-fix it scored ALIVE/ALIVE via
+    // sha256("") == sha256(""): the same fabrication class as the ["true"]
+    // noop, which the shape-refusal (isNoopCleanRoomCmd) only partially killed.
+    const court = new MarketplaceCourtAdapter({
+      marketplaceCheckCmd: ["python3", "-c", "import sys; sys.exit(0)"],
+      requireDoubleCapsuleCheck: true
+    });
+    const v = await court.verifyPostTransition(mkdtempSync(join(tmpdir(), "chicago-capsule-silent-")));
+    expect(v.exitCode).toBe(1);
+    expect(v.standing).toBe("REFUSED");
+    // No digest is stamped over the fabricated empty-payload pair — only the
+    // typed refusal marker (evidence honestly absent, not faked).
+    expect(v.artifactDigests["capsule_check"]).toBe("refused:no-payload");
+    expect(v.artifactDigests["capsule_check_1"]).toBeUndefined();
+    expect(v.artifactDigests["capsule_check_2"]).toBeUndefined();
+    expect(v.diagnostics.join("\n")).toContain("no stdout proof payload");
+
+    // Admit-case control would pass pre-fix too: a payload-carrying real cmd
+    // still qualifies with matching digests (no over-refusal regression).
+    const loud = new MarketplaceCourtAdapter({
+      marketplaceCheckCmd: ["python3", "-c", "print('capsule-payload')"],
+      requireDoubleCapsuleCheck: true
+    });
+    const lv = await loud.verifyPostTransition(mkdtempSync(join(tmpdir(), "chicago-capsule-loud-")));
+    expect(lv.exitCode).toBe(0);
+    expect(lv.standing).toBe("ALIVE");
+    expect(lv.artifactDigests["capsule_check_1"]).toBe(lv.artifactDigests["capsule_check_2"]);
+  });
+
+  test("A11-F15: pack.toml quoted-']' [pack.*] sub-table key refuses (header regex cannot cross ']' — segment parser fix)", async () => {
+    // Valid TOML: `["pack.evil]x"]` declares a real [pack.*] sub-table (quoted
+    // segment containing `]`), whose keys must sit inside the allowed-set lock.
+    // The legacy `[^\]]*?` header regex parsed the header as null and the keys
+    // below were silently skipped → ok:true on a subject the owning TOML parser
+    // creates WITH a forbidden key — the same quoted-key evasion class the
+    // 2026-12-13 `#` falsifier guarded, surviving via `]` (witnessed A11
+    // falsifier 2026-12-15, OPERATION 0xDEC25 wave 1).
+    const root = mkdtempSync(join(tmpdir(), "chicago-bracket-pack-"));
+    const packDir = join(root, "packs", "demo");
+    mkdirSync(packDir, { recursive: true });
+    const court = new MarketplaceCourtAdapter({
+      packDirs: [packDir],
+      requireDoubleCapsuleCheck: false
+    });
+
+    // 1. Plain [pack] + quoted-']' [pack.*] sub-table smuggling a forbidden key.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[pack]\nname = "demo"\nversion = "0.1.0"\n["pack.evil]x"]\nevil = "true"\n'
+    );
+    const smuggle = await court.verifyPostTransition(root);
+    expect(smuggle.exitCode).toBe(1);
+    expect(smuggle.standing).toBe("REFUSED");
+    expect(smuggle.diagnostics.join("\n")).toContain('forbids key "evil"');
+
+    // 2. Array-of-tables form: [["pack.evil]x"]] must refuse identically.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[[pack]]\nname = "demo"\nversion = "0.1.0"\n[["pack.evil]x"]]\nevil = "true"\n'
+    );
+    const smuggleArray = await court.verifyPostTransition(root);
+    expect(smuggleArray.exitCode).toBe(1);
+    expect(smuggleArray.standing).toBe("REFUSED");
+
+    // 3. FP control: lawful [pack.*] sub-table with an allowed key still qualifies.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[pack]\nname = "demo"\nversion = "0.1.0"\ndescription = "ok"\n[pack.sub]\nname = "sub-name"\n'
+    );
+    const lawfulSub = await court.verifyPostTransition(root);
+    expect(lawfulSub.exitCode).toBe(0);
+    expect(lawfulSub.standing).toBe("ALIVE");
+
+    // 4. FP control: multi-line nested array in a NON-pack table (valid TOML,
+    //    continuation lines start with "[") must not read as a header — stays
+    //    lawful under the segment parser exactly as under the regex form.
+    writeFileSync(
+      join(packDir, "pack.toml"),
+      '[context]\nmatrix = [\n  [1, 2],\n  [3, 4]\n]\n[pack]\nname = "d"\nversion = "1"\n'
+    );
+    const nestedArray = await court.verifyPostTransition(root);
+    expect(nestedArray.exitCode).toBe(0);
+    expect(nestedArray.standing).toBe("ALIVE");
+  });
+
+  test("A11-F16: ggen.toml quoted-']' packs.* header refuses FM-CONFIG-101 (consumer scan parse parity)", async () => {
+    // Valid TOML: `[ "packs" . "x]y" ]` declares a top-level packs table (real
+    // packs.* header) — the legacy null-header parse left it unflagged and
+    // scored 0/ALIVE over the FM-CONFIG-101 violation (witnessed A11 falsifier
+    // 2026-12-15, OPERATION 0xDEC25 wave 1; same root cause as A11-F15).
+    const root = mkdtempSync(join(tmpdir(), "chicago-bracket-ggen-"));
+    const packDir = join(root, "packs", "demo");
+    mkdirSync(packDir, { recursive: true });
+    writeFileSync(join(packDir, "pack.toml"), '[pack]\nname = "demo"\nversion = "0.1.0"\n');
+
+    // 1. Quoted-']' packs header + local-path contract key must refuse.
+    writeFileSync(join(root, "ggen.toml"), '[ "packs" . "x]y" ]\nlocal = "../packs"\n');
+    const court = new MarketplaceCourtAdapter({
+      packDirs: [packDir],
+      requireDoubleCapsuleCheck: false
+    });
+    const smuggle = await court.verifyPostTransition(root);
+    expect(smuggle.exitCode).toBe(1);
+    expect(smuggle.standing).toBe("REFUSED");
+    expect(smuggle.diagnostics.join("\n")).toContain("FM-CONFIG-101");
+
+    // 2. FP control: lawful dotted key under [tool] stays ALIVE (parse upgrade
+    //    must not over-refuse the recorded lawful form).
+    writeFileSync(join(root, "ggen.toml"), "[tool]\npacks.local = 1\n");
+    const lawful = await court.verifyPostTransition(root);
+    expect(lawful.exitCode).toBe(0);
+    expect(lawful.standing).toBe("ALIVE");
   });
 });

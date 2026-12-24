@@ -84,12 +84,20 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
   private powlRootId = "sjira-frontier";
 
   constructor(opts: SjiraIoAdapterOptions) {
-    this.opts = {
-      enforceMinGgenAncestor: true,
-      minGgenAncestor: MIN_GGEN_HANDS_FREE_ANCESTOR,
-      forbidTtyPrompts: true,
-      ...opts
+    // Fail-closed option pinning (witnessed A11 audit 2026-12-13, same class as
+    // MarketplaceCourtAdapter 2026-12-11 / IgniterSyncCourtAdapter 2026-12-12):
+    // an explicit-undefined key (`{ forbidTtyPrompts: cfg?.flag }` with config
+    // absent) rides the naive spread over the defaults and silently disables
+    // the hands-free floor — enforceMinGgenAncestor drops the checkout-floor
+    // check, forbidTtyPrompts drops the interactive-argv guard. Defaults are
+    // normalized from opts (`!== false` / `??`) and re-applied AFTER the
+    // spread; defined opt-outs (`false`, a custom ancestor) stay honored.
+    const pinned = {
+      enforceMinGgenAncestor: opts.enforceMinGgenAncestor !== false,
+      minGgenAncestor: opts.minGgenAncestor ?? MIN_GGEN_HANDS_FREE_ANCESTOR,
+      forbidTtyPrompts: opts.forbidTtyPrompts !== false
     };
+    this.opts = { ...opts, ...pinned };
     const env = opts.env ?? sjiraEnvFromProcess();
     this.paths = resolveSjiraPaths(env, {
       cwd: opts.cwd,
@@ -194,12 +202,18 @@ export class SjiraWorkOrderSource implements WorkOrderSourceAdapter {
           : standing === "UNKNOWN"
             ? "UNVERIFIED"
             : "REFUSED";
+      // receiptBody binds every field the entry carries (same shape as
+      // emitSjiraLedgerEntry): a capped digest that omitted baseSha/ocelSha256
+      // did not cover its own carried fields, so two capped rows differing only
+      // in ocel evidence hashed identical (witnessed A11 audit 2026-12-11).
       const receiptBody = {
         workOrderId: candidate.id,
         outcome,
         standing,
         cycleId,
-        detail: receipt.detail ?? null
+        detail: receipt.detail ?? null,
+        baseSha: candidate.baseSha ?? null,
+        ocelSha256: receipt.ocelSha256 ?? null
       };
       entry = {
         ts: new Date().toISOString(),
@@ -275,13 +289,50 @@ export function assertNoInteractiveFrontierArgs(args: readonly string[]): void {
     // it as unknown today, but this guard is the fail-closed argv line — it must
     // not depend on downstream parser behavior).
     const lower = a.toLowerCase();
+    // Multi-dash tokens (`---yes`, `---authority=1`) carry yes/authority intent
+    // in the same visual form as the banned flags, yet every layer below passed
+    // them: the banned check is exact/`=`-form, the long-prefix law relates
+    // `--`-prefixed names by prefix (a 3-dash name is a prefix-extension of
+    // nothing — `"--yes".startsWith("---yes")` and `"---yes".startsWith("--yes")`
+    // are both false), and the cluster regex rejects the second dash (witnessed
+    // A11 audit 2026-12-14, OPERATION 0xDEC25 wave 1). The guard's own law —
+    // it must not depend on downstream parser behavior (clap unknown-arg error)
+    // — bans the shape outright: 0–2 leading dashes covers every lawful token
+    // (bare `-`, the `--` separator, flags), 3+ refuses fail-closed.
+    if (/^-{3,}/.test(a)) {
+      throw new SjiraAdapterError(
+        "FRONTIER_FAILED",
+        `interactive/authority flag forbidden in hands-free frontier: ${a}`,
+        2
+      );
+    }
     const banned = [...BANNED_FRONTIER_ARGS].some((b) => lower === b || lower.startsWith(`${b}=`));
     // Short-flag clusters parse as bundled booleans (clap: `-fy` ≡ `-f -y`), so a
     // pure single-dash cluster containing the yes-letter carries the same intent as
     // the bare flag — refused fail-closed (internal dashes like `--dry-run` are not
     // a cluster; a `-sync`-style false positive refuses, never admits).
-    const clusterYes = /^-[a-z]+(?:=.*)?$/i.test(a) && a.toLowerCase().includes("y");
-    if (banned || clusterYes) {
+    // Digit-suffixed cluster/value forms (`-y5`, `-fy3`) refuse too: clap parses
+    // `-y5` as short flag + attached value, so a leading-letter alnum tail carries
+    // the same intent — a digits-excluded tail let it evade (witnessed A11 probe
+    // 2026-12-11, OPERATION 0xDEC25 wave 1). A leading-digit arg (`-9`) is a
+    // number, not a cluster; internal dashes stay outside the cluster shape.
+    // Long-flag abbreviations refuse too (`--ye` ≡ `--yes`, `--aut` ≡
+    // `--authority` under clap infer_long_args; `--ye=1` carries the same
+    // attached value; witnessed A11 audit 2026-12-13, OPERATION 0xDEC25 wave 1:
+    // exact/`=` matching let every abbreviation evade). The guard's own law —
+    // it must not depend on downstream parser behavior — bans any long arg whose
+    // `=value`-stripped lowercased name is a prefix OF a banned LONG flag or an
+    // extension of one, in both directions. Bare `--` (positional separator)
+    // stays exempt; lawful flags (`--dry-run`, `--format=json`) match no banned
+    // prefix, and a distinct flag sharing a banned prefix refuses fail-closed
+    // like the `-sync` cluster case.
+    const name = lower.split("=")[0]!;
+    const longPrefix =
+      name.startsWith("--") &&
+      name !== "--" &&
+      BANNED_FRONTIER_ARGS.some((b) => b.startsWith("--") && (b.startsWith(name) || name.startsWith(b)));
+    const clusterYes = /^-[a-z][a-z0-9]*(?:=.*)?$/i.test(a) && a.toLowerCase().includes("y");
+    if (banned || longPrefix || clusterYes) {
       throw new SjiraAdapterError(
         "FRONTIER_FAILED",
         `interactive/authority flag forbidden in hands-free frontier: ${a}`,
@@ -303,10 +354,17 @@ export function verifyGgenHandsFreeFloor(
   if (!isAbsolute(ggenBin) || !existsSync(ggenBin)) {
     return { ok: false, exitCode: 2, detail: `GGEN_BIN missing: ${ggenBin}` };
   }
-  // Walk up looking for .git
+  // Walk up looking for .git — to the filesystem ROOT, never a fixed hop budget:
+  // the 12-iteration cap silently truncated the walk, so a GGEN_BIN nested >12
+  // dirs deep inside a pre-floor checkout was classified "not inside a git
+  // checkout" (a lie — it is inside one, just deeper than the bound) and the
+  // hands-free ancestor gate skipped it with ok:true (witnessed A11 probe,
+  // OPERATION 0xDEC25 wave 1: depth-13 binary ok:true/exit 3 vs depth-2 refused).
+  // The walk is bounded by path depth (finite; dirname of "/" is "/") — no
+  // silent truncation remains, and the loud-skip classification is truthful.
   let dir = dirname(ggenBin);
   let gitRoot: string | undefined;
-  for (let i = 0; i < 12; i += 1) {
+  for (;;) {
     if (existsSync(`${dir}/.git`)) {
       gitRoot = dir;
       break;

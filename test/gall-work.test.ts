@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
@@ -18,11 +18,15 @@ import {
   parseGallWorkArgs,
   parseGallWorkLease,
   resolveFabricTarget,
+  runGallWork,
   standingForOutcome,
   stripConstructChildEnv,
   toGallWorkResultWire,
   workOrderPath,
   workOrderPathKeyed,
+  type ConstructOverride,
+  type FetchLike,
+  type GallWorkIo,
   type GallWorkLease,
   type GallWorkResult
 } from "../src/gall-work.ts";
@@ -451,5 +455,150 @@ describe("runConstruct child env strips WorkerEnv deny_names", () => {
     expect(env.PATH).toBe("/bin");
     expect(env.XAAS_WORKER).toBe("1");
     expect(env.XAAS_LEASE_ID).toBe("keep");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Lifecycle court: cancellation vs natural completion (A14 audit falsifiers)
+// ---------------------------------------------------------------------------
+describe("runGallWork lifecycle court (deadline vs natural completion)", () => {
+  const epochId = "123e4567-e89b-42d3-a456-426614174000";
+  const headSha = "c".repeat(40);
+
+  /** A real hand-crafted git work tree (dangling ref) — no git commands. */
+  const makeWorkTree = (): string => {
+    const cwd = join(mkdtempSync(join(tmpdir(), "gall-a14-")), "wt");
+    mkdirSync(join(cwd, ".git", "refs", "heads"), { recursive: true });
+    mkdirSync(join(cwd, ".git", "objects"), { recursive: true });
+    writeFileSync(join(cwd, ".git", "HEAD"), "ref: refs/heads/main\n");
+    writeFileSync(join(cwd, ".git", "refs", "heads", "main"), `${headSha}\n`);
+    writeFileSync(join(cwd, ".git", "config"), "[core]\n\trepositoryformatversion = 0\n");
+    return cwd;
+  };
+
+  interface RecordedCall { tool: string; args: Record<string, unknown> }
+
+  /** JSON-RPC transport scripted per tool; real Response objects end to end. */
+  const scriptedFabric = (calls: RecordedCall[]): FetchLike => async (_url, init) => {
+    const body = JSON.parse(String(init?.body ?? "{}")) as {
+      method: string;
+      params?: { name?: string; arguments?: Record<string, unknown> };
+    };
+    const answer = (result: unknown): Response =>
+      new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }), { status: 200 });
+    // fabricRpc (initialize/tools/list) reads the bare result; fabricCall
+    // (tools/call) unwraps result.content[0].text as JSON — real envelope law.
+    const callAnswer = (result: unknown): Response =>
+      new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          result: { content: [{ type: "text", text: JSON.stringify(result) }] }
+        }),
+        { status: 200 }
+      );
+    if (body.method === "initialize") return answer({ serverInfo: { name: "gall-a14-stub" } });
+    if (body.method === "tools/list") return answer({ tools: [] });
+    if (body.method !== "tools/call") return answer({});
+    const tool = String(body.params?.name ?? "");
+    calls.push({ tool, args: body.params?.arguments ?? {} });
+    switch (tool) {
+      case "claim_next":
+        return callAnswer({
+          lease_token: "lease-a14",
+          epoch_id: epochId,
+          lease_expires_at: new Date(Date.now() + 600_000).toISOString()
+        });
+      case "close_candidate":
+        return callAnswer({ outcome: "alive", receipt_id: "r-a14" });
+      default:
+        return callAnswer({ status: "ok" });
+    }
+  };
+
+  const runLifecycle = async (
+    cwd: string,
+    calls: RecordedCall[],
+    construct: ConstructOverride
+  ): Promise<{ exit: number; result?: GallWorkResult; stderr: string }> => {
+    let out = "";
+    let err = "";
+    const io = {
+      stdout: { write: (chunk: string | Uint8Array): boolean => { out += String(chunk); return true; } },
+      stderr: { write: (chunk: string | Uint8Array): boolean => { err += String(chunk); return true; } }
+    } as unknown as GallWorkIo;
+    const exit = await runGallWork(
+      ["--worker-id", "w-a14", "--epoch-id", epochId, "--cwd", cwd, "--construct-deadline-seconds", "1", "--json"],
+      {
+        env: {},
+        io,
+        fabricTarget: { url: "http://127.0.0.1:1/unreachable" },
+        fetchImpl: scriptedFabric(calls),
+        construct,
+        readExecutionProviderConfig: () => {
+          const error = new Error("no registry file") as NodeJS.ErrnoException;
+          error.code = "ENOENT";
+          throw error;
+        }
+      }
+    );
+    const result = out.trim() ? (JSON.parse(out.trim()) as GallWorkResult) : undefined;
+    return { exit, result, stderr: err };
+  };
+
+  const cleanupLeaseLitter = (cwd: string): void => {
+    for (const path of leaseFilePathsKeyed(cwd, undefined)) rmSync(path, { force: true });
+    rmSync(workOrderPathKeyed(cwd, undefined), { force: true });
+  };
+
+  test("a deadline landing after natural completion closes via the court, never cancel_work", async () => {
+    const cwd = makeWorkTree();
+    const calls: RecordedCall[] = [];
+    try {
+      // Deadline fires at t=1s while the turn is still running; the turn then
+      // settles naturally (exit 0, no kill signal) — SIGTERM landed on an
+      // already-finished epoch, so the observed outcome must be classified
+      // by the exit, not by the cancel reason.
+      const { exit, result } = await runLifecycle(cwd, calls, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1150));
+        return { exitCode: 0, signal: null, outputTail: "turn completed", durationMs: 1150, heartbeatFailures: [] };
+      });
+      const tools = calls.map((call) => call.tool);
+      expect(tools).toContain("close_candidate");
+      expect(tools).not.toContain("cancel_work");
+      const close = calls.find((call) => call.tool === "close_candidate")!;
+      expect(close.args.outcome).toBe("alive");
+      expect(close.args.final_head).toBe(headSha);
+      expect(result?.standing).toBe("ALIVE");
+      expect(result?.code).toBeUndefined();
+      expect(result?.finalHead).toBe(headSha);
+      expect(result?.receipt).toEqual({ outcome: "alive", receipt_id: "r-a14" });
+      expect(exit).toBe(0);
+    } finally {
+      cleanupLeaseLitter(cwd);
+    }
+  });
+
+  test("a deadline landing mid-turn still closes the lease typed as cancelled", async () => {
+    const cwd = makeWorkTree();
+    const calls: RecordedCall[] = [];
+    try {
+      // Anti-vacuity twin: the true cancellation path (turn killed, no
+      // natural exit) must keep closing typed via cancel_work + REFUSED.
+      const { exit, result } = await runLifecycle(cwd, calls, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1150));
+        return { exitCode: null, signal: "SIGTERM", outputTail: "", durationMs: 1150, heartbeatFailures: [] };
+      });
+      const tools = calls.map((call) => call.tool);
+      expect(tools).toContain("cancel_work");
+      expect(tools).not.toContain("close_candidate");
+      expect(result?.standing).toBe("REFUSED");
+      expect(result?.code).toBe("construct_deadline_exceeded");
+      expect(result?.runtimeExitCode).toBeNull();
+      expect(result?.runtimeSignal).toBe("SIGTERM");
+      expect(exit).toBe(0);
+    } finally {
+      cleanupLeaseLitter(cwd);
+    }
   });
 });

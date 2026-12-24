@@ -160,11 +160,34 @@ describe("SjiraWorkOrderSource — hands-free frontier argv guard", () => {
     expect(() => assertNoInteractiveFrontierArgs(["--yes=1"])).toThrow();
     expect(() => assertNoInteractiveFrontierArgs(["--YES=1"])).toThrow();
     expect(() => assertNoInteractiveFrontierArgs(["--Authority=true"])).toThrow();
-    // Lawful args must not refuse (no over-refusal regression).
+    // Digit-suffixed cluster/value forms refuse (A11-F7: clap parses `-y5` as
+    // short flag + attached value — a digits-excluded cluster tail let yes-intent
+    // evade; witnessed A11 probe 2026-12-11, OPERATION 0xDEC25 wave 1).
+    for (const hostile of ["-y5", "-Y2", "-fy3", "-iy1", "-a1y2"]) {
+      expect(() => assertNoInteractiveFrontierArgs([hostile])).toThrow(/forbidden/);
+    }
+    // Lawful args must not refuse (no over-refusal regression): leading-digit
+    // args are numbers, internal dashes are not a cluster shape.
     expect(() =>
       assertNoInteractiveFrontierArgs(["--dry-run", "--format=json"])
     ).not.toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["-fix", "-q", "-9"])).not.toThrow();
     expect(() => assertNoInteractiveFrontierArgs([])).not.toThrow();
+  });
+
+  test("multi-dash tokens refuse fail-closed (no lawful argv token carries 3+ leading dashes)", () => {
+    // `---yes` evaded every prior layer: the banned check is exact/`=`-form, the
+    // long-prefix law relates `--`-prefixed names by prefix (a 3-dash name is a
+    // prefix-extension of nothing), and the cluster regex rejects the second
+    // dash (witnessed A11 audit 2026-12-14, OPERATION 0xDEC25 wave 1).
+    expect(() => assertNoInteractiveFrontierArgs(["---yes"])).toThrow(/forbidden/);
+    expect(() => assertNoInteractiveFrontierArgs(["---authority=1"])).toThrow(/forbidden/);
+    expect(() => assertNoInteractiveFrontierArgs(["---Yes"])).toThrow(/forbidden/);
+    expect(() => assertNoInteractiveFrontierArgs(["----confirm"])).toThrow(/forbidden/);
+    // Lawful 0-2 dash shapes unchanged: separator, flags, numeric positional.
+    expect(() => assertNoInteractiveFrontierArgs(["--", "WO-A"])).not.toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["-9"])).not.toThrow();
+    expect(() => assertNoInteractiveFrontierArgs(["--format=json"])).not.toThrow();
   });
 });
 

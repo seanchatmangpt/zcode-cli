@@ -51,6 +51,9 @@
       "name": "cure_obligation_discharged"
     },
     {
+      "name": "cure_discharge_unwitnessed"
+    },
+    {
       "name": "cure_obligation_unsettled"
     }
   ],
@@ -119,7 +122,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-11T19:52:55.785Z",
+      "time": "2026-12-21T16:38:05.145Z",
       "attributes": {
         "transition": "__powl_t_act_A01_7",
         "label": "[Plan] FATHER CHRISTMAS / VSM S4-S3 ARCHITECT",
@@ -139,7 +142,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-11T19:52:55.804Z",
+      "time": "2026-12-21T16:38:05.166Z",
       "attributes": {
         "transition": "__powl_t_act_A02_10",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 1 (CORE ABIS & POWL)",
@@ -159,7 +162,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-11T19:52:55.806Z",
+      "time": "2026-12-21T16:38:05.167Z",
       "attributes": {
         "transition": "__powl_t_act_A03_13",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 2 (ONTOLOGIES & PROJECTIONS)",
@@ -179,7 +182,7 @@
     {
       "id": "e_00004",
       "type": "transition_fired",
-      "time": "2026-12-11T19:52:55.807Z",
+      "time": "2026-12-21T16:38:05.170Z",
       "attributes": {
         "transition": "__powl_t_act_A04_16",
         "label": "[Explore] STARLIGHT REINDEER SCOUT 3 (BUILD BUDGETS & FALSIFIERS)",
@@ -199,14 +202,14 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-11T19:54:18.654Z",
+      "time": "2026-12-21T16:40:09.856Z",
       "attributes": {
         "transition": "__powl_t_act_A04_16",
-        "service_ms": "82846",
+        "service_ms": "124672",
         "wip": "4",
         "aimd_reason": "saturated_hold",
         "cs2": "0.0000",
-        "rho": "20711.5000",
+        "rho": "10389.3333",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -223,14 +226,14 @@
     {
       "id": "e_00006",
       "type": "transition_completed",
-      "time": "2026-12-11T19:55:43.960Z",
+      "time": "2026-12-21T16:40:55.433Z",
       "attributes": {
-        "transition": "__powl_t_act_A02_10",
-        "service_ms": "168156",
+        "transition": "__powl_t_act_A03_13",
+        "service_ms": "170265",
         "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.2310",
-        "rho": "3137.5250",
+        "cs2": "0.0478",
+        "rho": "18433.5625",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -239,7 +242,7 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A02",
+          "objectId": "art:A03",
           "qualifier": "verifies"
         }
       ]
@@ -247,14 +250,14 @@
     {
       "id": "e_00007",
       "type": "transition_completed",
-      "time": "2026-12-11T19:56:05.620Z",
+      "time": "2026-12-21T16:41:37.372Z",
       "attributes": {
         "transition": "__powl_t_act_A01_7",
-        "service_ms": "189835",
+        "service_ms": "212227",
         "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.1482",
-        "rho": "5.0835",
+        "cs2": "0.0671",
+        "rho": "3.0229",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -271,14 +274,14 @@
     {
       "id": "e_00008",
       "type": "transition_completed",
-      "time": "2026-12-11T19:56:35.573Z",
+      "time": "2026-12-21T16:42:19.209Z",
       "attributes": {
-        "transition": "__powl_t_act_A03_13",
-        "service_ms": "219767",
+        "transition": "__powl_t_act_A02_10",
+        "service_ms": "254043",
         "wip": "4",
         "aimd_reason": "saturated_hold",
-        "cs2": "0.1268",
-        "rho": "7.6170",
+        "cs2": "0.0852",
+        "rho": "4.5348",
         "lambda_alive": "0.0000"
       },
       "relationships": [
@@ -287,7 +290,7 @@
           "qualifier": "workflow"
         },
         {
-          "objectId": "art:A03",
+          "objectId": "art:A02",
           "qualifier": "verifies"
         }
       ]

@@ -443,12 +443,22 @@ function collectPruneEmptyDirs(
   return empty;
 }
 
+/**
+ * Wall-clock bound for every git subprocess spawned by the transactional rollback
+ * subsystem (probes and mutating reset/clean alike). A git spawn that stalls (fleet
+ * load, wedged fs) must degrade to the existing typed failure path — neutral probe
+ * value or TransactionalRollbackError ROLLBACK_FAILED — never hang the lifecycle
+ * past its caller's budget (permanent guard for the F12 rollback-timeout class).
+ */
+const GIT_EXEC_TIMEOUT_MS = 15_000;
+
 function isGitRepository(workspaceDir: string): boolean {
   try {
     const out = execFileSync("git", ["rev-parse", "--is-inside-work-tree"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     });
     return out.trim() === "true";
   } catch {
@@ -461,7 +471,8 @@ function gitHeadSha(workspaceDir: string): string | null {
     const out = execFileSync("git", ["rev-parse", "--verify", "HEAD"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     });
     return out.trim() || null;
   } catch {
@@ -469,15 +480,24 @@ function gitHeadSha(workspaceDir: string): string | null {
   }
 }
 
-function gitStatusPorcelain(workspaceDir: string): string {
+/**
+ * `null` = git could not answer (transient timeout, index.lock TOCTOU, wedged repo).
+ * An unwitnessed status is NOT evidence of a clean tree: returning "" here classified
+ * dirty shared checkouts as clean, armed the `git reset --hard` clean-rollback fast
+ * path, and let a later rollback destroy other writers' uncommitted work (fail-open).
+ * Fail-closed twin of gitHeadSha (null ≠ sha ⇒ meta-dirty) and isGitRepository
+ * (false ⇒ conservative fs-only snapshot).
+ */
+function gitStatusPorcelain(workspaceDir: string): string | null {
   try {
     return execFileSync("git", ["status", "--porcelain"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     }).trim();
   } catch {
-    return "";
+    return null;
   }
 }
 
@@ -488,7 +508,8 @@ function findGitIndexLock(workspaceDir: string): string | null {
     const gitDir = execFileSync("git", ["rev-parse", "--git-dir"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     }).trim();
     if (gitDir) {
       const lockPath = resolve(workspaceDir, gitDir, "index.lock");
@@ -505,7 +526,8 @@ function resolveGitDir(workspaceDir: string): string | null {
     const gitDir = execFileSync("git", ["rev-parse", "--git-dir"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     }).trim();
     return gitDir ? resolve(workspaceDir, gitDir) : null;
   } catch {
@@ -518,7 +540,8 @@ function listGitIgnoredFiles(workspaceDir: string): Set<string> {
     const out = execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"], {
       cwd: workspaceDir,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: GIT_EXEC_TIMEOUT_MS
     });
     const ignored = new Set<string>();
     for (const entry of out.split("\0")) {
@@ -594,7 +617,10 @@ export function captureWorkspaceSnapshot(
   const shouldIgnore = compileIgnoreMatcher(options?.ignorePatterns);
   const isGit = isGitRepository(absWorkspace);
   const headSha = isGit ? gitHeadSha(absWorkspace) : null;
-  const wasCleanBefore = isGit ? gitStatusPorcelain(absWorkspace).length === 0 : false;
+  // null status = git could not answer ⇒ NOT clean (fail-closed; never arm the
+  // destructive clean-rollback path on an unwitnessed tree state).
+  const porcelainStatus = isGit ? gitStatusPorcelain(absWorkspace) : null;
+  const wasCleanBefore = porcelainStatus !== null && porcelainStatus.length === 0;
   const useGitCleanRollback = isGit && wasCleanBefore && headSha !== null;
 
   const files = walkWorkspaceFiles(absWorkspace, shouldIgnore);
@@ -647,8 +673,18 @@ export function captureWorkspaceSnapshot(
   const snapshotSha256 = aggHash.digest("hex");
 
   const isGitMetaDirty = (): boolean => {
-    if (!isGit || useGitCleanRollback) return false;
+    if (!isGit) return false;
+    // HEAD movement is dirtiness in BOTH snapshot modes: a step-side `git commit`
+    // on a snapshot-clean tree (canonical witness: `git commit --allow-empty`)
+    // leaves worktree and index byte-identical, so a clean-git-mode-only file
+    // walk reports clean, the rollback becomes a no-op, and the receipt claims a
+    // verified restore while the commit survives — the post-rollback isDirty()
+    // gate is vacuous for exactly that class. Clean-git mode restores HEAD via
+    // `git reset --hard <headSha>`; dirty-tree mode via the soft reset + index
+    // backup below. Index-SHA tracking stays dirty-tree-only: no index backup is
+    // captured in clean-git mode (gitDir is null there).
     if (gitHeadSha(absWorkspace) !== headSha) return true;
+    if (useGitCleanRollback) return false;
     if (gitIndexPath && fileSha256OrNull(gitIndexPath) !== gitIndexSha256) return true;
     return false;
   };
@@ -748,11 +784,13 @@ export function captureWorkspaceSnapshot(
         try {
           execFileSync("git", ["reset", "--hard", headSha], {
             cwd: absWorkspace,
-            stdio: ["ignore", "pipe", "pipe"]
+            stdio: ["ignore", "pipe", "pipe"],
+            timeout: GIT_EXEC_TIMEOUT_MS
           });
           execFileSync("git", ["clean", "-fd"], {
             cwd: absWorkspace,
-            stdio: ["ignore", "pipe", "pipe"]
+            stdio: ["ignore", "pipe", "pipe"],
+            timeout: GIT_EXEC_TIMEOUT_MS
           });
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
@@ -763,7 +801,8 @@ export function captureWorkspaceSnapshot(
           if (headSha && gitHeadSha(absWorkspace) !== headSha) {
             execFileSync("git", ["reset", "--soft", headSha], {
               cwd: absWorkspace,
-              stdio: ["ignore", "pipe", "pipe"]
+              stdio: ["ignore", "pipe", "pipe"],
+              timeout: GIT_EXEC_TIMEOUT_MS
             });
           }
           if (gitIndexPath) {
@@ -946,6 +985,8 @@ export interface TransactionalRollbackContext {
   rollbackOnDirty?: boolean;
   maxRetriesPerSignature?: number;
   stepTimeoutMs?: number;
+  /** Upper bound per Saga compensation during the LIFO unwind. Unset = unbounded (legacy). */
+  compensationTimeoutMs?: number;
   abortGraceMs?: number;
   maxWallClockMs?: number;
   maxAttemptsTotal?: number;
@@ -964,7 +1005,7 @@ export interface TransactionalLifecycleResult {
   errorDetail?: string;
   rolledBackCount: number;
   compensatedCount: number;
-  /** Saga unwind completeness: compensations that themselves threw (machine-readable; also in events as status:"failed"). */
+  /** Saga unwind completeness: compensations that themselves threw or exceeded compensationTimeoutMs (machine-readable; also in events as status:"failed"). */
   compensationFailures: number;
   /** Live-writer refusal: committed steps whose compensations were skipped because the timed-out executor was still running (events as status:"skipped"). */
   compensationSkippedCount?: number;
@@ -1061,6 +1102,79 @@ async function runWithTimeout(
   }
 }
 
+type CompensationGuardOutcome =
+  | { kind: "completed"; failed: boolean; error?: unknown }
+  | { kind: "timeout_settled"; error: unknown }
+  | { kind: "timeout_unsettled" };
+
+/**
+ * Bound a single Saga compensation by compensationTimeoutMs, mirroring runWithTimeout's
+ * settle discipline: a compensation that exceeds its budget gets a grace window to settle;
+ * one still running after grace is a live writer — the unwind must not proceed past it
+ * (same concurrent-corruption class the step settle guard refuses).
+ */
+async function runCompensationGuarded(
+  compensate: TransactionalStepCompensateFn,
+  transition: Transition,
+  ctx: { attempt: number; reason: string },
+  timeoutMs: number,
+  abortGraceMs: number
+): Promise<CompensationGuardOutcome> {
+  let compSettled = false;
+  let compFailed = false;
+  let compError: unknown;
+  const compPromise = Promise.resolve()
+    .then(() => compensate(transition, ctx))
+    .then(
+      () => {
+        compSettled = true;
+      },
+      (err) => {
+        compSettled = true;
+        compFailed = true;
+        compError = err;
+      }
+    );
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  try {
+    await Promise.race([
+      compPromise,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          resolve();
+        }, timeoutMs);
+      })
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+  // Preserve a fast failure's error: the unwind's failure accounting (status:"failed")
+  // must be identical whether compensationTimeoutMs is set or unset (legacy bare await).
+  // Classification is a settled flag, never `compError !== undefined`: a compensation
+  // rejecting with literal `undefined` (JS callers, wrapped natives) must count as a
+  // failure exactly as the legacy path's catch does, not silently as "ok".
+  if (!timedOut) return { kind: "completed", failed: compFailed, error: compError };
+
+  if (abortGraceMs > 0) {
+    let graceTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        compPromise,
+        new Promise<void>((resolveGrace) => {
+          graceTimer = setTimeout(resolveGrace, abortGraceMs);
+        })
+      ]);
+    } finally {
+      if (graceTimer !== undefined) clearTimeout(graceTimer);
+    }
+  }
+  if (!compSettled) return { kind: "timeout_unsettled" };
+  return { kind: "timeout_settled", error: compError };
+}
+
 export async function executeTransactionalLifecycle(
   netOrPowl: WorkflowNetLike | PowlNode,
   steps: TransactionalStepsInput,
@@ -1078,6 +1192,7 @@ export async function executeTransactionalLifecycle(
   const maxAttemptsTotal = rollbackCtx.maxAttemptsTotal ?? Math.max(16, net.transitions.length * 8);
   const maxSilentSteps = rollbackCtx.maxSilentSteps ?? Math.max(100, net.transitions.length * 16);
   const defaultAbortGraceMs = rollbackCtx.abortGraceMs ?? 250;
+  const compensationTimeoutMs = rollbackCtx.compensationTimeoutMs;
   const snapshotOpts: WorkspaceSnapshotOptions | undefined = rollbackCtx.snapshotIgnorePatterns
     ? { ignorePatterns: rollbackCtx.snapshotIgnorePatterns }
     : undefined;
@@ -1234,28 +1349,96 @@ export async function executeTransactionalLifecycle(
       for (let i = committedSteps.length - 1; i >= 0; i--) {
         const entry = committedSteps[i]!;
         if (!entry.compensate) continue;
-        try {
-          await entry.compensate(entry.transition, {
-            attempt: entry.attempt,
-            reason: refusalCode
-          });
-          compensatedCount += 1;
+        const compEvent = (
+          status: string,
+          extra?: TxOcelAttributeLike[]
+        ) =>
           pushEvent("transition_compensated", [
             { name: "transition", value: entry.transition.id },
             { name: "attempt", value: String(entry.attempt) },
             { name: "reason", value: refusalCode },
-            { name: "status", value: "ok" }
+            { name: "status", value: status },
+            ...(extra ?? [])
           ]);
-        } catch (compErr) {
-          const compMsg = compErr instanceof Error ? compErr.message : String(compErr);
+        if (compensationTimeoutMs === undefined) {
+          try {
+            await entry.compensate(entry.transition, {
+              attempt: entry.attempt,
+              reason: refusalCode
+            });
+            compensatedCount += 1;
+            compEvent("ok");
+          } catch (compErr) {
+            const compMsg = compErr instanceof Error ? compErr.message : String(compErr);
+            compensationFailures += 1;
+            compEvent("failed", [{ name: "detail", value: compMsg }]);
+          }
+          continue;
+        }
+        // Bounded unwind (compensationTimeoutMs): each compensation mirrors
+        // runWithTimeout's settle discipline via runCompensationGuarded.
+        const guard = await runCompensationGuarded(
+          entry.compensate,
+          entry.transition,
+          { attempt: entry.attempt, reason: refusalCode },
+          compensationTimeoutMs,
+          defaultAbortGraceMs
+        );
+        if (guard.kind === "completed") {
+          if (guard.failed) {
+            const compMsg = guard.error instanceof Error ? guard.error.message : String(guard.error);
+            compensationFailures += 1;
+            compEvent("failed", [{ name: "detail", value: compMsg }]);
+          } else {
+            compensatedCount += 1;
+            compEvent("ok");
+          }
+        } else if (guard.kind === "timeout_settled") {
+          // Settled after exceeding its budget: a failure per the compensationFailures
+          // contract, but the unwind continues past it (same continuation law as a
+          // throwing compensation — earlier commits must still be unwound).
+          const compMsg =
+            guard.error instanceof Error
+              ? `exceeded compensationTimeoutMs=${compensationTimeoutMs}: ${guard.error.message}`
+              : `exceeded compensationTimeoutMs=${compensationTimeoutMs}`;
           compensationFailures += 1;
-          pushEvent("transition_compensated", [
-            { name: "transition", value: entry.transition.id },
-            { name: "attempt", value: String(entry.attempt) },
-            { name: "reason", value: refusalCode },
-            { name: "status", value: "failed" },
-            { name: "detail", value: compMsg }
+          compEvent("failed", [{ name: "detail", value: compMsg }]);
+        } else {
+          // timeout_unsettled: the compensation is STILL RUNNING after grace — a live
+          // writer. The unwind must not proceed past it (guard contract): this entry and
+          // every earlier (older-commit) compensation is skipped machine-readably, and
+          // the lifecycle savepoint rollback would race the live writer, so it is
+          // skipped too (skipLiveWriterUnwind semantics).
+          compensationSkippedCount += 1;
+          compEvent("skipped", [
+            {
+              name: "detail",
+              value: `compensation did not settle within ${defaultAbortGraceMs}ms after compensationTimeoutMs=${compensationTimeoutMs}; refusing further unwind (live writer)`
+            }
           ]);
+          for (let j = i - 1; j >= 0; j--) {
+            const earlier = committedSteps[j]!;
+            if (!earlier.compensate) continue;
+            compensationSkippedCount += 1;
+            pushEvent("transition_compensated", [
+              { name: "transition", value: earlier.transition.id },
+              { name: "attempt", value: String(earlier.attempt) },
+              { name: "reason", value: refusalCode },
+              { name: "status", value: "skipped" }
+            ]);
+          }
+          if (lifecycleSnap) {
+            pushEvent("lifecycle_rollback_skipped", [
+              { name: "reason", value: refusalCode },
+              {
+                name: "detail",
+                value: "lifecycle savepoint disposed without rollback: compensation still running after its budget (live writer)"
+              }
+            ]);
+            lifecycleSnap.dispose();
+            lifecycleSnap = null;
+          }
+          break;
         }
       }
 
@@ -1332,7 +1515,11 @@ export async function executeTransactionalLifecycle(
     if (enabledIndices.length === 0) {
       const msg = `Deadlock: no enabled transitions before reaching sinkPlace "${net.sinkPlace}"`;
       pushEvent("transition_refused", [{ name: "reason", value: "DEADLOCK" }, { name: "detail", value: msg }]);
-      return await failReturn("BLOCKED", "DEADLOCK", msg);
+      // throwOnRefusal must hold for EVERY refusal class: DEADLOCK previously passed no
+      // errToThrow, so a throwOnRefusal caller silently received a BLOCKED result instead
+      // of the typed throw its sibling refusals (LIFECYCLE_TIMEOUT, RETRY_BUDGET_EXHAUSTED,
+      // ROLLBACK_FAILED) deliver. Callers without throwOnRefusal are unchanged.
+      return await failReturn("BLOCKED", "DEADLOCK", msg, new TransactionalRollbackError("DEADLOCK", msg, 1));
     }
 
     const ti = enabledIndices[0]!;
@@ -1348,7 +1535,18 @@ export async function executeTransactionalLifecycle(
         { name: "reason", value: "MISSING_STEP_HANDLER" },
         { name: "detail", value: msg }
       ]);
-      return await failReturn("BLOCKED", "MISSING_STEP_HANDLER", msg);
+      // throwOnRefusal must hold for EVERY refusal class (the DEADLOCK law above):
+      // this class previously passed no errToThrow, so a throwOnRefusal caller
+      // silently received a BLOCKED result instead of the typed throw its sibling
+      // refusals (LIFECYCLE_TIMEOUT, SILENT_CYCLE_DETECTED, DEADLOCK,
+      // RETRY_BUDGET_EXHAUSTED, ROLLBACK_FAILED) deliver. Callers without
+      // throwOnRefusal are unchanged (result-based refusal).
+      return await failReturn(
+        "BLOCKED",
+        "MISSING_STEP_HANDLER",
+        msg,
+        new TransactionalRollbackError("MISSING_STEP_HANDLER", msg, 1)
+      );
     }
 
     attemptsExecuted += 1;
@@ -1462,7 +1660,17 @@ export async function executeTransactionalLifecycle(
         { name: "reason", value: "STEP_REFUSED" },
         { name: "detail", value: msg }
       ]);
-      return await failReturn("REFUSED", "STEP_REFUSED", msg);
+      // throwOnRefusal must hold for EVERY refusal class (the DEADLOCK law): this
+      // was the last refusal class returning a silent result to a throwOnRefusal
+      // caller. The typed throw surfaces only AFTER the LIFO Saga unwind inside
+      // failReturn, so compensation is never skipped by throwing. Callers without
+      // throwOnRefusal are unchanged (result-based refusal).
+      return await failReturn(
+        "REFUSED",
+        "STEP_REFUSED",
+        msg,
+        new TransactionalRollbackError("STEP_REFUSED", msg, 1)
+      );
     }
 
     try {

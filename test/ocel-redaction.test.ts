@@ -136,6 +136,22 @@ describe("redactSecrets (pure)", () => {
     expect(sid.length).toBeGreaterThan(0);
   });
 
+  // A13 falsifier 0xDEC25 (witnessed): a bare 180-char slice let two distinct
+  // long session ids sharing a prefix collapse onto one basename + one
+  // receipt.session — the second seal silently overwrote the first witness.
+  // The digest suffix keeps identity at the write edge (same collapse class
+  // as the join-sidecar epoch self-identification).
+  test("sanitizeSessionFileId digest-suffixes truncated long ids; clean ids stay byte-identical", () => {
+    const a = sanitizeSessionFileId(`sess-${"a".repeat(200)}X`);
+    const b = sanitizeSessionFileId(`sess-${"a".repeat(200)}Y`);
+    expect(a).not.toBe(b);
+    expect(a.length).toBe(180);
+    expect(b.length).toBe(180);
+    expect(a.startsWith("sess-")).toBe(true);
+    expect(sanitizeSessionFileId("short-session")).toBe("short-session");
+    expect(sanitizeSessionFileId("a".repeat(180))).toBe("a".repeat(180));
+  });
+
   // CAPABILITY_SNAPSHOT / SECRET_KEY_RE alignment (skeptic: secretKeyRe too narrow).
   test("redacts CAPABILITY_SNAPSHOT credential keys (*_api_key, authToken, passwd, …)", () => {
     const payload = {
@@ -847,6 +863,40 @@ describe("dual-log join + sjira seal refusal edges (A13 0xDEC25)", () => {
       expect(dualLogJoinBasename("a/b")).toBe(dualLogJoinBasename("a_b"));
       expect(readDualLogJoinManifest(dir, "a_b")).toBeDefined(); // clean control
       expect(readDualLogJoinManifest(dir, "a/b")).toBeUndefined(); // identity mismatch refuses
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // A13 0xDEC25: filename scrubbing bounded punctuation but not length, so an
+  // oversized XAAS_EPOCH_ID crashed the seal write with ENAMETOOLONG. The
+  // digest-suffix law (parity with sanitizeSessionFileId) seals under a
+  // bounded basename while distinct long epochs stay distinct (no collapse).
+  test("dualLogJoinBasename bounds hostile epoch length with a collapse-proof digest (A13 0xDEC25)", () => {
+    // Boundary: 180 cleaned chars stay untruncated; 181 suffix a digest.
+    expect(dualLogJoinBasename("e".repeat(180))).toBe(`gall-work-${"e".repeat(180)}.join.json`);
+    const boundary = dualLogJoinBasename("e".repeat(181));
+    expect(boundary.length).toBeLessThanOrEqual(200); // bounded under NAME_MAX
+    expect(boundary).toMatch(/-[0-9a-f]{12}\.join\.json$/u);
+    // Distinct long epochs sharing the truncation prefix never share a sidecar.
+    const prefix = "e".repeat(400);
+    expect(dualLogJoinBasename(`${prefix}-token`)).not.toBe(dualLogJoinBasename(`${prefix}-other`));
+    // Short epochs keep the pre-fix name byte-identical (no behavior change).
+    expect(dualLogJoinBasename("abc")).toBe("gall-work-abc.join.json");
+    // Round-trip: an oversized epoch writes and self-identifies consistently.
+    const dir = mkdtempSync(join(tmpdir(), "ocel-join-length-"));
+    try {
+      const long = `${prefix}-token`;
+      const manifest = buildDualLogJoinManifest({
+        streamOcel: "stream.jsonocel",
+        gallOcel: "gall.jsonocel",
+        workOrderIri,
+        epochId: long
+      });
+      expect(manifest).toBeDefined();
+      const path = writeDualLogJoinManifest(dir, manifest!);
+      expect(path).toBe(join(dir, dualLogJoinBasename(long)));
+      expect(readDualLogJoinManifest(dir, long)!.epoch_id).toBe(long);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

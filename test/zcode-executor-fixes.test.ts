@@ -44,7 +44,14 @@ describe("zcode-cli structural fixes (Chicago zero-mock)", () => {
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
-  });
+    // Transport budget 30s (witnessed 2026-12-12: under the coordinator's
+    // concurrent multi-file suite these two serialized node spawns starved
+    // past the 5s default — a timeout, not a serialization verdict; alone the
+    // file runs in ~7s total). The falsifier is the strict non-overlap pair
+    // assertion above: complete serialization still finishes far inside this
+    // budget and FAILS on the ordering assertion, so the wider window only
+    // removes false transport kills, never false admits.
+  }, 30_000);
 
   test("CompositeExecutor does not serialize transitions across distinct workspace dirs (mutex is per-cwd)", async () => {
     const root = mkdtempSync(join(tmpdir(), "zcode-multiws-"));
@@ -103,7 +110,14 @@ describe("zcode-cli structural fixes (Chicago zero-mock)", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  }, 15_000);
+    // Transport budget 60s (witnessed 2026-12-12: the former 15s budget was
+    // killed at 15.8s by the coordinator's concurrent multi-file suite, while
+    // the same test runs in ~1.8s in isolation — a transport starvation, not
+    // a concurrency verdict). Same measured law as autonomic-swarm's 12-spawn
+    // peak-WIP test. The falsifier is the overlapMs > 0 assertion above: a
+    // workspace-global mutex forces overlapMs <= 0 and FAILS regardless of
+    // the window, so the budget only removes false transport kills.
+  }, 60_000);
 
   test("ZcodeAgentExecutor auto-resumes exactly once on error_max_turns: the resumed invocation carries the captured sessionId and the fixed continuation prompt, and its outcome is the returned one", async () => {
     const ws = mkdtempSync(join(tmpdir(), "zcode-resume-"));

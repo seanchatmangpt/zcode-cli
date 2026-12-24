@@ -163,9 +163,15 @@ export class ReceiptSink {
     const exitCode = exitCodeForStanding(aggregate);
 
     const finishedAt = input.finishedAt ?? input.startedAt;
+    // Ingest redaction parity with cycleId/workOrderId/outcome: startedAt/
+    // finishedAt are caller free text. A lawful ISO timestamp carries no
+    // secret shape and passes byte-identical; a credential-shaped one is
+    // scrubbed before any egress surface persists it (Suite 10e, 2026-12-11).
+    const startedAtSafe = redactIngestText(input.startedAt);
+    const finishedAtSafe = redactIngestText(finishedAt);
 
     const ledgerLines = input.receipts.map((r, i) => ({
-      ts: finishedAt,
+      ts: finishedAtSafe,
       cycleId: redactIngestText(input.cycleId),
       workOrderId: redactIngestText(r.workOrderId),
       outcome: redactIngestText(r.outcome),
@@ -191,20 +197,16 @@ export class ReceiptSink {
         "R_missing_consequence: unredacted secret-shaped material in cycle-close ledger rows; refusing to persist"
       );
     }
-    mkdirSync(dirname(this.opts.ledgerPath), { recursive: true });
-    for (const line of ledgerLines) {
-      appendFileSync(this.opts.ledgerPath, `${JSON.stringify(line)}\n`);
-    }
-    mkdirSync(this.opts.outDir, { recursive: true });
     const loopReceiptPath = join(this.opts.outDir, "loop_receipt.json");
     // Egress parity with the ledger lines above: caller-supplied free text
-    // (cycleId, workOrderId, outcome) is credential-redacted at ingest — a
-    // secret scrubbed from ledger.jsonl must not persist raw in loop_receipt.json.
+    // (cycleId, workOrderId, outcome, startedAt/finishedAt) is credential-
+    // redacted at ingest — a secret scrubbed from ledger.jsonl must not
+    // persist raw in loop_receipt.json.
     const loopReceipt = {
       schema: "zcode.sjira.loop_receipt/1",
       cycleId: redactIngestText(input.cycleId),
-      startedAt: input.startedAt,
-      finishedAt,
+      startedAt: startedAtSafe,
+      finishedAt: finishedAtSafe,
       // Egress parity with cycleId/workOrderId/outcome above: caller-supplied
       // twinParity free text is credential-redacted before persisting, so a
       // secret scrubbed from ledger.jsonl cannot persist raw here either.
@@ -218,12 +220,33 @@ export class ReceiptSink {
       aggregateStanding: aggregate,
       exitCode
     };
-    // Egress parity with the ledger gate above and the DFCM/ALOOP gates below.
+    // Gate ordering law (A09 audit 2026-12-11, scope corrected 2026-12-12): the
+    // LEDGER and LOOP_RECEIPT gates both run BEFORE the first persisted byte of
+    // their own surfaces. The loop gate previously ran after the ledger append,
+    // so a credential-shaped field that passed the ledger scan but failed this
+    // one persisted half the cycle under a "refusing to persist" claim (partial
+    // egress). Ingest redaction removes the known trigger; this ordering is the
+    // permanent guard for future asymmetry. Scope note (witnessed probe
+    // 2026-12-12): the DFCM/ALOOP writers gate themselves before their OWN first
+    // byte, but are invoked after the ledger/loop writes — a credential-shaped
+    // CONFIG path (ledgerPath/dfcmReceiptPath, not caller data) can leave a clean
+    // ledger persisted when the DFCM gate refuses. That is each-surface-gates-
+    // itself by design: the persisted rows passed their own gate; the refusal
+    // never claims the whole cycle was unpersisted.
     if (containsUnredactedSecretsOrPii(JSON.stringify(loopReceipt), { redactPii: false })) {
       throw new Error(
         "R_missing_consequence: unredacted secret-shaped material in loop_receipt; refusing to persist"
       );
     }
+    mkdirSync(dirname(this.opts.ledgerPath), { recursive: true });
+    for (const line of ledgerLines) {
+      appendFileSync(this.opts.ledgerPath, `${JSON.stringify(line)}\n`);
+    }
+    // No husk law (A09 audit 2026-12-16): outDir is created only after BOTH
+    // egress gates pass, so a loop-gate refusal leaves the same zero-footprint
+    // state the ledger gate already guarantees (Suite 10g F2: "outDir never
+    // even created"). Uniform ordering: all gates -> all mkdir/writes.
+    mkdirSync(this.opts.outDir, { recursive: true });
     writeFileSync(loopReceiptPath, `${JSON.stringify(loopReceipt, null, 2)}\n`);
 
     let dfcmPath: string | undefined;
@@ -258,7 +281,14 @@ export class ReceiptSink {
     _exitCode: ExitCode,
     adjustedStandings?: readonly Standing[]
   ): string {
-    const path = this.opts.dfcmReceiptPath!;
+    const path = this.opts.dfcmReceiptPath;
+    // Typed-refusal parity with writeAloopV2Receipt: an unconfigured sink must
+    // refuse R_missing_consequence, not die on dirname(undefined) with an
+    // untyped TypeError (A09 audit 2026-12-12; fail-closed either way, but the
+    // refusal vocabulary is part of the receipt contract).
+    if (!path) {
+      throw new Error("R_missing_consequence: dfcmReceiptPath must be configured");
+    }
     const cwd = this.opts.cwd ?? process.cwd();
     const head = gitHead(cwd);
     if (!head) {
@@ -266,7 +296,6 @@ export class ReceiptSink {
         `R_missing_identity: failed to resolve 40-char git HEAD in ${cwd}; refusing to emit DFCM receipt with UNKNOWN subject_sha`
       );
     }
-    mkdirSync(dirname(path), { recursive: true });
     const loopReceiptPath = join(this.opts.outDir, "loop_receipt.json");
     // Honesty parity (falsifier F1, 2026-12-09): derive the stub aggregate from
     // the flag-adjusted standings instead of trusting caller arguments — a
@@ -278,11 +307,13 @@ export class ReceiptSink {
     // so the closeCycle path stays byte-identical).
     const derivedStandings = flagAdjustedStandings(input);
     // Per-index merge uses the file's own aggregate precedence law
-    // (aggregateStanding: REFUSED/TIMED_OUT > BLOCKED > PARTIAL_ALIVE > UNVERIFIED
-    // > UNSUPPORTED > ALIVE), not the numeric exit-code order the two disagree on
-    // (REFUSED=1 < BLOCKED=2): a caller-adjusted REFUSED over derived BLOCKED must
-    // win by dominance, while a caller-adjusted ALIVE over any derived evidence
-    // must never — aggregateStanding is monotone, so the caller can only worsen.
+    // (aggregateStanding: REFUSED/TIMED_OUT > UNKNOWN > BLOCKED > PARTIAL_ALIVE
+    // > UNVERIFIED > UNSUPPORTED > ALIVE), not the numeric exit-code order the
+    // two disagree on (REFUSED=1 < BLOCKED=2): a caller-adjusted REFUSED over
+    // derived BLOCKED must win by dominance, while a caller-adjusted ALIVE over
+    // any derived evidence must never — aggregateStanding is monotone (UNKNOWN
+    // dominates every structured standing except REFUSED/TIMED_OUT; A09 audit
+    // 2026-12-17), so the caller can only worsen.
     const effectiveStandings = adjustedStandings
       ? derivedStandings.map((derived, i) =>
           aggregateStanding([adjustedStandings[i] ?? derived, derived])
@@ -328,8 +359,17 @@ export class ReceiptSink {
         seenBaseShas.add(r.baseSha);
         replayCommands.push(`git -C ${cwd} rev-parse --verify ${r.baseSha}`);
       }
+      // Line-safety (sanitizeReplayLineText): caller free text must not open a
+      // second line inside this one replay element. EVERY interpolated slot is
+      // sanitized: standing (the no-flags path passes caller-typed r.standing
+      // through flagAdjustedStandings verbatim) and sha256Receipt (digests are
+      // copied verbatim, never ingest-scrubbed — the Suite 10h F1 field class)
+      // closed the same newline-injection class as workOrderId/outcome (A09
+      // audit 2026-12-18, witnessed red Suite 10j). sanitizeReplayLineText is
+      // identity on lawful Standing literals and 64-hex digests, so lawful
+      // receipts stay byte-identical.
       replayCommands.push(
-        `# transition ${String(redactIngestText(r.workOrderId))} outcome=${String(redactIngestText(r.outcome))} standing=${effectiveStandings[i] ?? r.standing} sha256=${r.sha256Receipt}`
+        `# transition ${sanitizeReplayLineText(redactIngestText(r.workOrderId))} outcome=${sanitizeReplayLineText(redactIngestText(r.outcome))} standing=${sanitizeReplayLineText(effectiveStandings[i] ?? r.standing)} sha256=${sanitizeReplayLineText(r.sha256Receipt)}`
       );
     }
     const body = {
@@ -362,6 +402,13 @@ export class ReceiptSink {
         "R_missing_consequence: unredacted secret-shaped material in DFCM stub receipt; refusing to persist"
       );
     }
+    // No-husk law (A09 audit 2026-12-17, witnessed Suite 10h F1): the DFCM
+    // surface directory is created only AFTER the egress gate passes, so a
+    // gate refusal leaves the same zero-footprint state as an R_missing_identity
+    // refusal — parity with writeAloopV2Receipt (gate -> mkdir -> write) and
+    // closeCycle's outDir ordering (2026-12-16). mkdir before the gate left a
+    // directory husk under a "refusing to persist" claim.
+    mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(body, null, 2)}\n`);
     return path;
   }
@@ -418,34 +465,58 @@ export class ReceiptSink {
     }> = [];
 
     if (aloop.replayCommands && aloop.replayCommands.length > 0) {
+      // Caller-supplied rows are recorded as the caller's DECLARED replay
+      // surface — their exit values are asserted, never executed here.
+      // Line-safety (sanitizeReplayLineText; A09 audit 2026-12-18, witnessed
+      // probe /tmp/a09-probe-1218f.ts): every caller-declared string slot is
+      // sanitized because a CR/LF/control char inside cmd / summary /
+      // output_sha256 opens a second, executable-looking line inside the ONE
+      // replay element — the exact Suite 10j class the stub's `# transition`
+      // comments closed, unclosed here until this guard. The sink never
+      // executes these rows, but a replay consumer that runs the commands
+      // array element-per-line would. Sanitize is identity on lawful
+      // single-line values (cmds, prose summaries, 64-hex digests), so the
+      // declared surface stays byte-identical for lawful callers. cwd is left
+      // as-is: it is spawn metadata, not a shell-interpreted line (same path
+      // surface law as identity.repo), and the egress gate below still owns
+      // secret shapes. Sanitize WITHOUT ingest redaction (deliberate
+      // asymmetry, pinned Suite 10h F1: declared replay rows are evidence —
+      // scrubbing a cmd would forge the declaration; the gate refuses
+      // credential shapes instead).
       for (const c of aloop.replayCommands) {
         commands.push({
-          cmd: c.cmd,
+          cmd: sanitizeReplayLineText(c.cmd),
           exit: c.exit,
           cwd: c.cwd ?? cwd,
-          ...(c.summary !== undefined ? { summary: c.summary } : {}),
-          ...(c.outputSha256 !== undefined ? { output_sha256: c.outputSha256 } : {})
+          ...(c.summary !== undefined ? { summary: sanitizeReplayLineText(c.summary) } : {}),
+          ...(c.outputSha256 !== undefined
+            ? { output_sha256: sanitizeReplayLineText(c.outputSha256) }
+            : {})
         });
       }
-    } else {
-      // Observed, never asserted: the sink's synthesized replay commands are
-      // executed and their REAL exit recorded. Asserted exit=0 let ALIVE stand
-      // over a dangling base_sha / moved HEAD (admission_vacuous). The
-      // `^{object}` suffix forces object-existence checking (bare rev-parse
-      // --verify accepts any well-formed 40-hex, even unresolved ones).
-      const synthesized: Array<{ sha: string }> = [{ sha: head }];
-      if (baseSha !== head) synthesized.push({ sha: baseSha });
-      for (const c of synthesized) {
-        const r = spawnSync("git", ["rev-parse", "--verify", `${c.sha}^{object}`], {
-          cwd,
-          encoding: "utf8"
-        });
-        commands.push({
-          cmd: `git rev-parse --verify ${c.sha}^{object}`,
-          exit: r.status ?? 1,
-          cwd
-        });
-      }
+    }
+    // Observed, never asserted — ALWAYS, not only when replayCommands are
+    // absent (A09 audit 2026-12-14): the 2026-12-10 fix executed synthesized
+    // subject-existence checks only on the synthesized branch, so a caller
+    // asserting exit=0 over a dangling base_sha / moved HEAD could still stand
+    // ALIVE with zero executed verification (admission_vacuous, the exact
+    // class that fix closed). The sink now executes its own `^{object}`
+    // object-existence checks on every ALOOP v2 receipt and folds the REAL
+    // exits into hasNonZeroReplay; caller rows stay as declared documentation.
+    // `^{object}` forces object-existence checking (bare rev-parse --verify
+    // accepts any well-formed 40-hex, even unresolved ones).
+    const synthesized: Array<{ sha: string }> = [{ sha: head }];
+    if (baseSha !== head) synthesized.push({ sha: baseSha });
+    for (const c of synthesized) {
+      const r = spawnSync("git", ["rev-parse", "--verify", `${c.sha}^{object}`], {
+        cwd,
+        encoding: "utf8"
+      });
+      commands.push({
+        cmd: `git rev-parse --verify ${c.sha}^{object}`,
+        exit: r.status ?? 1,
+        cwd
+      });
     }
 
     const hasNonZeroReplay = commands.some((c) => c.exit !== 0);
@@ -549,6 +620,28 @@ function redactIngestRecord(
   return redactComplianceData(v, { redactPii: false });
 }
 
+/** Line-safety for caller free text embedded into synthesized REPLAY COMMAND
+ * LINES (the stub's `# transition` comment): strip CR/LF/control chars so an
+ * embedded newline cannot open a second, executable-looking line inside the
+ * one replay element. RECORDED FAILED EDGE (A09 audit 2026-12-18, witnessed
+ * probe /tmp/a09-probe-1218.ts): `workOrderId: "WO-1\ngit push --force
+ * origin main #"` shipped a live second line inside `replay.commands` — the
+ * `#` prefix guards only the first line, and secret redaction + the egress
+ * gate both pass it (no secret shape; faithful-replay / R_missing_replay
+ * class). Sibling slots closed same audit (witnessed red Suite 10j): the
+ * standing and sha256Receipt slots interpolated raw — digests reach the stub
+ * verbatim (never ingest-scrubbed) and the no-flags standing path passes
+ * caller input through verbatim. Parity with disclosure.ts sanitizeTrailerToken. Runs AFTER ingest
+ * redaction on purpose: the redactor's line-anchored patterns need the
+ * original line structure to match, and cross-line scheme matches already
+ * fired before the collapse; collapsing first would push line-start secrets
+ * off their anchor. Lawful ids (no control chars) pass byte-identical. */
+function sanitizeReplayLineText(v: unknown): string {
+  return String(v)
+    .replace(/[\r\n\u0000-\u001f\u007f]+/g, " ")
+    .trim();
+}
+
 function sanitizeProviderExtNamespace(providerName: string): string {
   const clean = providerName
     .toLowerCase()
@@ -559,14 +652,32 @@ function sanitizeProviderExtNamespace(providerName: string): string {
 
 /**
  * Single flag-adjustment law shared by every cycle-close egress surface
- * (ledger rows, loop_receipt outcomes, DFCM stub consequence): `blocked` /
- * `sandbox` / `unverified` downgrade caller-claimed standings identically, so
- * no egress surface can show a transition ALIVE that another recorded as
- * BLOCKED / PARTIAL_ALIVE / UNVERIFIED.
+ * (ledger rows, loop_receipt outcomes, DFCM stub consequence, ALOOP v2
+ * standing): `blocked` / `sandbox` / `unverified` downgrade caller-claimed
+ * standings identically, so no egress surface can show a transition ALIVE
+ * that another recorded as BLOCKED / PARTIAL_ALIVE / UNVERIFIED — and (A09
+ * audit 2026-12-18) no flag can LIFT recorded evidence: REFUSED / TIMED_OUT /
+ * UNKNOWN are worse than BLOCKED by the shared aggregate law and keep their
+ * recorded standing under `blocked` (a court refusal erased to BLOCKED would
+ * claim exit 2 over exit-1 evidence — the Suite 10i upgrade class, flag
+ * variant). Scope: this maps RECORDED per-transition evidence; types.ts
+ * standingFromExit keeps its own documented law for bare court exit codes.
  */
 function flagAdjustedStandings(input: CycleCloseInput): Standing[] {
   return input.receipts.map((r) => {
-    if (input.blocked) return "BLOCKED" as Standing;
+    // RECORDED FAILED EDGE (A09 audit 2026-12-18, witnessed red Suite 10l):
+    // the blanket `blocked` map upgraded evidence already worse than BLOCKED —
+    // REFUSED/TIMED_OUT (exit 1) became BLOCKED (exit 2) and no-evidence
+    // UNKNOWN was labeled BLOCKED on every cycle-close surface. Honest law:
+    // blocked forces success-claiming standings down to BLOCKED, never lifts
+    // refusals / no-evidence (the Suite 10d F2-C dominance twin proves the
+    // direction: a court REFUSED wins over derived BLOCKED, so the flag must
+    // not destroy one before the aggregate sees it).
+    if (input.blocked) {
+      return r.standing === "REFUSED" || r.standing === "TIMED_OUT" || r.standing === "UNKNOWN"
+        ? r.standing
+        : ("BLOCKED" as Standing);
+    }
     if (input.sandbox && r.standing === "ALIVE") return "PARTIAL_ALIVE";
     if (input.unverified && r.standing === "ALIVE") return "UNVERIFIED";
     return r.standing;
@@ -641,6 +752,15 @@ export function aggregateStanding(standings: readonly Standing[]): Standing {
   if (standings.some((s) => s === "REFUSED" || s === "TIMED_OUT")) {
     return standings.find((s) => s === "REFUSED" || s === "TIMED_OUT")!;
   }
+  // UNKNOWN dominates every structured standing except an observed typed refusal:
+  // one transition with no evidence means the aggregate cannot claim BLOCKED /
+  // PARTIAL_ALIVE / UNVERIFIED / UNSUPPORTED / ALIVE over it. RECORDED FAILED EDGE
+  // (A09 audit 2026-12-17, witnessed probe /tmp/a09-probe-1217.ts P2/P2b): without
+  // this clause, aggregateStanding([UNSUPPORTED, UNKNOWN]) returned UNSUPPORTED
+  // (exit 3) and the DFCM stub's per-index caller-merge — documented below as
+  // "the caller can only worsen" — RAISED UNKNOWN-only evidence to UNSUPPORTED,
+  // emitting a better standing than the recorded evidence (exit 2 -> 3).
+  if (standings.some((s) => s === "UNKNOWN")) return "UNKNOWN";
   if (standings.some((s) => s === "BLOCKED")) return "BLOCKED";
   if (standings.some((s) => s === "PARTIAL_ALIVE")) return "PARTIAL_ALIVE";
   if (standings.some((s) => s === "UNVERIFIED")) return "UNVERIFIED";

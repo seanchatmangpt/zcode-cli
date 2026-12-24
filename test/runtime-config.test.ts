@@ -81,14 +81,28 @@ test("detects family-keyed provider rules in the parsed registry config", () => 
 
 // Fail-closed boundary pins for the legacy provider migration (A13 audit, 0xDEC25):
 // the marker is the idempotence gate, so every refusal path must leave it absent.
-function mapProviders() {
-  const rules: { providerId: string; config: unknown }[] = [];
+// Copy-on-write: the ProviderMap interface hands back a new map from setRule, so
+// this stub must never push into the same array `rules()` serves — the bridge
+// iterates `rules()` results, and a live array turned one A13 wave into a
+// synchronous hang (witnessed exit=124, falsified 2026-12-14).
+function mapProviders(rules: { providerId: string; config: unknown }[] = []) {
   const map: any = {
     has: (id: string) => rules.some(r => r.providerId === id),
     rules: () => rules,
-    setRule: (rule: { providerId: string; config: unknown }) => { rules.push(rule); return map; }
+    setRule: (rule: { providerId: string; config: unknown }) => mapProviders([...rules, rule])
   };
   return map;
+}
+// ModelRules parity: setExact is chainable by interface (`setExact(...): ModelRules`);
+// a void-returning stub crashed the second candidate's model merge
+// (`models.getExactRule of undefined`) once the provider hang was fixed.
+function mapModels() {
+  const models: any = {
+    rules: () => [],
+    getExactRule: () => undefined,
+    setExact: () => models
+  };
+  return models;
 }
 function stubRepository(log: string[], recoverOnRead = false) {
   class Repository {
@@ -97,11 +111,11 @@ function stubRepository(log: string[], recoverOnRead = false) {
     async read() {
       log.push("read");
       if (recoverOnRead) this.onRecovery({ type: "corrupt" });
-      return { providers: mapProviders(), models: { rules: () => [], getExactRule: () => undefined, setExact: () => {} } };
+      return { providers: mapProviders(), models: mapModels() };
     }
     async update(change: (value: unknown) => unknown) {
       log.push("update");
-      return change({ providers: mapProviders(), models: { rules: () => [], getExactRule: () => undefined, setExact: () => {} } });
+      return change({ providers: mapProviders(), models: mapModels() });
     }
     dispose() { log.push("dispose"); }
   }
@@ -118,8 +132,10 @@ function stubImportLegacy({ input }: { input: unknown }) {
     throw new TypeError(`stubImportLegacy: expected { provider: { <id>: spec } }, got ${JSON.stringify(input)}`);
   }
   const family = `legacy-${id}`;
-  const providers = mapProviders();
-  providers.setRule({ providerId: family, config: { baseUrl: "https://example.invalid" } });
+  // Use the map setRule returns: under immutable semantics a discarded return
+  // value silently leaves the candidate with zero rules (witnessed: the update
+  // gate saw nothing to import, marker.imported === []).
+  const providers = mapProviders().setRule({ providerId: family, config: { baseUrl: "https://example.invalid" } });
   const models: any = {
     rules: () => [{ providerId: family, modelId: "m1", config: {} }],
     getExactRule: () => undefined,

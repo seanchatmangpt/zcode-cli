@@ -113,7 +113,14 @@ export async function runWorkflowCommand(args: string[]): Promise<number | undef
     /[^a-zA-Z0-9._-]+/g,
     "_"
   );
-  const outDir = outDirOverride ?? resolve(process.cwd(), ".sjira", "run-out", dirId);
+  // Exact dot segments survive the sanitizer (they contain only legal
+  // characters) and then resolve as path segments: "run-out/.." escapes
+  // .sjira/run-out entirely (witnessed 2026-12-14: id ".." wrote
+  // run_receipt.json into .sjira/, where two such runs silently overwrite each
+  // other's receipts), and "." aliases run-out itself — both violate the
+  // traversal invariant above. Fall back to the neutral "workflow" directory.
+  const safeDirId = dirId === "." || dirId === ".." ? "workflow" : dirId;
+  const outDir = outDirOverride ?? resolve(process.cwd(), ".sjira", "run-out", safeDirId);
 
   // Receipt path is fail-closed: any throw from outDir preparation, executor
   // construction, the run itself (executor failure, step timeout, rollback

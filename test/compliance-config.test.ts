@@ -337,6 +337,58 @@ describe("F02 compliance config schema & strict TOML parser (zero-mock Chicago)"
     }
   });
 
+  test("falsifier: mid-path quoted forbidden segments refuse in headers AND dotted keys (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-15: prior quoted-key tests pinned the ROOT header
+    // (`["constructor"]`) and the DOTTED LEAF (`a.b["__proto__"]`) — the MID-PATH
+    // quoted segment in a table header (`[a.'prototype'.b]`) and a dotted key
+    // (`a."__proto__".c = 1`) had no coverage. The header guard (path loop before
+    // getOrCreateTable) and the key-path guard (before any record write) must both
+    // fire — no pollution channel via a decoded segment buried mid-path.
+    for (const badToml of [
+      "[a.'prototype'.b]\nx = 1\n", // literal-string quoted, mid header path
+      '[a."__proto__".b]\nx = 1\n', // basic-string quoted, mid header path
+      'a.\'constructor\'.c = 1\n', // literal-string quoted, mid dotted key
+      'a."prototype".c = 1\n' // basic-string quoted, mid dotted key
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml.trim()}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+    expect(({} as Record<string, unknown>).prototype).toBeUndefined();
+    expect(({} as Record<string, unknown>).b).toBeUndefined();
+  });
+
+  test("falsifier: escape-encoded forbidden key segments refuse after \\u decode (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-15: quoted-key probes pinned plain (undecorated)
+    // forbidden segments; the escape-decode morphology (`\u005F` = "_", `\u0063` = "c")
+    // was unpinned. parseBasicString decodes escapes BEFORE assertSafeTomlKeySegment
+    // runs — the decoded segment, not the raw token, must hit FORBIDDEN_TOML_KEYS.
+    // No pollution channel may open by hiding `__proto__` / `constructor` behind
+    // unicode escapes in dotted keys or table headers.
+    for (const badToml of [
+      "a.\"\\u005F\\u005Fproto__\".c = 1\n", // escape-decoded __proto__, mid dotted key
+      "[x.\"\\u0063onstructor\".y]\nz = 1\n", // escape-decoded constructor, mid header path
+      '"\\u0070rototype" = "pwned"\n' // escape-decoded prototype, root leaf
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml.trim()}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+    expect(({} as Record<string, unknown>).c).toBeUndefined();
+    expect(({} as Record<string, unknown>).prototype).toBeUndefined();
+
+    // Non-vacuity twin: escape-decoded LAWFUL keys still parse (guard never overfires).
+    expect(parseTomlDocument('"c\\u0061ke" = 1\n')).toEqual({ cake: 1 });
+  });
+
   test("falsifier: key-path depth bound fires as a typed refusal (A06 tripwire, MAX_TOML_KEY_DEPTH)", () => {
     // MAX_TOML_KEY_DEPTH twin (witnessed A06 defect: the constant was declared with an
     // enforcement-claiming doc comment but zero consumers — a dead guard). Dotted keys
@@ -420,5 +472,93 @@ describe("F02 compliance config schema & strict TOML parser (zero-mock Chicago)"
 
     // Non-vacuity twin: a genuinely duplicated header remains a typed refusal.
     expect(() => parseTomlDocument("[a.b]\n[a.b]\n")).toThrow(ComplianceRefusalError);
+  });
+
+  test("falsifier: non-ENOENT config read failures wrap as typed refusals (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-12: loadComplianceConfig must distinguish ENOENT
+    // (absent → defaults) from every other read failure. A directory at the config
+    // path (EISDIR) fail-closes as a typed ComplianceRefusalError naming the path,
+    // never a raw Node error escape.
+    const dir = makeTempDir();
+    try {
+      loadComplianceConfig({ configPath: dir, env: { HOME: dir }, fallbackHome: dir });
+      throw new Error("Expected loadComplianceConfig to refuse a directory config path");
+    } catch (e) {
+      expect(e).toBeInstanceOf(ComplianceRefusalError);
+      expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      expect((e as Error).message).toContain(dir);
+    }
+  });
+
+  test("falsifier: \\U-decoded forbidden key segments refuse after codepoint decode (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-15 (wave 1 probe K1–K3): the \\u escape morphology was
+    // pinned but its uppercase twin was not — parseBasicString's \\UXXXXXXXX decode runs
+    // before assertSafeTomlKeySegment, so the DECODED segment must hit FORBIDDEN_TOML_KEYS
+    // in headers and dotted keys alike. No pollution channel may open by casing the escape.
+    for (const badToml of [
+      "a.\"\\U0000005F\\U0000005Fproto__\".c = 1\n", // \\U-decoded __proto__, mid dotted key
+      "[x.\"\\U00000063onstructor\".y]\nz = 1\n", // \\U-decoded constructor, mid header path
+      '["\\u0070rototype"]\nx = 1\n', // lowercase \\u, root header (decode form complement)
+      '"_\\u005Fproto__" = 1\n' // mixed raw+escape morphology of __proto__
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml.trim()}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+  });
+
+  test("falsifier: parser edges land as typed refusals — safe-integer bound, unknown escape, unterminated literal, float overflow, non-table sections (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-15 (wave 1 probe K5–K13): these refusal branches had
+    // zero witnessed firings — each must stay a typed ComplianceRefusalError, never a
+    // raw RangeError/SyntaxError escape, never a silent accept.
+    for (const badToml of [
+      "[compliance]\nmin_review_ms = 9007199254740993\n", // integer beyond 2^53 (safe range)
+      '[compliance]\nx = "a\\qb"\n', // unknown escape sequence
+      "[compliance]\nx = 'unterminated\n", // unterminated literal string
+      "[compliance]\nx = 1e999\n", // float overflow -> Infinity must refuse, not parse
+      "a\u0000b = 1\n", // NUL inside a BARE key — invalid key character
+      "[]\nx = 1\n", // empty table header
+      '[compliance]\nprofile = "standard" junk\n' // trailing token after value
+    ]) {
+      try {
+        parseTomlDocument(badToml);
+        throw new Error(`Expected parseTomlDocument to reject: ${badToml.trim().slice(0, 48)}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
+    // Section-shape guards in parseComplianceConfigToml: scalar/array where a table is
+    // required must refuse (isPlainRecord branch), never coerce into a section.
+    for (const bad of ['compliance = "not-a-table"\n', "pmm = [1, 2]\n"]) {
+      expect(() => parseComplianceConfigToml(bad)).toThrow(ComplianceRefusalError);
+    }
+  });
+
+  test("falsifier: field validators are type-strict — wrong types refuse, never coerce (A06 tripwire)", () => {
+    // Witnessed A06 audit 2026-12-12: the boolean/int/string-array validators had
+    // refusal branches with zero coverage — only RANGE violations were pinned. A
+    // config carrying `allow_yolo = "true"` (string), a float min_review_ms, numeric
+    // or empty redact_env entries, or a numeric overseer_id must refuse fail-closed;
+    // coercion would silently arm/disarm EU-AI-Act guardrails (Art. 12/14/26).
+    for (const badToml of [
+      '[compliance]\nallow_yolo = "true"\n', // string where boolean required
+      '[compliance]\nmin_review_ms = 1000.5\n', // float where integer required
+      '[compliance]\nredact_env = [1]\n', // non-string array element
+      '[compliance]\nredact_env = ["A", ""]\n', // empty-string array element
+      '[deployer]\noverseer_id = 5\n' // number where string required
+    ]) {
+      try {
+        parseComplianceConfigToml(badToml);
+        throw new Error(`Expected parseComplianceConfigToml to refuse: ${badToml.trim()}`);
+      } catch (e) {
+        expect(e).toBeInstanceOf(ComplianceRefusalError);
+        expect((e as ComplianceRefusalError).code).toBe("INVALID_COMPLIANCE_CONFIG");
+      }
+    }
   });
 });

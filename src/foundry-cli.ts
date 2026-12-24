@@ -36,13 +36,19 @@ function parseAllReposFromToml(tomlPath: string): string[] {
   const text = readFileSync(tomlPath, "utf8");
   const repos: string[] = [];
   for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*[a-zA-Z0-9_-]+_dir\s*=\s*"([^"]+)"/);
+    // Both TOML string styles match: the repo's own TOML parser accepts
+    // single-quoted literal strings (parseLiteralString, src/compliance/config.ts),
+    // so a `b_dir = '...'` row is valid config — a double-quote-only regex would
+    // silently drop it and narrow the fleet behind a green summary (witnessed
+    // 2026-12-21, A12 red probe: 2 rows -> 1 summary row, no BLOCKED row).
+    const m = line.match(/^\s*[a-zA-Z0-9_-]+_dir\s*=\s*(?:"([^"]+)"|'([^']+)')/);
     // Fail-closed fleet rows: a `_dir` row whose path does not exist must NOT
     // be silently dropped — that would narrow the `--all` fleet behind a green
     // summary (the exact class refused for stray positionals below). The
     // per-repo loop already receipts a missing repo as BLOCKED + exit 2.
-    if (m?.[1]) {
-      repos.push(resolve(m[1]));
+    const path = m?.[1] ?? m?.[2];
+    if (path) {
+      repos.push(resolve(path));
     }
   }
   return [...new Set(repos)];
@@ -147,25 +153,36 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
       }
       verifyCmdRaw = v;
       i += 1;
-    } else if (a === "--max-cycles" && flagValue(rest, i)) {
-      const parsed = parsePositiveInt(flagValue(rest, i)!);
+    } else if (a === "--max-cycles" && rest[i + 1] !== undefined) {
+      // Numeric flags take any next token as the candidate value: a number can
+      // never be mistaken for a swallowed flag/path because parsePositiveInt
+      // validates it or the whole invocation is refused. Gating flag-like
+      // tokens here would emit the misleading "requires a value" for
+      // `--max-cycles -3` (a value WAS supplied — it is just invalid); the
+      // precise validator refusal names the actual token instead. Non-numeric
+      // flags keep the strict flagValue guard (`--repo --all` must not swallow
+      // the flag as a repo path).
+      const parsed = parsePositiveInt(rest[i + 1]!);
       if (parsed === null) {
         console.error(`Error: --max-cycles expects a positive integer, got: ${rest[i + 1]!}`);
         return 2;
       }
       maxCycles = parsed;
       i += 1;
-    } else if (a === "--max-turns" && flagValue(rest, i)) {
-      const parsed = parsePositiveInt(flagValue(rest, i)!);
+    } else if (a === "--max-turns" && rest[i + 1] !== undefined) {
+      // Same numeric-candidate rule as --max-cycles above.
+      const parsed = parsePositiveInt(rest[i + 1]!);
       if (parsed === null) {
         console.error(`Error: --max-turns expects a positive integer, got: ${rest[i + 1]!}`);
         return 2;
       }
       maxTurns = parsed;
       i += 1;
-    } else if (a === "--timeout-ms" && flagValue(rest, i)) {
-      // 0 disables the stall timeout; otherwise a positive integer (ms).
-      const raw = flagValue(rest, i)!;
+    } else if (a === "--timeout-ms" && rest[i + 1] !== undefined) {
+      // 0 disables the stall timeout; otherwise a positive integer (ms). Same
+      // numeric-candidate rule as --max-cycles above: `--timeout-ms -1` reaches
+      // the validator and is refused precisely, not with "requires a value".
+      const raw = rest[i + 1]!;
       const parsed = raw === "0" ? 0 : parsePositiveInt(raw);
       if (parsed === null) {
         console.error(`Error: --timeout-ms expects a non-negative integer, got: ${raw}`);
@@ -234,15 +251,42 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
     }
   }
   if (repos.length === 0) {
+    if (runAll) {
+      // Fail-closed: `--all` over a VALID zcode-cli.toml with zero `*_dir` rows
+      // resolves to an empty fleet. Falling back to cwd here would silently
+      // degrade the fleet intent into a single-repo cwd run behind a summary
+      // JSON (witnessed 2026-12-13 probe: cwd appeared as the only repo row) —
+      // the same class refused above for a missing toml, one gate later. An
+      // empty fleet is a refusal, never a retarget. `--all --repo X` still
+      // runs X (explicit repos survive the empty merge).
+      console.error(
+        `Error: --all resolved to an empty fleet: no *_dir rows in ${resolve(process.cwd(), "zcode-cli.toml")}`
+      );
+      return 2;
+    }
     repos.push(process.cwd());
   }
+
+  // Fleet dedupe (mirrors the --all merge above): a repeated --repo path must
+  // not run the same repo twice behind a doubled summary (witnessed 2026-12-13
+  // probe: two identical rows; in live mode the second pass burns a duplicate
+  // agent loop and overwrites the first's ledger/sink receipts).
+  const fleet = [...new Set(repos)];
+
+  // Per-row receipt namespaces already claimed under --out-dir. Two fleet rows
+  // sharing a basename (/p1/team, /p2/team) previously shared
+  // outDirOverride/<basename>: the second row silently overwrote the first's
+  // ledger/sink/loop_receipt receipts (witnessed 2026-12-15, A12 probe: both
+  // summary rows cited the identical loopReceipt path; one out/dup tree for two
+  // repos — the same silent-overwrite class as the repeated-`--repo` dedupe).
+  const usedOutNames = new Set<string>();
 
   const dryRun = !live;
   const autoCommitAlive = autoCommitFlag ?? live;
   const summaries: Array<Record<string, unknown>> = [];
   const exitCodes: ExitCode[] = [];
 
-  for (const repoDir of repos) {
+  for (const repoDir of fleet) {
     if (!existsSync(repoDir)) {
       exitCodes.push(2);
       summaries.push({
@@ -254,9 +298,31 @@ export async function runFoundryCommand(args: string[]): Promise<number | undefi
       continue;
     }
 
+    // Row namespace under --out-dir: first row with a given basename keeps it;
+    // a later colliding row falls back to basename + "_" + sanitized full repo
+    // path (then _2, _3, … on pathological sanitize-identical paths), so every
+    // fleet row's receipts stay addressable. Distinct basenames and the
+    // single-repo fleet (direct-override, no subdir) are unchanged.
+    let rowName = "";
+    if (fleet.length > 1) {
+      const base = basename(repoDir);
+      rowName = base;
+      if (usedOutNames.has(base)) {
+        const suffix = repoDir.replace(/[^a-zA-Z0-9._-]+/g, "_");
+        rowName = `${base}_${suffix}`;
+        for (let n = 2; usedOutNames.has(rowName); n += 1) {
+          rowName = `${base}_${suffix}_${n}`;
+        }
+      }
+      usedOutNames.add(rowName);
+    }
     const outDir = outDirOverride
-      ? repos.length > 1
-        ? join(outDirOverride, basename(repoDir))
+      ? // Namespacing follows the fleet actually run (post-dedupe), never the
+        // pre-dedupe parse list: after the duplicate-`--repo` dedupe below, a
+        // one-repo fleet with --out-dir writes receipts directly under the
+        // override, matching its one-row summary (no phantom basename subdir).
+        fleet.length > 1
+        ? join(outDirOverride, rowName)
         : outDirOverride
       : join(repoDir, ".sjira", "foundry-out");
     try {

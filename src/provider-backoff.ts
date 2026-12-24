@@ -92,7 +92,12 @@ export function capacityFromStatus(status: number): CapacitySignal | false {
  * so the seam signal (lastCapacityCode) never collapses.
  */
 function capacityFromText(text: string): CapacitySignal | false {
-  if (/1302|rate limit/iu.test(text)) {
+  // Word-bounded 1302, symmetric with the 429 branch below: "High concurrency
+  // usage (1302)" and "provider saturated: 1302" classify provider_1302 while
+  // a digit run merely containing it ("queue depth 113025", "job 13025")
+  // stays unclassified -- a misfire here backs off an unrelated failure and
+  // seals a refusal mislabeled provider_1302 at the seam.
+  if (/\b1302\b|rate limit/iu.test(text)) {
     return { code: "provider_1302", message: text.slice(0, 200) };
   }
   // Word-bounded 429: "HTTP 429 Too Many Requests" classifies http_429 while

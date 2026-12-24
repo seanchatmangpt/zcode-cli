@@ -186,10 +186,29 @@ export function buildArt50DisclosureEnvelope(
   const safeSessionId = redactComplianceText(sessionId, redactOpts);
   const safeTurnId = input.turnId ? redactComplianceText(input.turnId, redactOpts) : undefined;
   const safeTraceId = input.traceId ? redactComplianceText(input.traceId, redactOpts) : undefined;
+  // Ingest-redaction parity (A09 audit 2026-12-14, witnessed probe): eventId was
+  // the last caller free-text field persisted RAW into the envelope — a
+  // credential-shaped or PII-shaped eventId hit the egress gate below and
+  // REFUSED the entire mandatory Art. 50(1) disclosure (REDACTION_FAILURE),
+  // while every sibling field (sessionId/turnId/traceId/notice/provider/model)
+  // scrubs at ingest. Scrub keeps the required disclosure shipping with the id
+  // redacted; the gate below stays as defense-in-depth. Lawful eventIds carry
+  // no secret shape and pass byte-identical.
+  // RECORDED FAILED EDGE (A09 audit 2026-12-15, witnessed probe): the redactor's
+  // MIDLINE patterns are quoted-only by pinned law (redactor.ts MIDLINE block;
+  // Suite 12 pin in test/compliance-redactor.test.ts), so a mid-line BARE
+  // credential assignment inside eventId (`evt token=sk_…` — unquoted, not
+  // line-anchored) rides through this scrub UNSCRUBBED and ships: the gate
+  // below agrees (detect==redact parity — no vacuity, no false refusal).
+  // Widening the redactor's midline recall surface would start REFUSING such
+  // eventIds here (mandatory disclosure fails closed), so the coupling is
+  // pinned consumer-side by the A09 2026-12-15 boundary test in
+  // test/compliance-art50.test.ts.
+  const safeEventId = input.eventId ? redactComplianceText(input.eventId, redactOpts) : undefined;
 
   const envelope: Art50DisclosureEnvelope = {
     type: "system.disclosure",
-    eventId: input.eventId ?? randomUUID(),
+    eventId: safeEventId ?? randomUUID(),
     sessionId: safeSessionId,
     ...(safeTurnId ? { turnId: safeTurnId } : {}),
     ...(safeTraceId ? { traceId: safeTraceId } : {}),
@@ -782,10 +801,29 @@ export interface ProvenanceSidecarSealVerdict {
  * Fail-closed seal verifier for persisted Art. 50(2) provenance sidecars — the
  * replay half of the writeProvenanceSidecar seal (a seal with no verifier
  * carries no bits). Refuses non-object roots, missing/unsupported
- * schema_version, missing seal, and ANY drift between the persisted document
+ * schema_version, missing seal, ANY drift between the persisted document
  * and its seal over `canonicalUnsealedSidecar` (including add/remove/modify of
- * `ocel_unrecorded_reason`).
+ * `ocel_unrecorded_reason`), and any root-level field outside the sealed
+ * schema: `canonicalUnsealedSidecar` drops unknown keys by construction, so
+ * without this closed-field check an injected field would ride on a document
+ * whose integrity fields still verify (witnessed A09 probe 2026-12-11 —
+ * `compliance_profile_override` injected beside an honest seal verified ok).
  */
+const SEALED_SIDECAR_FIELD_SET = new Set([
+  "schema_version",
+  "article",
+  "session_id",
+  "compliance_profile",
+  "provider",
+  "model",
+  "ocel_head_hash",
+  "ocel_unrecorded_reason",
+  "generated_at",
+  "modified_spans",
+  "span_count",
+  "seal_sha256"
+]);
+
 export function verifyProvenanceSidecarSeal(doc: unknown): ProvenanceSidecarSealVerdict {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
     return { ok: false, errors: ["provenance sidecar root must be a JSON object."] };
@@ -800,6 +838,23 @@ export function verifyProvenanceSidecarSeal(doc: unknown): ProvenanceSidecarSeal
   if (typeof rec.seal_sha256 !== "string" || rec.seal_sha256.length === 0) {
     errors.push("missing required seal_sha256.");
     return { ok: false, errors };
+  }
+  // RECORDED FAILED EDGE (A09 audit 2026-12-17, witnessed probe /tmp/a09-probe-1217.ts
+  // P1): the canonical form's `typeof === "string"` filter on ocel_unrecorded_reason
+  // (mirroring the writer's string-union type) silently DROPS a non-string value from
+  // the sealed bytes, so injecting `ocel_unrecorded_reason: 42` beside an honest seal
+  // re-computed a MATCHING seal (field-set check passes too — the key is in
+  // SEALED_SIDECAR_FIELD_SET) and verified ok — the verifier asserted integrity over a
+  // document field it excluded from evidence. String-valued injection was and remains
+  // caught by seal drift (control probe). Type-refusal here is the permanent guard:
+  // the writer can only mint the string union OcelUnrecordedReason, so a non-string
+  // value is schema-invalid and must refuse, never ride a verifying seal.
+  if (rec.ocel_unrecorded_reason !== undefined && typeof rec.ocel_unrecorded_reason !== "string") {
+    errors.push("ocel_unrecorded_reason must be a string when present.");
+  }
+  const unknownFields = Object.keys(rec).filter((k) => !SEALED_SIDECAR_FIELD_SET.has(k));
+  if (unknownFields.length > 0) {
+    errors.push(`unknown field(s) outside the sealed schema: ${unknownFields.sort().join(", ")}.`);
   }
   const expectedSeal = sha256Hex(JSON.stringify(canonicalUnsealedSidecar(rec)));
   if (expectedSeal !== rec.seal_sha256) {
@@ -834,14 +889,50 @@ export function formatGitProvenanceTrailer(
   if (!enabled) return "";
 
   const ver = sanitizeTrailerToken(options.cliVersion ?? "0.0.0") || "0.0.0";
-  const provider = sanitizeTrailerToken(options.provider ?? "unknown") || "unknown";
-  const model = sanitizeTrailerToken(options.model ?? "unknown") || "unknown";
-  const safeProfile = sanitizeTrailerToken(profile);
-  const safeSession = options.sessionId ? sanitizeTrailerToken(options.sessionId) : "";
+  // Option-space parity (A09 audit 2026-12-17, witnessed probe /tmp/a09-probe-1217b.ts
+  // P1/P2): every trailer caller (launcher, compliance-cli, qms-conformity) passes the
+  // full config and threads redactEnv: cfg.compliance.redact_env into every sibling
+  // egress surface (sidecar, markdown header, envelope) — but this function read only
+  // config.compliance.profile and left scrub+gate on DEFAULT_REDACT_ENV, so a
+  // custom-env secret inside provider/model/session persisted RAW into the trailer
+  // while its own gate passed (silent-persist class, cf. the 2026-12-13 bare-scheme
+  // edge). Thread the configured names the function already receives. A non-empty
+  // array replaces the default set (house semantic of redactEnv threading,
+  // compliance-cli.ts:774); an empty array — the resolved default (config.ts) — maps
+  // to undefined so buildContext keeps DEFAULT_REDACT_ENV and today's behavior stays
+  // byte-identical (never a silent weakening).
+  const configRedactEnv = options.config?.compliance.redact_env;
+  const redactOpts: RedactComplianceOptions = {
+    ...(configRedactEnv?.length ? { redactEnv: configRedactEnv } : {})
+  };
+  // Secret-redaction parity with embedMarkdownProvenanceHeader (A09 audit
+  // 2026-12-13): trailer values are persisted Art. 50(2) marking text — the same
+  // field set the markdown header ingest-redacts must scrub here too, so a
+  // credential-shaped provider/model/session cannot ride into a git commit.
+  const provider = redactComplianceText(sanitizeTrailerToken(options.provider ?? "unknown") || "unknown", redactOpts);
+  const model = redactComplianceText(sanitizeTrailerToken(options.model ?? "unknown") || "unknown", redactOpts);
+  const safeProfile = redactComplianceText(sanitizeTrailerToken(profile), redactOpts);
+  const safeSession = options.sessionId
+    ? redactComplianceText(sanitizeTrailerToken(options.sessionId), redactOpts)
+    : "";
 
   const parts = [`provider=${provider}`, `model=${model}`, `profile=${safeProfile}`];
   if (safeSession) parts.push(`session=${safeSession}`);
-  return `AI-Generated-By: zcode-cli/${ver} (${parts.join("; ")})`;
+  const trailer = `AI-Generated-By: zcode-cli/${ver} (${parts.join("; ")})`;
+  // Fail-closed egress gate (house pattern parity with the markdown header /
+  // envelope / sidecar gates): cliVersion is the one value not ingest-redacted,
+  // so the gate stays non-vacuous — a credential-shaped version string must
+  // refuse, never persist into the commit trailer. Gated over the SAME
+  // redactOpts as the ingest scrub above (option-space parity, A09 2026-12-17):
+  // gate and scrub must know the same env names or one blind spot defeats both.
+  if (containsUnredactedSecretsOrPii(trailer, redactOpts)) {
+    throw new ComplianceRefusalError(
+      "PROVENANCE_SEAL_FAILED",
+      "Unredacted secret or PII remained in git provenance trailer.",
+      "R_missing_consequence"
+    );
+  }
+  return trailer;
 }
 
 export interface MarkdownProvenanceHeader {
@@ -945,11 +1036,16 @@ export function embedMarkdownProvenanceHeader(
   ) {
     // Reuse only a verifiable timestamp: a forged or corrupt generatedAt in an
     // otherwise-matching header must not survive into regenerated machine-readable
-    // provenance (mu_on_O guard). Same acceptance set as normalizeIso for valid
-    // strings (returned as-is), so the idempotence contract is preserved.
-    generatedAt = Number.isNaN(Date.parse(existing.generatedAt))
-      ? new Date().toISOString()
-      : existing.generatedAt;
+    // provenance (mu_on_O guard). Type law on top of Date.parse: Date.parse
+    // coerces non-strings (String([2020]) === "2020" parses as a year), so only a
+    // string timestamp is reusable — a crafted non-string generatedAt must not
+    // persist into the typed `generatedAt: string` header field (witnessed A09
+    // probe 2026-12-11). Same acceptance set as normalizeIso for valid strings
+    // (returned as-is), so the idempotence contract is preserved.
+    generatedAt =
+      typeof existing.generatedAt === "string" && !Number.isNaN(Date.parse(existing.generatedAt))
+        ? existing.generatedAt
+        : new Date().toISOString();
   } else {
     generatedAt = new Date().toISOString();
   }
@@ -964,6 +1060,21 @@ export function embedMarkdownProvenanceHeader(
     generatedAt,
     contentSha256
   };
+
+  // Fail-closed egress gate (house pattern parity with buildArt50DisclosureEnvelope
+  // and writeProvenanceSidecar): headerObj is the machine-readable provenance
+  // persisted into the marked markdown. provider/model/sessionId are
+  // ingest-redacted above, so the only raw free text left is the generator
+  // version string — a credential-shaped cliVersion must refuse here, never
+  // persist (A09 audit 2026-12-13). Gate over already-redacted fields alone
+  // would be vacuous; cliVersion keeps it non-vacuous.
+  if (containsUnredactedSecretsOrPii(JSON.stringify(headerObj), redactOpts)) {
+    throw new ComplianceRefusalError(
+      "PROVENANCE_SEAL_FAILED",
+      "Unredacted secret or PII remained in markdown provenance header.",
+      "R_missing_consequence"
+    );
+  }
 
   const jsonLine = JSON.stringify(headerObj)
     .replaceAll("-->", "--\\u003e")
@@ -1073,6 +1184,22 @@ export function snapshotWorkspaceFiles(
   return { files, truncated, maxFiles };
 }
 
+/**
+ * RECORDED FAILED EDGE (A09 audit 2026-12-13, witnessed probe): this diff
+ * iterates `after.files` only, so a file DELETED between snapshots — a
+ * pre-existing file removed mid-run, or a file created and deleted within the
+ * run — leaves the run with no provenance trace: no markdown marking, no
+ * sidecar span, no OCEL event, while the sealed sidecar still verifies ok
+ * (the miss is in the capture surface, upstream of the seal). Closing the gap
+ * requires a sealed-contract extension (a deleted-span class in
+ * ProvenanceSidecarDocument + SEALED_SIDECAR_FIELD_SET +
+ * canonicalUnsealedSidecar + applyRuntimeArt50Provenance consumer updates):
+ * wiring deletions into modifiedFiles alone turns every legitimate deletion
+ * into a writeProvenanceSidecar refusal (an already-deleted file cannot be
+ * re-read for hashing). Widening is a conscious recall decision over the
+ * sealed contract, not a silent diff change; the boundary is pinned by the
+ * A09 deletion-boundary test in test/compliance-art50.test.ts.
+ */
 export function diffWorkspaceSnapshots(
   before: WorkspaceFileSnapshot,
   after: WorkspaceFileSnapshot
@@ -1166,7 +1293,24 @@ export function applyRuntimeArt50Provenance(
 ): RuntimeArt50ProvenanceResult | null {
   if (!isRegulatedProfile(options.profile)) return null;
 
-  const workspaceReal = realpathSync(resolve(options.workspaceDir));
+  // Typed-refusal parity (A09 audit 2026-12-18, witnessed probe /tmp/a09-probe-1218b.ts
+  // P1): an unresolvable workspaceDir escaped as a raw ENOENT Error — fail-closed
+  // either way, but outside the refusal vocabulary the Art. 50 contract guarantees
+  // (house precedent: the 2026-12-14 typed-refusal fix for the markdown-read path in
+  // this same function). Sibling parity with writeProvenanceSidecar's workspace
+  // resolution (PROVENANCE_SEAL_FAILED / R_missing_identity).
+  let workspaceReal: string;
+  try {
+    workspaceReal = realpathSync(resolve(options.workspaceDir));
+  } catch (err) {
+    throw new ComplianceRefusalError(
+      "PROVENANCE_SEAL_FAILED",
+      `Cannot resolve workspaceDir '${options.workspaceDir}': ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+      "R_missing_identity"
+    );
+  }
   const afterSnapshot = snapshotWorkspaceFiles(options.workspaceDir, {
     maxFiles: options.maxSnapshotFiles ?? options.beforeSnapshot.maxFiles
   });
@@ -1194,18 +1338,35 @@ export function applyRuntimeArt50Provenance(
   for (const relPath of modifiedFiles) {
     if (!isMarkdownFile(relPath)) continue;
     const absPath = resolve(workspaceReal, relPath);
-    const content = readFileSync(absPath, "utf8");
-    const marked = embedMarkdownProvenanceHeader(content, {
-      profile: options.profile,
-      provider: options.provider,
-      model: options.model,
-      sessionId: options.sessionId,
-      cliVersion: options.cliVersion,
-      redactPii: options.redactPii,
-      redactOptions: options.redactOptions
-    });
-    if (marked !== content) {
-      writeFileSync(absPath, marked, "utf8");
+    // Typed-refusal parity (A09 audit 2026-12-14, witnessed probe): a vanished
+    // or unreadable modified markdown file (race between snapshot diff and
+    // marking) used to escape as a raw ENOENT/EACCES Error — fail-closed either
+    // way, but outside the refusal vocabulary the Art. 50 contract guarantees
+    // (house precedent: Suite 10f stub unconfigured-path fix). Refusal here
+    // aborts the run BEFORE any unmarked release, never silently skips.
+    try {
+      const content = readFileSync(absPath, "utf8");
+      const marked = embedMarkdownProvenanceHeader(content, {
+        profile: options.profile,
+        provider: options.provider,
+        model: options.model,
+        sessionId: options.sessionId,
+        cliVersion: options.cliVersion,
+        redactPii: options.redactPii,
+        redactOptions: options.redactOptions
+      });
+      if (marked !== content) {
+        writeFileSync(absPath, marked, "utf8");
+      }
+    } catch (err) {
+      if (err instanceof ComplianceRefusalError) throw err;
+      throw new ComplianceRefusalError(
+        "PROVENANCE_SEAL_FAILED",
+        `Cannot mark provenance on modified file '${relPath}': ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+        "R_missing_consequence"
+      );
     }
     markedMarkdownFiles.push(relPath);
   }

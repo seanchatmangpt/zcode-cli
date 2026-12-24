@@ -420,6 +420,7 @@ export function discoverOcDfg(
   const edgeDurationsByOt = new Map<string, Map<string, number[]>>();
   const edgeEventsByOt = new Map<string, Map<string, Set<string>>>();
   const edgeObjectsByOt = new Map<string, Map<string, Set<string>>>();
+  const edgeTotalByOt = new Map<string, Map<string, number>>();
   const objSojournByOt = new Map<string, number[]>();
 
   // Convergence (same-type multiplicity >= 2 on one event),
@@ -458,6 +459,7 @@ export function discoverOcDfg(
     if (!edgeDurationsByOt.has(ot)) edgeDurationsByOt.set(ot, new Map());
     if (!edgeEventsByOt.has(ot)) edgeEventsByOt.set(ot, new Map());
     if (!edgeObjectsByOt.has(ot)) edgeObjectsByOt.set(ot, new Map());
+    if (!edgeTotalByOt.has(ot)) edgeTotalByOt.set(ot, new Map());
     if (!objSojournByOt.has(ot)) objSojournByOt.set(ot, []);
     if (!traceCountByOt.has(ot)) traceCountByOt.set(ot, 0);
   };
@@ -642,6 +644,7 @@ export function discoverOcDfg(
     const edgeDur = edgeDurationsByOt.get(ot)!;
     const edgeEvents = edgeEventsByOt.get(ot)!;
     const edgeObjs = edgeObjectsByOt.get(ot)!;
+    const edgeTotal = edgeTotalByOt.get(ot)!;
 
     const firstAct = entries[0]!.ev.type;
     const lastAct = entries[entries.length - 1]!.ev.type;
@@ -703,6 +706,10 @@ export function discoverOcDfg(
       if (i + 1 < entries.length) {
         const nxt = entries[i + 1]!;
         const eKey = `${act}\0${nxt.ev.type}`;
+        // TO counts every object-level directly-follows transition, including pairs whose
+        // timestamps do not parse — only the duration sample requires finite times. Edge E
+        // (edgeEvents) counts all pairs too, so the OC-DFG invariant TO >= E holds.
+        edgeTotal.set(eKey, (edgeTotal.get(eKey) ?? 0) + 1);
         const bothFinite = Number.isFinite(cur.ms) && Number.isFinite(nxt.ms);
         if (bothFinite) {
           let arr = edgeDur.get(eKey);
@@ -823,6 +830,7 @@ export function discoverOcDfg(
     const edgeDur = edgeDurationsByOt.get(ot)!;
     const edgeEvents = edgeEventsByOt.get(ot)!;
     const edgeObjs = edgeObjectsByOt.get(ot)!;
+    const edgeTotal = edgeTotalByOt.get(ot)!;
 
     const rawNodes: OcDfgNode[] = [...nodeEvents.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -842,14 +850,18 @@ export function discoverOcDfg(
         };
       });
 
-    const rawEdges: OcDfgEdge[] = [...edgeDur.entries()]
+    // Edges materialize from observed directly-follows pairs (E = edgeEvents is
+    // authoritative): a pair with no timed traversal must still exist with its E/UO/TO
+    // counts — keying edges off the durations map would silently drop untimed relations.
+    // Duration stats are optional metadata (zero-filled when no timed sample exists).
+    const rawEdges: OcDfgEdge[] = [...edgeEvents.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, durs]) => {
+      .map(([key, evSet]) => {
         const sep = key.indexOf("\0");
         const source = key.slice(0, sep);
         const target = key.slice(sep + 1);
-        const st = computeSummaryStats(durs);
-        const eventCount = edgeEvents.get(key)?.size ?? 0;
+        const st = computeSummaryStats(edgeDur.get(key) ?? []);
+        const eventCount = evSet.size;
         return {
           source,
           target,
@@ -857,7 +869,7 @@ export function discoverOcDfg(
           frequency: eventCount,
           eventCount,
           objectCount: edgeObjs.get(key)?.size ?? 0,
-          totalObjects: durs.length,
+          totalObjects: edgeTotal.get(key) ?? 0,
           meanMs: st.meanMs,
           medianMs: st.medianMs,
           p95Ms: st.p95Ms,

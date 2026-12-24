@@ -52,6 +52,13 @@ const PEM_HEADER_ONLY_RE = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/;
 // (classic alg-none acceptance) and must redact/detect like a signed JWT. A
 // trailing \b cannot terminate the optional group at end-of-string (it needs a
 // word char; "." is non-word), so the end anchor is (?![A-Za-z0-9_-]).
+// RECORDED FAILED EDGE (A09 audit 2026-12-16, witnessed probe /tmp/a09-probe-1216.ts):
+// the middle segment anchors on `e…` (base64url of a JSON-object payload, `eyJ…`),
+// so an alg:none token with an ARRAY/number payload (`eyJhbGciOiJub25lIn0.WzEsMl0.`)
+// is symmetrically missed by redact AND detect — detect==redact parity holds (the
+// gate agrees; no vacuity, no false refusal). Object-payload alg:none stays caught
+// (Suite 11). Widening the middle-segment charset is a conscious recall decision
+// requiring a pin in test/compliance-redactor.test.ts, not a silent diff.
 const JWT_RE = /\beyJ[A-Za-z0-9_-]{4,}\.e[A-Za-z0-9_-]{1,}(?:\.[A-Za-z0-9_-]{4,})?(?![A-Za-z0-9_-])/g;
 
 const AUTH_SCHEME_RE = /(authorization\s*[:=]\s*["']?(?:bearer|basic|token|digest|apikey)\s+)([^\s"'\\]+)(["']?)/gi;
@@ -91,6 +98,27 @@ const TOML_BARE_SECRET_RE = new RegExp(
   `^(\\s*(?:${TOML_KEY_ALT})\\s*=\\s*)(?!["'\\s#])(?!REDACTED(?:\\s|$|#))([^\\s#\\r\\n]+)`,
   "gim"
 );
+// Bare scheme-prefixed values (`api_key = Bearer sk_live_…`): the plain bare
+// pattern captures only the whitespace-delimited scheme word, wipes it, and
+// leaves the TOKEN on the line — and nothing downstream owns it (BEARER_RE
+// runs after the first TOML pass for `=`, AUTH_SCHEME owns only bare
+// `authorization`), so the post-redact egress gate passes the residual token
+// (A09 audit 2026-12-13: witnessed `gate=pass` silent persist). These patterns
+// keep the scheme word and wipe the token instead. Key set = TOML_KEY_ALT
+// (omits bare `authorization` — header-shaped lines stay on AUTH_*).
+// [^\S\r\n] (horizontal whitespace only): these TOML/COLON patterns are
+// line-anchored by design, so a scheme word at end-of-line must not reach
+// across the newline and wipe the first word of an unrelated next line
+// (witnessed A09 probe 2026-12-13: `api_key = Bearer\npublic info` wiped
+// `public`). Cross-line wrapped tokens stay owned by BEARER_RE/AUTH_SCHEME_RE.
+const TOML_BARE_SCHEME_SECRET_RE = new RegExp(
+  `^(\\s*(?:${TOML_KEY_ALT})\\s*=\\s*)((?:bearer|basic|token|digest|apikey)[^\\S\\r\\n]+)((?!REDACTED(?:\\s|$|#))[^\\s#\\r\\n]+)`,
+  "gim"
+);
+const COLON_BARE_SCHEME_SECRET_RE = new RegExp(
+  `^(\\s*(?:${TOML_KEY_ALT})\\s*:\\s*)((?:bearer|basic|token|digest|apikey)[^\\S\\r\\n]+)((?!REDACTED(?:\\s|$|#))[^\\s#\\r\\n]+)`,
+  "gim"
+);
 
 // Colon-form secret assignments in free text (YAML blocks, header dumps,
 // error messages: `api_key: sk_live_…`, `cookie: session_…`). Same key set as
@@ -99,6 +127,14 @@ const TOML_BARE_SECRET_RE = new RegExp(
 // Line-anchored like TOML so JSON lines (`"api_key": "…"`) stay on the JSON
 // quote-depth patterns and mid-word collisions (`max_tokens:`, `tokenizer:`)
 // cannot match.
+// RECORDED FAILED EDGE (A09 audit 2026-12-13): a YAML LIST-ITEM bare
+// credential (`- api_key: digest dave:s3cr3t`) is symmetrically missed by
+// redact AND detect — the `^\s*` anchor cannot cross the list-item dash, and
+// no token pattern owns `<scheme> <user:pass>` except literal "Bearer"
+// (BEARER_RE). detect==redact parity holds (gate agrees; no vacuity, no false
+// refusal) — witnessed probe /tmp probe, F1 vs F1b line-start control. Same
+// documented-boundary class as the quotes-only MIDLINE edge below: widening
+// requires a conscious recall decision + a pin, not a silent one.
 const COLON_DOUBLE_SECRET_RE = new RegExp(
   `^(\\s*(?:${TOML_KEY_ALT})\\s*:\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
   "gim"
@@ -129,6 +165,81 @@ const MIDLINE_SQ_SECRET_RE = new RegExp(
   "gi"
 );
 
+// QUOTED-KEY assignments (`{'api_key': 'sk_…'}` Python dict reprs,
+// `{'api_key': "sk_…"}` / `{"api_key": 'sk_…'}` mixed-quote dict/JSON-in-text):
+// PLAIN_JSON needs a double-quoted key with a double-quoted value and MIDLINE an
+// UNQUOTED key, so a quoted-key + quoted-value pair evaded ingest redaction AND
+// every egress gate. RECORDED FAILED EDGE (A09 audit 2026-12-18, witnessed probe
+// /tmp/a09-probe-1218c.ts): `{'api_key': 'sk_live_abc12345'}` shipped raw with
+// detect(raw)==false — a symmetric miss (silent-persist class: dict-repr error
+// text rides raw into ledger rows / DFCM stub details / Art. 50 envelopes while
+// the gate passes). Closing it is a conscious recall decision in the same class
+// the MIDLINE block closed for unquoted keys: quotes on BOTH key and value
+// imply assignment context. Key set = KEY_ALT (PLAIN_JSON parity — these are
+// dict/JSON forms, not line-anchored TOML; bare `authorization` included so a
+// quoted-key raw value is owned here instead of falling between PLAIN (dq-key
+// only) and AUTH_RAW (unquoted-key only)). Value laws mirror sibling classes
+// exactly: double-quoted values use the JSON escape law `(?:[^"\\]|\\.)+`,
+// single-quoted values the no-escape law `[^'\r\n]+` (TOML_SINGLE/MIDLINE_SQ).
+// Replacer + detect skip = the shared quoted law (makeQuotedReplacer /
+// quotedSkip: scheme-prefixed values pass only when their token part is
+// already redacted). Quote-anchored like PLAIN_JSON — a `\b` before the key
+// quote can never fire after `{` — so `'max_tokens': '512'` / `'session_id':
+// '…'` keep the PLAIN_JSON collision property (KEY must start immediately
+// after the key quote, and TOML_KEY_ALT-style prefix alternation absorbs
+// `not_api_key`-class names the same way PLAIN_JSON already does).
+const SQKEY_DQ_VALUE_SECRET_RE = new RegExp(
+  `('(?:${KEY_ALT})'\\s*:\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
+  "gi"
+);
+const SQKEY_SQ_VALUE_SECRET_RE = new RegExp(
+  `('(?:${KEY_ALT})'\\s*:\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gi"
+);
+const DQKEY_SQ_VALUE_SECRET_RE = new RegExp(
+  `("(?:${KEY_ALT})"\\s*:\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gi"
+);
+
+// QUOTED-KEY EQUALS assignments (`"api_key" = "sk_…"` — TOML quoted-key syntax
+// (valid basic/literal-string keys), INI / shell-alias echoes in error text):
+// the SQKEY/DQKEY colon patterns above own the quoted-key + COLON quadrant, and
+// TOML_* own UNQUOTED keys at line start, so the quoted-key + EQUALS + quoted-
+// value quadrant shipped raw through redact AND every egress gate with
+// detect(raw)==false. RECORDED FAILED EDGE (A09 audit, witnessed probe
+// /tmp/a09-probe-1219-quotkey-eq.ts): all four quote-pair shapes
+// (`"k" = "v"` / `'k' = 'v'` / `'k' = "v"` / `"k" = 'v'`) rode through
+// unredacted and undetected while every sibling control (colon-quoted-key,
+// bare-equals, plain JSON, midline-unquoted) redacted — the exact
+// silent-persist class the SQKEY/DQKEY block closed for dict/JSON colon forms
+// (quotes on BOTH key and value imply assignment context; the separator
+// `:` vs `=` is not the carrier of that implication). Closing it is the same
+// conscious recall decision: quote-anchored like SQKEY (no `^` anchor, no
+// `\b`), value laws mirror siblings (double-quoted: JSON escape law
+// `(?:[^"\\]|\\.)+`; single-quoted: no-escape `[^'\r\n]+`), replacer + detect
+// skip = the shared quoted law (makeQuotedReplacer / quotedSkip). Disjoint
+// from PLAIN_JSON (colon) and ESC-depth patterns (escaped-quote forms): no
+// double-redaction; the `(?!REDACTED)` lookaheads keep already-redacted text
+// byte-identical; `not_api_key`-class prefix absorption matches the pinned
+// PLAIN_JSON/SQKEY collision property (KEY must start immediately after the
+// key quote).
+const SQKEY_EQ_DQ_VALUE_SECRET_RE = new RegExp(
+  `('(?:${KEY_ALT})'\\s*=\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
+  "gi"
+);
+const SQKEY_EQ_SQ_VALUE_SECRET_RE = new RegExp(
+  `('(?:${KEY_ALT})'\\s*=\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gi"
+);
+const DQKEY_EQ_DQ_VALUE_SECRET_RE = new RegExp(
+  `("(?:${KEY_ALT})"\\s*=\\s*")(?!REDACTED")((?:[^"\\\\]|\\\\.)+)(")`,
+  "gi"
+);
+const DQKEY_EQ_SQ_VALUE_SECRET_RE = new RegExp(
+  `("(?:${KEY_ALT})"\\s*=\\s*')(?!REDACTED')([^'\\r\\n]+)(')`,
+  "gi"
+);
+
 // GDPR PII patterns
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const IPV4_RE = /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\w.])/g;
@@ -139,6 +250,26 @@ const HOME_USER_PATH_RE = /(\/(?:Users|home)\/)([^\/\s"'\\,;)\]}]+)/g;
 
 function isAlreadyRedacted(value: string, replacement: string): boolean {
   return value === replacement || value === "REDACTED";
+}
+
+/** Token-class companion to isAlreadyRedacted (bare/bareScheme/BEARER/AUTH/URL
+ * capture groups). Field-scope ingest redaction emits the bare sentinel; the
+ * containing document then glues punctuation to it (`model=… Bearer REDACTED;`
+ * — witnessed A09 false refusal 2026-12-13), and token classes like
+ * `[^\s"'\\]+` cannot stop there, so detect captured `REDACTED;` ≠ sentinel
+ * and the egress gate refused already-redacted text. Stripping trailing
+ * non-word chars before the sentinel comparison restores detect==redact
+ * parity: a real credential survives stripping (still ≠ sentinel → still
+ * flagged and still wiped), only sentinel+glue reads as redacted. Quoted-class
+ * values stay on strict isAlreadyRedacted — quotes terminate assembly glue,
+ * and redact still normalizes sentinel+punct inside quotes, so strict parity
+ * holds there. Boundary: mid-token glue (`REDACTED;x`) strips to itself and
+ * stays flagged — assembly separators never concatenate word chars onto the
+ * sentinel, so that shape is not proven honest and must refuse. */
+function isRedactedTokenValue(value: string, replacement: string): boolean {
+  if (isAlreadyRedacted(value, replacement)) return true;
+  const stripped = value.replace(/[^\w-]+$/, "");
+  return stripped !== value && (stripped === replacement || stripped === "REDACTED");
 }
 
 function isRedactedHomeUserPath(text: string, offset: number, preLen: number, replacement: string): boolean {
@@ -219,51 +350,122 @@ function replaceQuotedSecrets(text: string, replacement: string): string {
     .replace(ESC2_JSON_SECRET_RE, replacer);
 }
 
-/** Auth-scheme-prefixed values belong to AUTH_SCHEME/BEARER, not TOML key=value scrub. */
+/** Auth-scheme-prefixed values belong to AUTH_SCHEME/BEARER, not TOML key=value scrub.
+ * Still used by the bare replacers (BARE_SCHEME owns the token after the scheme word).
+ * The QUOTED replacers no longer blanket-skip on this: for non-Bearer schemes under a
+ * non-authorization key nothing downstream owns the token (see quotedSchemeTokenPart). */
 function isAuthSchemePrefixedValue(val: string): boolean {
   return /^(?:bearer|basic|token|digest|apikey)\s+/i.test(val);
 }
 
+/** Token part of a scheme-prefixed QUOTED value ("digest dave:s3cr3t" ->
+ * "dave:s3cr3t"), or null when the value carries no scheme prefix. Companion to
+ * isAuthSchemePrefixedValue: quoted secret-keyed assignments keep the scheme
+ * word and wipe the token (parity with the BARE_SCHEME replacers) instead of
+ * skipping wholesale — the wholesale skip assumed AUTH_SCHEME/AUTH_RAW/BEARER
+ * own the token downstream, but AUTH_* require the `authorization` key name and
+ * BEARER_RE the literal Bearer word (with a length/charset floor), so `secret =
+ * "digest dave:s3cr3t"` / `token = "token abc12345"` / `secret = "Bearer abc"`
+ * shipped raw through redact AND every egress gate (A09 audit 2026-12-15,
+ * witnessed probe — silent leak class; the detect-side quotedSkip mirrors this
+ * law exactly: skip only `<scheme> <already-redacted>`). */
+function quotedSchemeTokenPart(val: string): string | null {
+  const m = /^(?:bearer|basic|token|digest|apikey)(\s+)([\s\S]+)$/i.exec(val);
+  return m ? m[2]! : null;
+}
+
+/** Shared quoted-assignment replacer (TOML double/single, COLON double/single,
+ * MIDLINE dq/sq — one law, six patterns): plain values whole-wipe; scheme-
+ * prefixed values keep the scheme word and wipe the token; already-redacted
+ * values (sentinel or `<scheme> REDACTED`) pass byte-identical for idempotence. */
+function makeQuotedReplacer(replacement: string) {
+  return (full: string, pre: string, val: string, post: string): string => {
+    if (isAlreadyRedacted(val, replacement)) return full;
+    const tok = quotedSchemeTokenPart(val);
+    if (tok === null) return `${pre}${replacement}${post}`;
+    if (isRedactedTokenValue(tok, replacement)) return full;
+    return `${pre}${val.slice(0, val.length - tok.length)}${replacement}${post}`;
+  };
+}
+
+/** Scheme word ALONE (no trailing token) — the shape a whitespace-terminated
+ * bare capture produces. Bare replacers must pass these through so the
+ * scheme-pattern wipe (token after the scheme word) and BEARER_RE own them;
+ * wiping the word here is what left the token on the line (A09 2026-12-13). */
+function isBareSchemeWord(val: string): boolean {
+  return /^(?:bearer|basic|token|digest|apikey)$/i.test(val);
+}
+
 function replaceTomlSecrets(text: string, replacement: string): string {
-  const quoted = (full: string, pre: string, val: string, post: string): string => {
-    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
-    return `${pre}${replacement}${post}`;
+  const quoted = makeQuotedReplacer(replacement);
+  const bareScheme = (full: string, pre: string, scheme: string, val: string): string => {
+    if (isRedactedTokenValue(val, replacement)) return full;
+    return `${pre}${scheme}${replacement}`;
   };
   const bare = (full: string, pre: string, val: string): string => {
-    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
+    if (
+      isRedactedTokenValue(val, replacement) ||
+      isAuthSchemePrefixedValue(val) ||
+      isBareSchemeWord(val)
+    ) {
+      return full;
+    }
     return `${pre}${replacement}`;
   };
   return text
     .replace(TOML_DOUBLE_SECRET_RE, quoted)
     .replace(TOML_SINGLE_SECRET_RE, quoted)
+    .replace(TOML_BARE_SCHEME_SECRET_RE, bareScheme)
     .replace(TOML_BARE_SECRET_RE, bare);
 }
 
 /** Colon-form parity with TOML scrub: `key: value` / `key='value'` / `key="value"`. */
 function replaceColonSecrets(text: string, replacement: string): string {
-  const quoted = (full: string, pre: string, val: string, post: string): string => {
-    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
-    return `${pre}${replacement}${post}`;
+  const quoted = makeQuotedReplacer(replacement);
+  const bareScheme = (full: string, pre: string, scheme: string, val: string): string => {
+    if (isRedactedTokenValue(val, replacement)) return full;
+    return `${pre}${scheme}${replacement}`;
   };
   const bare = (full: string, pre: string, val: string): string => {
-    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
+    if (
+      isRedactedTokenValue(val, replacement) ||
+      isAuthSchemePrefixedValue(val) ||
+      isBareSchemeWord(val)
+    ) {
+      return full;
+    }
     return `${pre}${replacement}`;
   };
   return text
     .replace(COLON_DOUBLE_SECRET_RE, quoted)
     .replace(COLON_SINGLE_SECRET_RE, quoted)
+    .replace(COLON_BARE_SCHEME_SECRET_RE, bareScheme)
     .replace(COLON_BARE_SECRET_RE, bare);
 }
 
-/** Mid-line quoted scrub (MIDLINE_DQ/SQ above), same scheme-skip law as TOML/COLON. */
+/** Mid-line quoted scrub (MIDLINE_DQ/SQ above), same scheme-token law as TOML/COLON
+ * (shared makeQuotedReplacer: keep scheme word, wipe token). */
 function replaceMidlineSecrets(text: string, replacement: string): string {
-  const quoted = (full: string, pre: string, val: string, post: string): string => {
-    if (isAlreadyRedacted(val, replacement) || isAuthSchemePrefixedValue(val)) return full;
-    return `${pre}${replacement}${post}`;
-  };
+  const quoted = makeQuotedReplacer(replacement);
   return text
     .replace(MIDLINE_DQ_SECRET_RE, quoted)
     .replace(MIDLINE_SQ_SECRET_RE, quoted);
+}
+
+/** Quoted-key scrub (SQKEY/DQKEY + SQKEY_EQ/DQKEY_EQ patterns above), same
+ * shared quoted law (makeQuotedReplacer: plain values whole-wipe,
+ * scheme-prefixed values keep the scheme word and wipe the token,
+ * already-redacted values pass). Colon and EQUALS separators both owned. */
+function replaceQuotedKeySecrets(text: string, replacement: string): string {
+  const quoted = makeQuotedReplacer(replacement);
+  return text
+    .replace(SQKEY_DQ_VALUE_SECRET_RE, quoted)
+    .replace(SQKEY_SQ_VALUE_SECRET_RE, quoted)
+    .replace(DQKEY_SQ_VALUE_SECRET_RE, quoted)
+    .replace(SQKEY_EQ_DQ_VALUE_SECRET_RE, quoted)
+    .replace(SQKEY_EQ_SQ_VALUE_SECRET_RE, quoted)
+    .replace(DQKEY_EQ_DQ_VALUE_SECRET_RE, quoted)
+    .replace(DQKEY_EQ_SQ_VALUE_SECRET_RE, quoted);
 }
 
 function redactSchemesAndTokens(text: string, ctx: CompiledContext): string {
@@ -273,26 +475,26 @@ function redactSchemesAndTokens(text: string, ctx: CompiledContext): string {
     .replace(PEM_TRUNCATED_RE, r)
     .replace(JWT_RE, r)
     .replace(URL_SECRET_PARAM_RE, (full, pre: string, val: string) =>
-      isAlreadyRedacted(val, r) ? full : `${pre}${r}`
+      isRedactedTokenValue(val, r) ? full : `${pre}${r}`
     )
     .replace(URL_USERINFO_RE, (full, pre: string, pw: string, at: string) =>
-      isAlreadyRedacted(pw, r) ? full : `${pre}${r}${at}`
+      isRedactedTokenValue(pw, r) ? full : `${pre}${r}${at}`
     )
     .replace(URL_USERINFO_TOKEN_RE, (full, pre: string, tok: string, at: string) =>
-      isAlreadyRedacted(tok, r) ? full : `${pre}${r}${at}`
+      isRedactedTokenValue(tok, r) ? full : `${pre}${r}${at}`
     )
     .replace(AUTH_SCHEME_RE, (full, pre: string, val: string, post: string) =>
-      isAlreadyRedacted(val, r) ? full : `${pre}${r}${post}`
+      isRedactedTokenValue(val, r) ? full : `${pre}${r}${post}`
     )
-    .replace(BEARER_RE, (full, pre: string, val: string) => (isAlreadyRedacted(val, r) ? full : `${pre}${r}`))
+    .replace(BEARER_RE, (full, pre: string, val: string) => (isRedactedTokenValue(val, r) ? full : `${pre}${r}`))
     .replace(AUTH_RAW_DOUBLE_RE, (full, pre: string, val: string, post: string) =>
-      isAlreadyRedacted(val, r) ? full : `${pre}${r}${post}`
+      isRedactedTokenValue(val, r) ? full : `${pre}${r}${post}`
     )
     .replace(AUTH_RAW_SINGLE_RE, (full, pre: string, val: string, post: string) =>
-      isAlreadyRedacted(val, r) ? full : `${pre}${r}${post}`
+      isRedactedTokenValue(val, r) ? full : `${pre}${r}${post}`
     )
     .replace(AUTH_RAW_BARE_RE, (full, pre: string, val: string) =>
-      isAlreadyRedacted(val, r) ? full : `${pre}${r}`
+      isRedactedTokenValue(val, r) ? full : `${pre}${r}`
     );
   // TOML after auth-scheme scrub; skip scheme-prefixed values so
   // `authorization="Bearer REDACTED"` is not collapsed to `authorization="REDACTED"`.
@@ -301,6 +503,8 @@ function redactSchemesAndTokens(text: string, ctx: CompiledContext): string {
   out = replaceColonSecrets(out, r);
   // Mid-line quoted scrub after colon (same key set, any position in the line).
   out = replaceMidlineSecrets(out, r);
+  // Quoted-key scrub after midline (same shared quoted law, quoted keys).
+  out = replaceQuotedKeySecrets(out, r);
 
   for (const secret of ctx.envSecrets) {
     if (out.includes(secret)) out = out.replaceAll(secret, r);
@@ -507,29 +711,87 @@ function hasUnredactedGroup(
 function testStringRaw(text: string, ctx: CompiledContext): boolean {
   if (!text) return false;
   if (testQuotedSecrets(text, ctx.replacement)) return true;
-  // Scheme-skip mirrors the TOML/COLON replacers: `api_key = "Bearer abc"` is
-  // left as-is by redaction (AUTH_SCHEME/BEARER own scheme-prefixed values),
-  // so detect must not refuse it either.
-  const schemeSkip = (val: string): boolean => isAuthSchemePrefixedValue(val);
-  if (hasUnredactedGroup(text, TOML_DOUBLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, TOML_SINGLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, TOML_BARE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, COLON_DOUBLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, COLON_SINGLE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, COLON_BARE_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, MIDLINE_DQ_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
-  if (hasUnredactedGroup(text, MIDLINE_SQ_SECRET_RE, 2, ctx.replacement, schemeSkip)) return true;
+  // Scheme-skip mirrors the TOML/COLON replacers at their own layer: AUTH_SCHEME/
+  // BEARER own scheme-prefixed values (`api_key = "Bearer abc"` redacts the token
+  // to `Bearer REDACTED`, never a whole-value wipe), so this layer must not flag
+  // or wipe them either. The skip is what keeps detect==false-refusal parity on
+  // POST-redact text: the whole quoted value `Bearer REDACTED` is not itself
+  // already-redacted, so without the skip the gate would false-refuse clean text
+  // (A09 probe 2026-12-12; tested contract test/compliance-redactor.test.ts:453-456).
+  // isBareSchemeWord joins the skip for parity with the bare replacers: a bare
+  // scheme word left by the BARE_SCHEME wipe (`key = Bearer REDACTED`) is skipped
+  // by redact's bare layer, so the gate must skip it too or every egress surface
+  // whose detail was `key = Bearer <token>` false-refuses after its own ingest
+  // redaction (A09 probe 2026-12-13: gate-on-redacted == true, detect==redact
+  // invariant broken in the false-refusal direction).
+  // Skip laws mirror each pattern's OWN replacer exactly (never more = false
+  // refusal, never less = silent leak):
+  // - quoted replacers skip scheme-prefixed values ONLY when the token part is
+  //   already redacted (`digest REDACTED` passes; raw `digest dave:s3cr3t`
+  //   flags — the wholesale isAuthSchemePrefixedValue skip was itself the leak:
+  //   for non-Bearer schemes under a non-authorization key nothing downstream
+  //   owns the token, so `secret = "digest dave:s3cr3t"` shipped raw through
+  //   redact AND every gate, A09 audit 2026-12-15 witnessed probe);
+  // - bare replacers additionally skip isBareSchemeWord (the scheme word the
+  //   BARE_SCHEME wipe leaves behind: `key = Bearer REDACTED` must pass the
+  //   gate or every egress surface whose detail was `key = Bearer <token>`
+  //   false-refuses right after its own ingest redaction — A09 probe
+  //   2026-12-13: gate-on-redacted == true, detect==redact broken);
+  // - bareScheme replacers skip only the already-redacted check (their group is
+  //   the token, and the REDACTED lookahead lives inside the pattern);
+  // - token-class groups (bare/bareScheme/BEARER/AUTH/URL) all share
+  //   isRedactedTokenValue: field-scope ingest redaction emits the bare
+  //   sentinel and document assembly glues punctuation to it (`… Bearer
+  //   REDACTED;` — A09 probe 2026-12-13), which the token classes cannot stop
+  //   at, so the strict check false-refused already-redacted text.
+  const quotedSkip = (val: string): boolean => {
+    const tok = quotedSchemeTokenPart(val);
+    return tok !== null && isRedactedTokenValue(tok, ctx.replacement);
+  };
+  const tokenSkip = (val: string): boolean => isRedactedTokenValue(val, ctx.replacement);
+  const bareSkip = (val: string): boolean =>
+    isAuthSchemePrefixedValue(val) || isBareSchemeWord(val) || tokenSkip(val);
+  if (hasUnredactedGroup(text, TOML_DOUBLE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, TOML_SINGLE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  // BARE_SCHEME gate parity with replaceTomlSecrets/replaceColonSecrets: the
+  // scheme-token wipe must be mirrored in detect or a redact-layer miss
+  // (defense-in-depth case, e.g. non-Bearer schemes BEARER_RE cannot see:
+  // `api_key = digest dave:s3cr3t`) is invisible to every egress gate.
+  if (hasUnredactedGroup(text, TOML_BARE_SCHEME_SECRET_RE, 3, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, TOML_BARE_SECRET_RE, 2, ctx.replacement, bareSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_DOUBLE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_SINGLE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_BARE_SCHEME_SECRET_RE, 3, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, COLON_BARE_SECRET_RE, 2, ctx.replacement, bareSkip)) return true;
+  if (hasUnredactedGroup(text, MIDLINE_DQ_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, MIDLINE_SQ_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  // Quoted-key gate parity with replaceQuotedKeySecrets (detect==redact law):
+  // the SQKEY/DQKEY wipes must be mirrored here or a dict-repr secret that
+  // ingest missed stays invisible to every egress gate (the witnessed
+  // /tmp/a09-probe-1218c.ts leak class this block closes).
+  if (hasUnredactedGroup(text, SQKEY_DQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, SQKEY_SQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, DQKEY_SQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  // Quoted-key EQUALS gate parity with replaceQuotedKeySecrets (detect==redact
+  // law): the TOML-quoted-key / INI / shell-alias wipes must be mirrored here
+  // or a quoted-key + equals secret that ingest missed stays invisible to
+  // every egress gate (the witnessed /tmp/a09-probe-1219-quotkey-eq.ts
+  // silent-persist class this block closes).
+  if (hasUnredactedGroup(text, SQKEY_EQ_DQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, SQKEY_EQ_SQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, DQKEY_EQ_DQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
+  if (hasUnredactedGroup(text, DQKEY_EQ_SQ_VALUE_SECRET_RE, 2, ctx.replacement, quotedSkip)) return true;
   if (PEM_HEADER_ONLY_RE.test(text)) return true;
   JWT_RE.lastIndex = 0;
   if (JWT_RE.test(text)) return true;
-  if (hasUnredactedGroup(text, URL_SECRET_PARAM_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, URL_USERINFO_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, URL_USERINFO_TOKEN_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, AUTH_SCHEME_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, BEARER_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, AUTH_RAW_DOUBLE_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, AUTH_RAW_SINGLE_RE, 2, ctx.replacement)) return true;
-  if (hasUnredactedGroup(text, AUTH_RAW_BARE_RE, 2, ctx.replacement)) return true;
+  if (hasUnredactedGroup(text, URL_SECRET_PARAM_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, URL_USERINFO_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, URL_USERINFO_TOKEN_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, AUTH_SCHEME_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, BEARER_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, AUTH_RAW_DOUBLE_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, AUTH_RAW_SINGLE_RE, 2, ctx.replacement, tokenSkip)) return true;
+  if (hasUnredactedGroup(text, AUTH_RAW_BARE_RE, 2, ctx.replacement, tokenSkip)) return true;
   for (const secret of ctx.envSecrets) {
     if (text.includes(secret)) return true;
   }

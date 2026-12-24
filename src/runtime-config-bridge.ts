@@ -94,7 +94,10 @@ export async function migrateLegacyProviders(options: {
       // prevent the remaining providers from being migrated.
       const candidate = options.importLegacy({ input: { provider: { [id]: provider } } });
       let providers = candidate.providers;
-      for (const rule of candidate.providers.rules()) {
+      // Iterate a snapshot copy: `setRule` on a ProviderMap whose `rules()` array
+      // is live (push-mutating) would grow the iterated collection forever — a
+      // synchronous hang, not an error (A13 audit 0xDEC25, witnessed exit=124).
+      for (const rule of [...candidate.providers.rules()]) {
         if (typeof provider.enabled === "boolean") providers = providers.setRule({ ...rule, enabled: provider.enabled });
       }
       candidates.push({ ...candidate, providers });

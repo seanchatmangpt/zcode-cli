@@ -15,7 +15,13 @@ import type { PowlNode } from "../powl-ocel-orchestrator.ts";
  *  0 = PASS, 1 = FAIL_REFUSED, 2 = SUBJECT_MISSING, 3 = LOUD_SKIP.
  *  Standing contract (`standingFromExit`): 1 → REFUSED, 2 → BLOCKED, 3 → UNVERIFIED,
  *  0 → ALIVE / PARTIAL_ALIVE (sandbox) — fail-closed, never fake ALIVE.
- *  Severity dominance (`worstExitCode`): 1 > 2 > 3 > 0. */
+ *  Severity dominance (`worstExitCode`): 1 > 2 > 3 > 0.
+ *  Scope: this 0–3 vocabulary types court/preflight verdicts (PreflightResult,
+ *  CourtVerdict, validateWriteScope) — NOT executor outcomes.
+ *  `ExecutionOutcome.exitCode` (powl-ocel-orchestrator.ts) is a raw process code
+ *  (arbitrary child exit-code passthrough; 124 = zcode stall timeout) and lives
+ *  outside this taxonomy; it is interpreted by the courts, never normalized by
+ *  the executors. */
 export type ExitCode = 0 | 1 | 2 | 3;
 
 /** Honest standing — never narrate sandbox/missing-seal as live ALIVE.
@@ -32,7 +38,13 @@ export type Standing =
   | "UNKNOWN"
   | "UNSUPPORTED";
 
-/** Hard authority ceiling for the zcode-cli engine. */
+/** Hard authority ceiling for the zcode-cli engine. ABI invariant: deliberately
+ *  NOT unified with `AloopAuthorityCeiling` (receipt-sink.ts) — the engine
+ *  ceiling excludes "DO" (protected DO never lives in zcode-cli), while the
+ *  ALOOP receipt vocabulary admits "DO" because a receipt may record DO earned
+ *  downstream through BRCE. Merging the two types would widen the engine
+ *  ceiling to DO — fail-open. Never consumed as a runtime union here; it pins
+ *  the header law above as a type. */
 export type AuthorityCeiling = "OBSERVE" | "SELECT" | "CONSTRUCT";
 
 export interface PreflightResult {

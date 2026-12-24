@@ -461,6 +461,7 @@ export function pruneDeadPowlRoutes(
     }
     if (node.kind === "partial_order") {
       const survivors: PowlNode[] = [];
+      const idRenames = new Map<string, string>();
       for (const child of node.children) {
         const pruned = prune(child);
         if (pruned === null) {
@@ -473,9 +474,26 @@ export function pruneDeadPowlRoutes(
           prunedNodeIds.push(node.id);
           return null;
         }
+        if (pruned.id !== child.id) idRenames.set(child.id, pruned.id);
         survivors.push(pruned);
       }
-      return { ...node, children: survivors };
+      // A dead-route collapse that substitutes the survivor's id (single-survivor xor/oneof,
+      // loop whose redo died) would otherwise dangle this PO's order edges: the compiler keys
+      // inEdges/outEdges by child id, so an edge naming the old id crashed
+      // outEdges.get(u)!.push with a TypeError instead of compiling. Remap edge endpoints
+      // through the rename map so the Hasse wiring follows the surviving subtree. Only
+      // direct-child ids are referenceable by order edges (validatePowlTree refuses
+      // non-child references on the pre-prune tree), so the map is complete by construction.
+      const order =
+        idRenames.size > 0
+          ? node.order.map(
+              ([u, v]): readonly [string, string] => [
+                idRenames.get(u) ?? u,
+                idRenames.get(v) ?? v
+              ]
+            )
+          : node.order;
+      return { ...node, children: survivors, order };
     }
     return node;
   };
@@ -1442,6 +1460,14 @@ export interface OcelPowlRunOptions {
   resolveOneOf?: (oneOfId: string, branchCount: number, reason?: string) => number | undefined;
 }
 
+/**
+ * Hash-law subject: ocelSha256 binds workflow.ocel.json EXACTLY (the canonical OCEL 2.0
+ * log bytes at seal time). Sibling projections (workflow.xaas-ocel2.json, workflow.ocel.mmd)
+ * are different serializations OUTSIDE the law — their hashes differ lawfully and are never
+ * a seal break. Declared once so the written filename and the digest subject cannot drift.
+ */
+const OCEL_SEAL_SUBJECT = "workflow.ocel.json";
+
 export interface OcelPowlRunResult {
   workflowId: string;
   replay: ReplayMetrics;
@@ -1452,6 +1478,8 @@ export interface OcelPowlRunResult {
   kingman: KingmanMetricsSnapshot;
   ocel: Ocel2Log;
   ocelSha256: string;
+  /** File ocelSha256 binds (always workflow.ocel.json) — emitted so auditors never misattribute a sibling projection's lawful hash mismatch as a broken seal. */
+  ocelSha256Subject: string;
   wasm4pmCompatChecked: boolean;
   /** Message from the wasm4pm compat validator when it refused the emitted log (fail-closed; never swallowed). */
   wasm4pmCompatError?: string;
@@ -1468,6 +1496,22 @@ export interface OcelPowlRunResult {
 export function tokenConservationHolds(replay: ReplayMetrics): boolean {
   return replay.produced + replay.missing === replay.consumed + replay.remaining;
 }
+
+/**
+ * OS-layer process-fork resource exhaustion (EAGAIN/ENOMEM/EMFILE/ENFILE) is transport
+ * congestion in the same family as 429 / connect-timeout (orchestrator header law: "MD is
+ * transport/API-health only"): the transition never executed, and re-running it after AIMD
+ * multiplicative decrease — fewer concurrent forks — is the designed cure. Executors surface
+ * it as `ok:false` WITHOUT the `transportBackpressure` flag (command-executor / zcode-executor
+ * spawn-error handlers carry only `spawn <CODE>` in detail), so one transient fork failure
+ * under fleet load previously landed in the terminal refusal branch and falsified an entire
+ * run with fitness < 1 (witnessed wave-3: 12-lane suite starved by concurrent coordinator
+ * load, killed at ~11.2s by a single spawn EAGAIN). Deterministic spawn failures (ENOENT —
+ * binary missing) do not match and stay terminal; the per-signature retry limiter bounds
+ * re-queues fail-closed (RETRY_BUDGET_EXHAUSTED). Node's child_process error message format
+ * is exactly `spawn <CODE>`.
+ */
+const SPAWN_RESOURCE_EXHAUSTION_RE = /\bspawn\s+(?:EAGAIN|ENOMEM|EMFILE|ENFILE)\b/;
 
 /** Deep-freeze a value so post-hash OCEL snapshots cannot silently diverge from ocelSha256. */
 export function deepFreeze<T>(value: T): T {
@@ -1948,14 +1992,32 @@ export async function executePowlWithTokenReplay(
           debtObj.relationships.push({ objectId: voucherObj.id, qualifier: "paired_with" });
           voucherObj.attributes.push({ name: "standing", value: "PROVISIONAL", time: new Date().toISOString() });
           debtObj.attributes.push({ name: "standing", value: "OPEN", time: new Date().toISOString() });
+          // Issue-side idempotence mirrors the discharge guard below: a deterministic
+          // executor re-fired by a loop (or after an AIMD backpressure re-queue) re-issues
+          // the SAME cureObligationId. The ledger is last-write-wins per id and discharge
+          // is idempotent per id — counting every issue event would break
+          // voucherIssuedCount === cureObligationDischargedCount for one settled obligation
+          // (false-positive UNSETTLED_CURE_OBLIGATION_DEBT at fitness = 1, open = []).
+          // Both issue attempts still emit voucher_issued OCEL events (honest history).
+          const isNewObligation = !voucherLedger.has(voucher.cureObligationId);
+          const existing = voucherLedger.get(voucher.cureObligationId);
           voucherLedger.set(voucher.cureObligationId, {
             voucherId: voucher.voucherId,
             cureObligationId: voucher.cureObligationId,
             issuedByTransitionId: t.id,
-            discharged: false,
+            // Issue-side idempotence must not resurrect a settled obligation: a
+            // deterministic executor re-fired by a loop AFTER its paired cure was
+            // discharged re-issues the SAME cureObligationId. Replacing the row with a
+            // fresh discharged:false would silently re-open settled debt and emit a
+            // false-positive UNSETTLED_CURE_OBLIGATION_DEBT against an OCEL history
+            // that already carries the cure_obligation_discharged event.
+            discharged: existing?.discharged ?? false,
+            ...(existing?.dischargedByTransitionId !== undefined
+              ? { dischargedByTransitionId: existing.dischargedByTransitionId }
+              : {}),
             ...(voucher.reason !== undefined ? { reason: voucher.reason } : {})
           });
-          voucherIssuedCount += 1;
+          if (isNewObligation) voucherIssuedCount += 1;
           emitEvent(
             "voucher_issued",
             [
@@ -1975,7 +2037,27 @@ export async function executePowlWithTokenReplay(
         const dischargeCureObligations = (ids: string[]) => {
           for (const obligationId of ids) {
             const entry = voucherLedger.get(obligationId);
-            if (!entry || entry.discharged) continue;
+            if (!entry) {
+              // Ghost discharge claim (obligation never issued in this run): the claim is
+              // void, but it must be WITNESSED machine-readably. The former bare
+              // `continue` let an executor claim settlement of a debt that never existed
+              // with zero OCEL trace (zero-silent-swallowing class). The voucherLedger is
+              // run-local, so a cross-run discharger's claim is lawful but unwitnessed
+              // within this log — recorded, not refused, and never counted as a discharge.
+              // Idempotent re-discharge of a REAL settled obligation (entry.discharged)
+              // stays silent: the original cure_obligation_discharged event already
+              // witnessed it.
+              emitEvent(
+                "cure_discharge_unwitnessed",
+                [
+                  { name: "cure_obligation_id", value: obligationId },
+                  { name: "transition", value: t.id }
+                ],
+                [{ objectId: wfObj.id, qualifier: "workflow" }]
+              );
+              continue;
+            }
+            if (entry.discharged) continue;
             entry.discharged = true;
             entry.dischargedByTransitionId = t.id;
             cureObligationDischargedCount += 1;
@@ -1999,8 +2081,35 @@ export async function executePowlWithTokenReplay(
           }
         };
 
-        const hasProvisionalVoucher = Boolean(res?.provisionalVoucher && !stepError);
-        if (res?.ok || hasProvisionalVoucher) {
+        // Transport backpressure voids the outcome's voucher-side fields (same void law as
+        // redo on a backpressured attempt): a 429/timeout means the transition never
+        // executed, so a carried provisionalVoucher is fabricated coal. Admitting it here
+        // would feed aimd.onSuccess on congestion and mint an undischargeable cure debt
+        // (false UNSETTLED_CURE_OBLIGATION_DEBT at fitness = 1). The outcome falls to the
+        // retryable failure branch: re-queue, AIMD multiplicative decrease, voucher void.
+        // Spawn-resource exhaustion joins the void law by the same rationale: an
+        // EAGAIN/ENOMEM fork failure means no process ran at all, flag or no flag.
+        const spawnExhaustion =
+          SPAWN_RESOURCE_EXHAUSTION_RE.test(res?.detail ?? "") ||
+          (stepError instanceof Error && SPAWN_RESOURCE_EXHAUSTION_RE.test(stepError.message));
+        const hasProvisionalVoucher = Boolean(
+          res?.provisionalVoucher &&
+            !stepError &&
+            !res.transportBackpressure &&
+            !spawnExhaustion
+        );
+        // Void law, ok-side: transportBackpressure or spawn-resource exhaustion on ANY
+        // outcome — including a contradictory ok:true — means the transition never
+        // executed (same rationale as the voucher-side void above). Admitting
+        // ok+backpressure or ok+spawn-exhaustion would feed aimd.onSuccess on congestion
+        // (MD law inverted: additive increase during 429s/fork starvation), produce
+        // post-place tokens for work that never ran, clear the backpressureAttempts
+        // cooldown-ladder memory, and pollute the A* alignment trace with a non-executed
+        // activity. The outcome falls to the retryable failure branch: re-queue, AIMD
+        // multiplicative decrease, voucher-side void.
+        const successOk =
+          Boolean(res?.ok) && !res?.transportBackpressure && !spawnExhaustion;
+        if (successOk || hasProvisionalVoucher) {
           snap?.dispose();
           // Success settles this reservation and clears stale congestion memory, so a
           // later loop re-fire re-queues with a fresh cooldown ladder (AIMD recovery).
@@ -2151,7 +2260,13 @@ export async function executePowlWithTokenReplay(
           }
         }
 
-        const retryable = Boolean(res?.transportBackpressure) || (Boolean(options.workspaceDir) && isTimeout);
+        // Retryable = declared transport backpressure (429/connect-timeout), spawn-level
+        // fork-resource exhaustion (EAGAIN/ENOMEM/EMFILE/ENFILE — see
+        // SPAWN_RESOURCE_EXHAUSTION_RE), or a step timeout under workspace snapshots.
+        const retryable =
+          Boolean(res?.transportBackpressure) ||
+          spawnExhaustion ||
+          (Boolean(options.workspaceDir) && isTimeout);
         if (retryable) {
           try {
             limiter.recordFailure(failureSig, t.id);
@@ -2430,6 +2545,13 @@ export async function executePowlWithTokenReplay(
         ]
       },
       {
+        name: "cure_discharge_unwitnessed",
+        attributes: [
+          { name: "cure_obligation_id", type: "string" },
+          { name: "transition", type: "string" }
+        ]
+      },
+      {
         name: "cure_obligation_unsettled",
         attributes: [
           { name: "open_count", type: "string" },
@@ -2474,7 +2596,7 @@ export async function executePowlWithTokenReplay(
   if (options.outputDir) {
     mkdirSync(options.outputDir, { recursive: true });
     writeFileSync(join(options.outputDir, "powl-tree.json"), JSON.stringify(root, null, 2));
-    writeFileSync(join(options.outputDir, "workflow.ocel.json"), ocelJson);
+    writeFileSync(join(options.outputDir, OCEL_SEAL_SUBJECT), ocelJson);
     writeFileSync(
       join(options.outputDir, "replay-conformance.json"),
       JSON.stringify(
@@ -2485,6 +2607,7 @@ export async function executePowlWithTokenReplay(
           alignment,
           kingman,
           ocelSha256,
+          ocelSha256Subject: OCEL_SEAL_SUBJECT,
           wasm4pmCompatChecked,
           ...(wasm4pmCompatError ? { wasm4pmCompatError } : {}),
           bottlenecks,
@@ -2507,6 +2630,7 @@ export async function executePowlWithTokenReplay(
     kingman,
     ocel: ocelSnapshot,
     ocelSha256,
+    ocelSha256Subject: OCEL_SEAL_SUBJECT,
     wasm4pmCompatChecked,
     ...(wasm4pmCompatError ? { wasm4pmCompatError } : {}),
     equilibriumWip: aimd.peakEquilibriumWip,
@@ -2651,7 +2775,7 @@ export async function runAutonomicLoop(
         res.ocelSha256 = createHash("sha256").update(updatedOcelJson).digest("hex");
         if (options.outputDir) {
           mkdirSync(options.outputDir, { recursive: true });
-          writeFileSync(join(options.outputDir, "workflow.ocel.json"), updatedOcelJson);
+          writeFileSync(join(options.outputDir, OCEL_SEAL_SUBJECT), updatedOcelJson);
           writeFileSync(
             join(options.outputDir, "replay-conformance.json"),
             JSON.stringify(
@@ -2662,6 +2786,7 @@ export async function runAutonomicLoop(
                 alignment: res.alignment,
                 kingman: res.kingman,
                 ocelSha256: res.ocelSha256,
+                ocelSha256Subject: OCEL_SEAL_SUBJECT,
                 wasm4pmCompatChecked: res.wasm4pmCompatChecked,
                 ...(res.wasm4pmCompatError ? { wasm4pmCompatError: res.wasm4pmCompatError } : {}),
                 bottlenecks: res.bottlenecks,

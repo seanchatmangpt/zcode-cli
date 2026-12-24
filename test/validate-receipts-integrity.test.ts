@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -118,7 +119,7 @@ describe("checkReceiptIntegrity", () => {
     expect(rules.has("ALIVE_WITH_NONZERO_EXIT")).toBe(true);
     // Padded short-hash 9edcf90b0468… was corrected to real 9edcf905b241… — no BOGUS_SHA.
     expect(rules.has("BOGUS_SHA")).toBe(false);
-  }, 30_000); // live repo receipt I/O — load-tolerant budget, assertions unchanged
+  }, 120_000); // live repo receipt I/O — load-tolerant budget, assertions unchanged
 });
 
 const v1Body = {
@@ -256,7 +257,104 @@ describe("ALOOP v1/v2 adapter", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.exitCode).toBe(0);
-  }, 30_000); // live external validator subprocess (python3) — load-tolerant budget, assertions unchanged
+  }, 120_000); // live external validator subprocess (python3) — load-tolerant budget, assertions unchanged
+});
+
+// Anti-vacuity court for the admission function itself: every typed refusal
+// path of admitAfterIntegrity must be witnessed firing, or the gate validates
+// nothing. All cases run on pure injected inputs (raw text + explicit external
+// validator binding) — the module's real parse/admit logic executes, nothing
+// about the module is stubbed. The REFUSED/ADMITTED pairs prove the toggles
+// are load-bearing: a gate that always refused or always admitted would fail
+// these controls.
+describe("admitAfterIntegrity refusal floor (anti-vacuity: the admit gate must refuse)", () => {
+  const zcodeExternal = { path: null, source: "zcode" as const };
+  const missingExternal = { path: null, source: "missing" as const };
+
+  test("invalid JSON raw → PARSE_ERROR refusal, exit 1", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: "{not json",
+      external: zcodeExternal,
+      allowIntegrityOnly: false,
+    });
+    expect(r.ok).toBe(false);
+    expect(r.exitCode).toBe(1);
+    expect(r.out).toContain("PARSE_ERROR");
+  });
+
+  test("missing Chatman-5 field → typed REFUSED with exact text, exit 1", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify({ identity: v1Body.identity, replay: v1Body.replay, standing: v1Body.standing }),
+      external: zcodeExternal,
+      allowIntegrityOnly: false,
+    });
+    expect(r.ok).toBe(false);
+    expect(r.exitCode).toBe(1);
+    expect(r.out).toContain("REFUSED: missing Chatman-5 fields");
+  });
+
+  test("v1 with structural violation → V1_ADAPTER refusal, exit 1", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify({ ...v1Body, standing: { value: "GHOST", derived_from: "x" } }),
+      external: zcodeExternal,
+      allowIntegrityOnly: false,
+    });
+    expect(r.ok).toBe(false);
+    expect(r.exitCode).toBe(1);
+    expect(r.out).toContain("V1_ADAPTER standing.value: invalid standing enum 'GHOST'");
+  });
+
+  test("structural gate outranks DFCM_ALLOW_INTEGRITY_ONLY=1 on zcode binding (toggle is not a universal bypass)", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify({ ...v1Body, standing: { value: "GHOST", derived_from: "x" } }),
+      external: zcodeExternal,
+      allowIntegrityOnly: true,
+    });
+    expect(r.ok).toBe(false);
+    expect(r.exitCode).toBe(1);
+    expect(r.out).toContain("V1_ADAPTER standing.value: invalid standing enum 'GHOST'");
+  });
+
+  test("clean v1 under zcode binding → ADMITTED via v1 adapter without external subprocess", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify(v1Body),
+      external: zcodeExternal,
+      allowIntegrityOnly: false,
+    });
+    expect(r.ok).toBe(true);
+    expect(r.exitCode).toBe(0);
+    expect(r.out).toContain("ADMITTED via v1 Chatman-5 adapter");
+  });
+
+  test("missing external validator refuses with exit 2 (integrity floor clean but gate still refuses)", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify(v1Body),
+      external: missingExternal,
+      allowIntegrityOnly: false,
+    });
+    expect(r.ok).toBe(false);
+    expect(r.exitCode).toBe(2);
+    expect(r.out).toContain("REFUSED: external validate_receipt.py missing");
+    expect(r.out).toContain("DFCM_ALLOW_INTEGRITY_ONLY=1");
+  });
+
+  test("DFCM_ALLOW_INTEGRITY_ONLY=1 flips the same refusal into an integrity-floor admit", () => {
+    const r = admitAfterIntegrity({
+      path: "unused.json",
+      raw: JSON.stringify(v1Body),
+      external: missingExternal,
+      allowIntegrityOnly: true,
+    });
+    expect(r.ok).toBe(true);
+    expect(r.exitCode).toBe(0);
+    expect(r.out).toContain("integrity floor ADMITTED");
+  });
 });
 
 // Zero-mock differential controls for the REAL sha oracle (defaultShaExists ->
@@ -315,4 +413,38 @@ describe("checkReceiptIntegrity real sha-oracle differential controls (defaultSh
     expect(bogus[0]!.detail).toContain(fabricated);
     expect(bogus[0]!.detail).toContain("is not a commit in this repository");
   });
+});
+
+// Live-wire tripwire witness ("green tree, red gate" identity): on this tree
+// `bun scripts/validate-receipts.ts` exits 1 even with every unit falsifier
+// green — BY DESIGN. receipts/v26.9.23/ZCODE-26923-01.json intentionally
+// records a nested ALIVE whose replay carries nonzero exits, and the gate must
+// refuse it fail-closed (integrity-class: survives DFCM_ALLOW_INTEGRITY_ONLY=1).
+// Skeptics have twice hand-re-derived this identity under a COAL cycle; this
+// control pins it mechanically. The floor pins (>=26 healthy admits, refused
+// corpus present) keep the gate honest in BOTH directions: a neutered
+// always-admit gate fails the rc coupling, a blanket-refusing gate fails the
+// admit floor.
+describe("live receipts:validate gate tripwire (designed rc=1)", () => {
+  test("gate exits 1 refusing ZCODE-26923-01 for ALIVE_WITH_NONZERO_EXIT while the healthy corpus still admits", () => {
+    const proc = spawnSync(
+      process.execPath,
+      [join(import.meta.dir, "..", "scripts", "validate-receipts.ts")],
+      { encoding: "utf8", timeout: 120_000 },
+    );
+    const out = (proc.stdout ?? "") + (proc.stderr ?? "");
+    // Fail-closed coupling: a refusal in the tree must flip the process exit.
+    expect(proc.status).toBe(1);
+    // The designed tripwire identity: this receipt, this integrity rule.
+    expect(out).toContain("FAIL receipts/v26.9.23/ZCODE-26923-01.json");
+    expect(out).toContain("ALIVE_WITH_NONZERO_EXIT");
+    // Healthy-corpus floor: the gate is not a blanket refuser, and the
+    // summary line itself witnesses that refusals exist (total > admitted).
+    const summary = out.match(/(\d+)\/(\d+) receipts ADMITTED/);
+    expect(summary).not.toBeNull();
+    const admitted = Number(summary![1]);
+    const total = Number(summary![2]);
+    expect(admitted).toBeGreaterThanOrEqual(26);
+    expect(total).toBeGreaterThanOrEqual(admitted + 1);
+  }, 120_000); // live repo gate subprocess (real python3 validators per receipt) — load-tolerant budget, assertions unchanged
 });

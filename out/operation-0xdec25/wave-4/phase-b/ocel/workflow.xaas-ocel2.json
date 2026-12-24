@@ -51,6 +51,9 @@
       "name": "cure_obligation_discharged"
     },
     {
+      "name": "cure_discharge_unwitnessed"
+    },
+    {
       "name": "cure_obligation_unsettled"
     }
   ],
@@ -59,7 +62,7 @@
       "id": "wf:operation-0xdec25-wave-4",
       "type": "Workflow",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       }
     },
     {
@@ -79,17 +82,9 @@
       "id": "art:A15",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-4",
           "qualifier": "part_of"
@@ -100,21 +95,9 @@
       "id": "art:A16",
       "type": "CyberneticElf",
       "attributes": {
-        "standing": "ALIVE"
+        "standing": "REFUSED"
       },
       "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
-        },
         {
           "objectId": "wf:operation-0xdec25-wave-4",
           "qualifier": "part_of"
@@ -131,10 +114,6 @@
         {
           "objectId": "wf:operation-0xdec25-wave-4",
           "qualifier": "part_of"
-        },
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "part_of"
         }
       ]
     }
@@ -143,7 +122,7 @@
     {
       "id": "e_00001",
       "type": "transition_fired",
-      "time": "2026-12-11T23:06:14.555Z",
+      "time": "2026-12-21T17:37:00.421Z",
       "attributes": {
         "transition": "__powl_t_act_A07_7",
         "label": "[ggen-author] WAFER ELF A07 (KINGMAN & AIMD GEOMETRY)",
@@ -163,7 +142,7 @@
     {
       "id": "e_00002",
       "type": "transition_fired",
-      "time": "2026-12-11T23:06:14.604Z",
+      "time": "2026-12-21T17:37:00.426Z",
       "attributes": {
         "transition": "__powl_t_act_A15_10",
         "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
@@ -183,7 +162,7 @@
     {
       "id": "e_00003",
       "type": "transition_fired",
-      "time": "2026-12-11T23:06:14.816Z",
+      "time": "2026-12-21T17:37:00.429Z",
       "attributes": {
         "transition": "__powl_t_act_A16_13",
         "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
@@ -203,7 +182,7 @@
     {
       "id": "e_00004",
       "type": "transition_fired",
-      "time": "2026-12-11T23:06:14.911Z",
+      "time": "2026-12-21T17:37:00.432Z",
       "attributes": {
         "transition": "__powl_t_act_A17_16",
         "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
@@ -223,15 +202,39 @@
     {
       "id": "e_00005",
       "type": "transition_completed",
-      "time": "2026-12-11T23:10:05.596Z",
+      "time": "2026-12-21T17:41:33.001Z",
+      "attributes": {
+        "transition": "__powl_t_act_A17_16",
+        "service_ms": "272568",
+        "wip": "4",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0000",
+        "rho": "22714.0000",
+        "lambda_alive": "0.0000"
+      },
+      "relationships": [
+        {
+          "objectId": "wf:operation-0xdec25-wave-4",
+          "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A17",
+          "qualifier": "verifies"
+        }
+      ]
+    },
+    {
+      "id": "e_00006",
+      "type": "transition_completed",
+      "time": "2026-12-21T17:41:43.873Z",
       "attributes": {
         "transition": "__powl_t_act_A07_7",
-        "service_ms": "231041",
-        "wip": "5",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0000",
-        "rho": "0.4900",
-        "lambda_alive": "0.0104"
+        "service_ms": "283452",
+        "wip": "4",
+        "aimd_reason": "saturated_hold",
+        "cs2": "0.0008",
+        "rho": "12.7821",
+        "lambda_alive": "0.0000"
       },
       "relationships": [
         {
@@ -245,111 +248,35 @@
       ]
     },
     {
-      "id": "e_00006",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:11:16.198Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "old_wip": "5",
-        "new_wip": "2",
-        "reason": "transport_timeout_md",
-        "signature": "A17:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
       "id": "e_00007",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:11:20.023Z",
+      "type": "transition_refused",
+      "time": "2026-12-21T17:42:00.752Z",
       "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "2",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
+        "transition": "__powl_t_act_A16_13",
+        "reason": "(node:87917) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 8350ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (lease-held)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3463ab00-7368-42f6-9cb1-3cfeb4af8021)",
+        "signature": "(node:87917) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 8350ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (lease-held)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3463ab00-7368-42f6-9cb1-3cfeb4af8021)",
+        "detail": "(node:87917) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 8350ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (lease-held)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3463ab00-7368-42f6-9cb1-3cfeb4af8021)"
       },
       "relationships": [
         {
           "objectId": "wf:operation-0xdec25-wave-4",
           "qualifier": "workflow"
+        },
+        {
+          "objectId": "art:A16",
+          "qualifier": "blocks"
         }
       ]
     },
     {
       "id": "e_00008",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:11:20.024Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00009",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:11:21.231Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "label": "[test-author] CRASH-SLED RIGGER A17 (COMPLIANCE & RECEIPT FALSIFIERS)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A17",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00010",
-      "type": "transition_completed",
-      "time": "2026-12-11T23:15:12.140Z",
-      "attributes": {
-        "transition": "__powl_t_act_A17_16",
-        "service_ms": "230907",
-        "wip": "2",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0000",
-        "rho": "0.3770",
-        "lambda_alive": "0.0032"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A17",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00011",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:15:12.140Z",
+      "type": "transition_refused",
+      "time": "2026-12-21T17:42:00.775Z",
       "attributes": {
         "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "2"
+        "reason": "(node:87916) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 26428ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3d9cc494-9dca-4dd9-9309-d80b4418c41d)",
+        "signature": "(node:87916) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 26428ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3d9cc494-9dca-4dd9-9309-d80b4418c41d)",
+        "detail": "(node:87916) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nOCEL: ZCODE_OCEL=1 but --output-format stream-json is missing; tap disabled (no .jsonocel)\nZCode Built-in skipped (not-due)\nZCode Built-in 刷新失败: Timed out after 26428ms waiting for the ZCode file lock: /Users/sac/.zcode/v2/runtime/provider/darwin-aarch64/0.0.0-dev/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin-refresh.json.lock\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nZCode Built-in skipped (not-due)\nError: Turn was cancelled. (traceId: 3d9cc494-9dca-4dd9-9309-d80b4418c41d)"
       },
       "relationships": [
         {
@@ -358,189 +285,7 @@
         },
         {
           "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00012",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:15:12.149Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00013",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:20:13.550Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "old_wip": "2",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00014",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:20:13.564Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A15:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00015",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:20:23.553Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00016",
-      "type": "wip_backoff",
-      "time": "2026-12-11T23:25:28.009Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "old_wip": "1",
-        "new_wip": "1",
-        "reason": "transport_timeout_md",
-        "signature": "A16:transport_backpressure"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        }
-      ]
-    },
-    {
-      "id": "e_00017",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:25:28.084Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "label": "[ash-resource] CHIMNEY REACTOR ENGINEER A15 (POWL & TRANSACTIONAL NET)",
-        "wip": "1"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00018",
-      "type": "transition_completed",
-      "time": "2026-12-11T23:29:15.980Z",
-      "attributes": {
-        "transition": "__powl_t_act_A15_10",
-        "service_ms": "227892",
-        "wip": "2",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0001",
-        "rho": "0.3764",
-        "lambda_alive": "0.0033"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A15",
-          "qualifier": "verifies"
-        }
-      ]
-    },
-    {
-      "id": "e_00019",
-      "type": "transition_fired",
-      "time": "2026-12-11T23:29:15.982Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "label": "[test-author] CRASH-SLED RIGGER A16 (POWL & 0xDEC25 FALSIFIERS)",
-        "wip": "2"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "produces"
-        }
-      ]
-    },
-    {
-      "id": "e_00020",
-      "type": "transition_completed",
-      "time": "2026-12-11T23:32:37.920Z",
-      "attributes": {
-        "transition": "__powl_t_act_A16_13",
-        "service_ms": "201938",
-        "wip": "3",
-        "aimd_reason": "clean_completion_ai",
-        "cs2": "0.0040",
-        "rho": "0.2658",
-        "lambda_alive": "0.0036"
-      },
-      "relationships": [
-        {
-          "objectId": "wf:operation-0xdec25-wave-4",
-          "qualifier": "workflow"
-        },
-        {
-          "objectId": "art:A16",
-          "qualifier": "verifies"
+          "qualifier": "blocks"
         }
       ]
     }

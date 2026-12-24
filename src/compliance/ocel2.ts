@@ -2001,15 +2001,26 @@ export function validateOcel2(
   return { ok: errors.length === 0, errors, warnings };
 }
 
-// XML 1.0 Char excludes C0 controls (except tab/LF/CR), the noncharacter blocks
-// U+FDD0..U+FDEF, and U+FFFE/U+FFFF — a serialized log containing any of these is
-// rejected by strict XML parsers, so strip the full class before escaping.
+// XML 1.0 (5th ed.) Char excludes C0 controls (except tab/LF/CR), the noncharacter
+// blocks U+FDD0..U+FDEF, U+FFFE/U+FFFF, and the surrogate blocks U+D800..U+DFFF — a
+// serialized log containing any of these is rejected by strict XML parsers, so strip
+// the full class before escaping.
 const XML_STRIP_CLASS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFDD0-\uFDEF\uFFFE\uFFFF]/gu;
 
+// Lone surrogates only. In unicode (/u) mode a valid UTF-16 surrogate pair is consumed
+// as one astral code point (U+10000..U+10FFFF) that is outside this class, so emoji and
+// other astral characters survive byte-identical; an unpaired surrogate code unit is its
+// own code point inside the class and is stripped. A naive non-/u class would strip pair
+// halves and corrupt valid astral characters. parseOcel2Xml's unescapeXml already refuses
+// numeric character references to this same class, so serialize and parse agree on what
+// XML 1.0 admits.
+const XML_LONE_SURROGATE_RE = /[\uD800-\uDFFF]/gu;
+
 function escapeXml(value: string): string {
-  // Strip XML 1.0 disallowed control/noncharacter code points before escaping
+  // Strip XML 1.0 disallowed control/noncharacter/lone-surrogate code points before escaping
   return value
     .replace(XML_STRIP_CLASS_RE, "")
+    .replace(XML_LONE_SURROGATE_RE, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -2165,6 +2176,16 @@ function parseXmlAttributes(attrSource: string): Record<string, string> {
   let m: RegExpExecArray | null;
   while ((m = attrRe.exec(attrSource)) !== null) {
     const name = m[1]!;
+    // XML 1.0 Unique Att Spec: duplicate attribute names are ill-formed. A silent
+    // last-one-wins rewrite would let a hostile document smuggle a second value past
+    // every downstream digest check, so refuse like the other malformed-XML paths.
+    if (Object.prototype.hasOwnProperty.call(attrs, name)) {
+      throw new ComplianceRefusalError(
+        "INVALID_COMPLIANCE_CONFIG",
+        `Duplicate attribute '${name}' in OCEL 2.0 XML.`,
+        "mu_on_O"
+      );
+    }
     const rawVal = m[2] !== undefined ? m[2] : (m[3] ?? "");
     attrs[name] = unescapeXml(rawVal);
   }
@@ -2441,6 +2462,21 @@ const SQLITE_OBJECT_RESERVED_COLS: ReadonlySet<string> = new Set([
   "ocel_changed_field"
 ]);
 
+// Typed attr columns carry REAL/INTEGER/NUMERIC affinity, which silently rewrites
+// well-formed numeric text on insert ("007" -> 7, "1e3" -> 1000, "9.0" -> 9) and makes
+// node:sqlite throw RangeError reading back integers beyond 2^53 — both break the
+// exportOcel2Sqlite -> importOcel2Sqlite lossless round-trip. A value only survives a
+// typed column byte-identical when Number() canonicalization reproduces its exact text;
+// anything else must overflow into zcode_ocel_*_attr_multi (TEXT affinity, no coercion).
+// False positives (e.g. "0x10", which SQLite keeps as text) merely overflow, restoring
+// byte-identically — conservative direction, never lossy.
+function affinityLossyAttrValue(value: string): boolean {
+  if (value.length === 0) return false;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return false;
+  return String(n) !== value;
+}
+
 function projectableAttrNames(
   attributes: readonly { name: string }[],
   reserved: ReadonlySet<string>
@@ -2586,15 +2622,21 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
       if (entry && obj.attributes.length > 0) {
         // Same projection law as events: reserved names and case-insensitive collisions
         // cannot live in the typed projection (a case variant resolves to the wrong
-        // column, an exact duplicate keeps only the first value), so any non-projectable
-        // attribute overflows the object's FULL attribute history into
-        // zcode_ocel_object_attr_multi (seq = original index) for wholesale restore.
+        // column, an exact duplicate keeps only the first value), and affinity-lossy
+        // values (see affinityLossyAttrValue) would be silently rewritten on insert, so
+        // any non-projectable attribute overflows the object's FULL attribute history
+        // into zcode_ocel_object_attr_multi (seq = original index) for wholesale restore.
         const seenLower = new Set<string>();
         const projectedAttrs: Ocel2ObjectAttribute[] = [];
         let needsOverflow = false;
         for (const attr of obj.attributes) {
           const key = attr.name.toLowerCase();
-          if (SQLITE_OBJECT_RESERVED_COLS.has(key) || !entry.projected.has(key) || seenLower.has(key)) {
+          if (
+            SQLITE_OBJECT_RESERVED_COLS.has(key) ||
+            !entry.projected.has(key) ||
+            seenLower.has(key) ||
+            affinityLossyAttrValue(attr.value)
+          ) {
             needsOverflow = true;
             continue;
           }
@@ -2632,27 +2674,39 @@ export function exportOcel2Sqlite(doc: Ocel2Document, dbPath: string): void {
       }
       const entry = eventTypeMap.get(ev.type);
       if (entry) {
+        // Same projection law as objects: reserved names (ocel_id/ocel_time), names
+        // outside the type's projected columns, case-insensitive sibling collisions,
+        // and affinity-lossy values (see affinityLossyAttrValue) cannot live in the
+        // single-row projection (a case variant resolves to another column, an exact
+        // duplicate keeps only one value, typed affinity silently rewrites "007" -> 7
+        // and >2^53 integers lose precision), so any non-projectable attribute
+        // overflows the event's FULL attribute history into
+        // zcode_ocel_event_attr_multi (seq = original index) for wholesale restore.
+        const seenLower = new Set<string>();
+        const projectedAttrs: Ocel2EventAttribute[] = [];
+        let needsOverflow = false;
+        for (const attr of ev.attributes) {
+          const key = attr.name.toLowerCase();
+          if (
+            SQLITE_EVENT_RESERVED_COLS.has(key) ||
+            !entry.projected.has(key) ||
+            seenLower.has(key) ||
+            affinityLossyAttrValue(attr.value)
+          ) {
+            needsOverflow = true;
+            continue;
+          }
+          seenLower.add(key);
+          projectedAttrs.push(attr);
+        }
         const tableIdent = quoteSqlIdent(`event_${entry.mapName}`);
-        const cols = ["ocel_id", "ocel_time", ...ev.attributes.map((a) => quoteSqlIdent(a.name))];
+        const cols = ["ocel_id", "ocel_time", ...projectedAttrs.map((a) => quoteSqlIdent(a.name))];
         const placeholders = cols.map(() => "?").join(", ");
-        const values = [ev.id, ev.time, ...ev.attributes.map((a) => a.value)];
+        const values = [ev.id, ev.time, ...projectedAttrs.map((a) => a.value)];
         db.prepare(`INSERT INTO ${tableIdent} (${cols.join(", ")}) VALUES (${placeholders})`).run(
           ...values
         );
-
-        // A single-row-per-event table cannot hold repeated attribute names; mirror the
-        // ocel-sqlite.ts convention by overflowing ALL attrs into zcode_ocel_event_attr_multi
-        // (seq = original index) so importOcel2Sqlite restores them losslessly.
-        const seenAttrNames = new Set<string>();
-        let hasDuplicateAttr = false;
-        for (const a of ev.attributes) {
-          if (seenAttrNames.has(a.name)) {
-            hasDuplicateAttr = true;
-            break;
-          }
-          seenAttrNames.add(a.name);
-        }
-        if (hasDuplicateAttr) {
+        if (needsOverflow) {
           const insertMultiStmt = db.prepare(
             "INSERT INTO zcode_ocel_event_attr_multi (ocel_event_id, attr_seq, attr_name, attr_value) VALUES (?, ?, ?, ?)"
           );
@@ -2769,10 +2823,38 @@ export function importOcel2Sqlite(dbPath: string): Ocel2Document {
     const objRows = db
       .prepare("SELECT ocel_id, ocel_type FROM object ORDER BY rowid")
       .all() as Array<{ ocel_id: string; ocel_type: string }>;
+
+    // Non-projectable attribute overflow (exportOcel2Sqlite): when present, the multi
+    // table carries the object's full attribute history in original order and replaces
+    // the single-row projection wholesale — same convention as the event multi table.
+    const multiAttrsByObject = new Map<string, Ocel2ObjectAttribute[]>();
+    const hasObjectMultiTable = db
+      .prepare(
+        "SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name = 'zcode_ocel_object_attr_multi'"
+      )
+      .get() as { cnt: number };
+    if (hasObjectMultiTable.cnt > 0) {
+      const multiRows = db
+        .prepare(
+          "SELECT ocel_object_id, attr_name, attr_time, attr_value FROM zcode_ocel_object_attr_multi ORDER BY ocel_object_id ASC, attr_seq ASC"
+        )
+        .all() as Array<Record<string, unknown>>;
+      for (const mr of multiRows) {
+        const oid = String(mr["ocel_object_id"]);
+        const list = multiAttrsByObject.get(oid) ?? [];
+        list.push({
+          name: String(mr["attr_name"]),
+          time: String(mr["attr_time"]),
+          value: String(mr["attr_value"])
+        });
+        multiAttrsByObject.set(oid, list);
+      }
+    }
+
     const objects: Ocel2Object[] = objRows.map((row) => ({
       id: row.ocel_id,
       type: row.ocel_type,
-      attributes: objectAttrsById.get(row.ocel_id) ?? [],
+      attributes: multiAttrsByObject.get(row.ocel_id) ?? objectAttrsById.get(row.ocel_id) ?? [],
       relationships: o2oBySource.get(row.ocel_id) ?? []
     }));
 
@@ -2854,6 +2936,35 @@ export function importOcel2Sqlite(dbPath: string): Ocel2Document {
         relationships: e2oByEvent.get(row.ocel_id) ?? []
       };
     });
+
+    // Attribute-schema closure (same law as Ocel2ComplianceBuilder.setObjectAttribute and
+    // upgradeLegacyOcelToOcel2): non-projectable attributes (reserved names, case-ambiguous
+    // siblings, duplicates) are restored wholesale from the zcode_ocel_*_attr_multi overflow
+    // tables but never existed as PRAGMA-visible columns, so they must re-enter their type
+    // schema — otherwise the round-tripped document fails validateOcel2's declared-attribute
+    // check (witnessed: object attr 'Path' case-colliding with 'path', event attr
+    // 'ocel_time' reserved).
+    for (const obj of objects) {
+      const otSchema = objectTypes.find((t) => t.name === obj.type);
+      if (!otSchema) continue;
+      for (const a of obj.attributes) {
+        if (!otSchema.attributes.some((s) => s.name === a.name)) {
+          otSchema.attributes.push({ name: a.name, type: inferOcel2AttributeType(a.value) });
+        }
+      }
+    }
+    for (const ev of events) {
+      const etSchema = eventTypes.find((t) => t.name === ev.type);
+      if (!etSchema) continue;
+      for (const a of ev.attributes) {
+        if (!etSchema.attributes.some((s) => s.name === a.name)) {
+          etSchema.attributes.push({
+            name: a.name,
+            type: PI_ATTR_NAMES.has(a.name) ? "string" : inferOcel2AttributeType(a.value)
+          });
+        }
+      }
+    }
 
     return { objectTypes, eventTypes, objects, events };
   } finally {

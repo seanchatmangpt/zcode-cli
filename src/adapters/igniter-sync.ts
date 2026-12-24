@@ -70,7 +70,15 @@ export const DEFAULT_FORBID_DOMAIN_WALL_CLOCK = [
   // false-positive on domain identifiers (FormatDate()); recorded as a failed
   // edge — needle list stays false-positive-free API names only.
   "new Date;",
-  "performance.now"
+  "performance.now",
+  // Temporal proposal namespace: bun ≥1.x ships it (typeof Temporal ===
+  // "object" witnessed 2026-12-14), and Temporal.Now.instant()/timeZoneId()
+  // evaluate the live wall-clock exactly like Date.now — neither the JS
+  // needles above nor the tripwire regexes saw it (witnessed A11 audit
+  // 2026-12-14, OPERATION 0xDEC25 wave 1). Bare-name substring like the other
+  // JS needles: inherits the documented incumbent FP class (MyTemporal.Now),
+  // boundary-FP-free at the tripwire layer.
+  "Temporal.Now"
 ];
 
 /** @deprecated Prefer DEFAULT_CLEAN_ROOM_CHECK_CMD from clean-room-drift.ts */
@@ -119,19 +127,30 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
     IgniterSyncOptions;
 
   constructor(opts: IgniterSyncOptions = {}) {
-    const requireSyncCheck = opts.requireSyncCheck !== false;
-    const gitDiffDiagnostic = opts.gitDiffDiagnostic === true;
-    this.opts = {
-      allowedMutationGlobs: DEFAULT_ALLOWED_MUTATION_GLOBS,
-      cleanRoomSyncCmd: [...DEFAULT_CLEAN_ROOM_CHECK_CMD],
-      forbidGeneratedDirs: true,
-      forbidDomainWallClock: DEFAULT_FORBID_DOMAIN_WALL_CLOCK,
-      generatedTrees: [],
-      gitDiffPaths: ["."],
-      ...opts,
-      requireSyncCheck,
-      gitDiffDiagnostic
+    // Fail-closed option pinning (witnessed A11 audit 2026-12-12): an
+    // explicit-undefined key rides the spread over the defaults — the adapter
+    // loader (index.ts normalizeAdapterOptions) always emits
+    // `allowedMutationGlobs: asStringArray(...)` / `cleanRoomSyncCmd:
+    // asStringArray(...)`, so an [adapters.ggen_igniter] table WITHOUT those
+    // keys built the court with `allowedMutationGlobs: undefined`
+    // (validateWriteScope TypeError — a crash escaping the court boundary,
+    // not a typed refusal) and `cleanRoomSyncCmd: undefined` (the clean-room
+    // gate LOUD_SKIPs on every transition although the operator never
+    // disabled it). Same posture as MarketplaceCourtAdapter: defaults
+    // normalized from opts (`??` / `!== false` / `=== true`) and re-applied
+    // AFTER the spread. Defined opt-outs (`false`, `[]`) stay honored —
+    // pinning only repairs undefined.
+    const pinned = {
+      allowedMutationGlobs: opts.allowedMutationGlobs ?? DEFAULT_ALLOWED_MUTATION_GLOBS,
+      cleanRoomSyncCmd: opts.cleanRoomSyncCmd ?? [...DEFAULT_CLEAN_ROOM_CHECK_CMD],
+      requireSyncCheck: opts.requireSyncCheck !== false,
+      gitDiffDiagnostic: opts.gitDiffDiagnostic === true,
+      forbidGeneratedDirs: opts.forbidGeneratedDirs !== false,
+      forbidDomainWallClock: opts.forbidDomainWallClock ?? DEFAULT_FORBID_DOMAIN_WALL_CLOCK,
+      generatedTrees: opts.generatedTrees ?? [],
+      gitDiffPaths: opts.gitDiffPaths ?? ["."]
     };
+    this.opts = { ...opts, ...pinned };
   }
 
   async validateWriteScope(files: string[]): Promise<ExitCode> {
@@ -170,7 +189,15 @@ export class IgniterSyncCourtAdapter implements TransitionCourtAdapter {
       this.opts.run ??
       ((cmd, cwd) => {
         const r = spawnSync(cmd[0]!, cmd.slice(1), { cwd, encoding: "utf8", env: process.env, shell: false });
-        return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
+        // Spawn-level failure (ENOENT/EACCES binary) sets r.error with empty
+        // stderr — dropping it makes the drift diagnostic zero-information
+        // ("check failed" with no cause). Verdict path unchanged (status null
+        // stays null; evaluateCleanRoomDrift classifies it).
+        return {
+          status: r.status,
+          stdout: r.stdout || "",
+          stderr: r.stderr || r.error?.message || ""
+        };
       });
 
     if (!this.opts.requireSyncCheck) {
@@ -313,6 +340,67 @@ export function findGeneratedDirs(root: string): string[] {
   return out;
 }
 
+/**
+ * Whitespace-tolerant clock tripwires alongside the exact-string needles.
+ * Needles are adjacency-exact API names, so inserted whitespace evades: `new
+ * Date (0)` (space before paren), bare `const t = new Date` (ASI supplies the
+ * semicolon — neither `new Date(` nor `new Date;` matches), `Date\n.now()`,
+ * and Rust `SystemTime :: now()` all evaluate live wall-clock with zero needle
+ * hits (witnessed A11 probe 2026-12-13, OPERATION 0xDEC25 wave 1: 4 hostile
+ * fixtures, 0 hits). Each tripwire is word-boundary anchored on the exact API
+ * name — `new DateFormatter` / `new Datagram` carry no boundary before the
+ * suffix identifier and cannot fire, so the regex layer is false-positive-free
+ * by the same law as the needle list (boundary check is strictly tighter than
+ * the needles' substring semantics, which still FP on `MyDate.now` — incumbent
+ * behavior, unchanged). Failed edges recorded, not chased: bracket-access
+ * obfuscation (`Date["now"]`) is deliberate evasion for review, not idiom;
+ * Elixir/Erlang dot forms are syntactically dot-adjacent (`System .
+ * system_time` does not parse) so no evasion class exists there.
+ *
+ * Wired into findDomainWallClock alongside the exact-string needles (witnessed
+ * A11 audit 2026-12-13, OPERATION 0xDEC25 wave 1: the const existed but the
+ * walk iterated needles only, so the hostile fixtures above still scored
+ * 0 hits — dead tripwire layer = documented evasion classes left open).
+ * Regexes are intentionally NON-global: .test() must carry no lastIndex state
+ * across files, or a prior file's scan silently shortens the next one.
+ */
+const WALL_CLOCK_TRIPWIRES: readonly { re: RegExp; label: string }[] = [
+  { re: /\bnew\s+Date\b/, label: "new Date" },
+  // Optional-chaining member access is legal JS that evaluates the live clock:
+  // `Date?.now()` short-circuits only on a nullish Date (never nullish), so it
+  // returns the same live epoch — and neither the bare needle ("Date.now" is not
+  // a substring of "Date?.now") nor `\s*\.` (cannot match `?`) hit it (witnessed
+  // A11 audit 2026-12-13, OPERATION 0xDEC25 wave 1). `\??\.` admits the chain
+  // form; the word-boundary law is unchanged — `MyDate?.now` carries no boundary
+  // before "Date" and cannot fire, so the layer stays false-positive-free.
+  { re: /\bDate\s*\??\.\s*now\b/, label: "Date.now" },
+  { re: /\bperformance\s*\??\.\s*now\b/, label: "performance.now" },
+  // Temporal.Now with whitespace/optional-chain tolerance (same law as
+  // Date.now): `Temporal ?. Now . instant()` evaluates the live clock with
+  // zero needle substrings. \bTemporal keeps it FP-free where the bare
+  // needle's substring class is not (MyTemporal.Now carries no boundary).
+  { re: /\bTemporal\s*\??\.\s*Now\b/, label: "Temporal.Now" },
+  // chrono's IMPORTED bare form: `use chrono::Utc;` + `Utc::now()` evaluates
+  // the same live clock as the chrono::Utc::now needle with zero needle
+  // substrings ("Utc::now" alone is not a substring hit — witnessed A11 audit
+  // 2026-12-14, OPERATION 0xDEC25 wave 1: 4 hostile forms, 0 hits). Sibling
+  // label = the full-path needle ("a needle and its tripwire sibling share a
+  // label" — Date.now law) so the full-path form dedupes. \bUtc keeps it
+  // FP-free: MyUtc::now carries no boundary before "Utc" and cannot fire.
+  { re: /\bUtc\s*::\s*now\b/, label: "chrono::Utc::now" },
+  // chrono::Local::now (full-path or imported) is the local-time wall clock —
+  // no needle coverage at all. \bLocal: MyLocal::now cannot fire.
+  { re: /\bLocal\s*::\s*now\b/, label: "Local::now" },
+  // The `time` crate's OffsetDateTime::now_utc() / now_local() evaluate the
+  // live wall-clock; the needle list carries no `time`-crate API. The
+  // parentheses-free bare form is the API name (never suffixed by another
+  // segment), so now(_utc|_local) covers both and no other method.
+  { re: /\bOffsetDateTime\s*::\s*now(?:_utc|_local)?\b/, label: "OffsetDateTime::now_utc" },
+  { re: /\bSystemTime\s*::\s*now\b/, label: "SystemTime::now" },
+  { re: /\bInstant\s*::\s*now\b/, label: "Instant::now" },
+  { re: /\bchrono\s*::\s*Utc\s*::\s*now\b/, label: "chrono::Utc::now" }
+];
+
 export function findDomainWallClock(root: string, needles: string[]): string[] {
   const hits: string[] = [];
   // `templates` is a first-class admitted mutation root (DEFAULT_ALLOWED_MUTATION_GLOBS:
@@ -355,9 +443,22 @@ export function findDomainWallClock(root: string, needles: string[]): string[] {
           unreadable(p);
           continue;
         }
+        // Per-file hit set: a needle and its tripwire sibling share a label
+        // (`Date.now`) — dedupe keeps the diagnostics list clean.
+        const fileHits = new Set<string>();
+        const rel = relative(root, p);
         for (const n of needles) {
-          if (text.includes(n)) hits.push(`${relative(root, p)}:${n}`);
+          if (text.includes(n)) fileHits.add(`${rel}:${n}`);
         }
+        // Whitespace-tolerant tripwire layer alongside the exact-string needles:
+        // `new Date (0)`, `const t = new Date`, `Date\n.now()`,
+        // `SystemTime :: now()` carry zero needle substrings but evaluate live
+        // wall-clock (WALL_CLOCK_TRIPWIRES doc block; witnessed A11 probe
+        // 2026-12-13, OPERATION 0xDEC25 wave 1).
+        for (const tw of WALL_CLOCK_TRIPWIRES) {
+          if (tw.re.test(text)) fileHits.add(`${rel}:${tw.label}`);
+        }
+        for (const h of fileHits) hits.push(h);
       }
     }
   };

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { visibleWidth } from "@earendil-works/pi-tui";
@@ -12,6 +12,7 @@ import { ComplianceRefusalError, parseComplianceConfigToml } from "../src/compli
 import {
   applyRuntimeArt50Provenance,
   buildArt50DisclosureEnvelope,
+  canonicalUnsealedSidecar,
   diffWorkspaceSnapshots,
   embedMarkdownProvenanceHeader,
   emitArt50DisclosureEvent,
@@ -22,7 +23,7 @@ import {
   writeProvenanceSidecar
 } from "../src/compliance/disclosure.ts";
 import { Ocel2ComplianceBuilder, validateOcel2 } from "../src/compliance/ocel2.ts";
-import { containsUnredactedSecretsOrPii } from "../src/compliance/redactor.ts";
+import { containsUnredactedSecretsOrPii, redactComplianceText } from "../src/compliance/redactor.ts";
 import { runRuntime } from "../src/launcher.ts";
 
 describe("F07: EU AI Act Art. 50(1) direct AI-interaction disclosure", () => {
@@ -958,6 +959,434 @@ describe("F08: EU AI Act Art. 50(2) machine-readable provenance marking", () => 
         expect(v.ok).toBe(false);
         expect(v.errors[0]).toContain("root must be a JSON object");
       }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 30000);
+
+  test("A09 audit (2026-12-11): seal verifier refuses root-level injected fields and markdown header never reuses non-string generatedAt", () => {
+    const root = mkdtempSync(join(tmpdir(), "zcode-prov-a09-1211-"));
+    try {
+      const wsDir = join(root, "ws");
+      mkdirSync(wsDir, { recursive: true });
+      writeFileSync(join(wsDir, "a.ts"), "export const a = 1;\n", "utf8");
+
+      // 1. Honest sidecar still verifies (no false refusal from the field allowlist)
+      const sealed = writeProvenanceSidecar({
+        sessionId: "sess_a09_1211",
+        workspaceDir: wsDir,
+        provider: "zai",
+        model: "glm-5.3",
+        profile: "art50-only",
+        ocelHeadHash: "a".repeat(64),
+        modifiedSpans: [{ filePath: "a.ts" }],
+        timestamp: "2026-12-11T00:00:00.000Z"
+      });
+      const doc = JSON.parse(readFileSync(sealed.sidecarPath, "utf8")) as Record<string, unknown>;
+      expect(verifyProvenanceSidecarSeal(doc).ok).toBe(true);
+
+      // 2. Injected root-level fields must refuse even though the seal over
+      //    canonical fields still matches (canonical drops unknown keys — the
+      //    verifier is the only enforcement point for unsealed drift).
+      for (const injected of [
+        { ...doc, injected_field: "coal" },
+        { ...doc, compliance_profile_override: "standard" },
+        { ...doc, notice: "extra" }
+      ]) {
+        const v = verifyProvenanceSidecarSeal(injected);
+        expect(v.ok).toBe(false);
+        expect(v.errors.some((e) => e.includes("unknown field(s) outside the sealed schema"))).toBe(true);
+      }
+
+      // 3. Non-string generatedAt ([2020] parses via Date.parse coercion) must
+      //    not be reused into the typed generatedAt: string header field.
+      const opts = {
+        profile: "art50-only" as const,
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: "sess_a09_1211_md"
+      };
+      const base = embedMarkdownProvenanceHeader("# Doc\nbody\n", {
+        ...opts,
+        generatedAt: "2026-12-11T00:00:00.000Z"
+      });
+      const extracted = extractMarkdownProvenanceHeader(base)!;
+      const forged = {
+        ...extracted,
+        generatedAt: [2020] as unknown as string
+      };
+      const forgedMd = `<!-- zcode:provenance:v1 ${JSON.stringify(forged)} -->\n# Doc\nbody\n`;
+      const reEmbedded = embedMarkdownProvenanceHeader(forgedMd, opts);
+      const reExtracted = extractMarkdownProvenanceHeader(reEmbedded)!;
+      expect(typeof reExtracted.generatedAt).toBe("string");
+      expect(/^\d{4}-\d{2}-\d{2}T/.test(reExtracted.generatedAt)).toBe(true);
+
+      // 4. Idempotence contract preserved for honest string timestamps
+      const twice = embedMarkdownProvenanceHeader(base, opts);
+      expect(twice).toBe(base);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 30000);
+
+  test("A09 audit (2026-12-13): markdown header gate refuses credential-shaped cliVersion; git trailer scrubs values and refuses poisoned cliVersion", () => {
+    // 1. Header gate (witnessed firing): cliVersion is the only header field not
+    //    ingest-redacted — a credential-shaped version string must fail closed
+    //    R_missing_consequence, parity with the envelope/sidecar egress gates.
+    let caught: unknown;
+    try {
+      embedMarkdownProvenanceHeader("# Doc\n", {
+        profile: "art50-only",
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: "sess_a09_gate",
+        cliVersion: "1.2.3 Bearer sk-live-9ce8af97"
+      });
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(ComplianceRefusalError);
+    expect((caught as ComplianceRefusalError).code).toBe("PROVENANCE_SEAL_FAILED");
+    expect((caught as ComplianceRefusalError).brokenTerm).toBe("R_missing_consequence");
+
+    // Anti-vacuity: the same header without the poisoned version still embeds.
+    const ok = embedMarkdownProvenanceHeader("# Doc\n", {
+      profile: "art50-only",
+      provider: "zai",
+      model: "glm-5.3",
+      sessionId: "sess_a09_gate"
+    });
+    expect(extractMarkdownProvenanceHeader(ok)).not.toBeNull();
+
+    // 2. Trailer scrub parity: credential-shaped model value scrubs at ingest
+    //    (newline sanitized, token REDACTED); lawful values pass byte-identical.
+    const trailer = formatGitProvenanceTrailer({
+      enabled: true,
+      cliVersion: "26.9.23",
+      provider: "zai",
+      model: "glm-5.3\nBearer sk-live-9ce8af97",
+      sessionId: "sess_a09_trailer"
+    });
+    expect(trailer).not.toContain("\n");
+    expect(trailer).not.toContain("sk-live-9ce8af97");
+    expect(trailer).toContain("Bearer REDACTED");
+    expect(trailer).toContain("provider=zai");
+    expect(trailer).toContain("session=sess_a09_trailer");
+
+    // 3. Trailer gate (witnessed firing): credential-shaped cliVersion refuses.
+    let trailerCaught: unknown;
+    try {
+      formatGitProvenanceTrailer({
+        enabled: true,
+        cliVersion: `26.9.23 Bearer sk-live-9ce8af97`,
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: "sess_a09_trailer2"
+      });
+    } catch (e) {
+      trailerCaught = e;
+    }
+    expect(trailerCaught).toBeInstanceOf(ComplianceRefusalError);
+    expect((trailerCaught as ComplianceRefusalError).code).toBe("PROVENANCE_SEAL_FAILED");
+    expect((trailerCaught as ComplianceRefusalError).brokenTerm).toBe("R_missing_consequence");
+
+    // Anti-vacuity: disabled trailer stays "" (no gate on empty output).
+    expect(formatGitProvenanceTrailer({ enabled: false })).toBe("");
+  });
+
+  test("A09 audit (2026-12-17): git trailer threads config redact_env into scrub and gate (option-space parity)", () => {
+    // Witnessed probe (/tmp/a09-probe-1217b.ts P1/P2): every trailer caller
+    // (launcher, compliance-cli, qms-conformity) passes the full config and
+    // threads redactEnv: cfg.compliance.redact_env into every sibling egress
+    // surface (sidecar, markdown header, envelope), but the trailer scrubbed and
+    // gated on DEFAULT_REDACT_ENV only — a custom-env secret inside sessionId
+    // persisted RAW into the trailer (P1 LEAK_RAW) while its own gate passed
+    // (P2 GATE_VACUOUS), the 2026-12-13 silent-persist class in its option-space
+    // variant. Fix: the function reads the config it already receives. A
+    // non-empty redact_env replaces the default set (house semantic,
+    // compliance-cli.ts:774); an empty/absent array keeps DEFAULT_REDACT_ENV
+    // byte-identical (never a silent weakening).
+    const name = "Z09_A09_TRAILER_TOKEN";
+    const value = "tok_live_9f8e7d4a";
+    const prev = process.env[name];
+    process.env[name] = value;
+    try {
+      const cfg = parseComplianceConfigToml(
+        '[compliance]\nprofile = "high-risk-annex-iii"\ngit_provenance_trailer = true\nredact_env = ["Z09_A09_TRAILER_TOKEN"]\n',
+        { env: {} }
+      );
+
+      // P1 parity: the configured value scrubs at ingest on the trailer surface.
+      const t1 = formatGitProvenanceTrailer({
+        enabled: true,
+        config: cfg,
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: `sess-${value}`
+      });
+      expect(t1).not.toContain(value);
+      expect(t1).toContain("session=sess-REDACTED");
+
+      // Idempotence: re-scrubbing the emitted trailer is byte-identical.
+      const t1again = formatGitProvenanceTrailer({
+        enabled: true,
+        config: cfg,
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: "sess-REDACTED"
+      });
+      expect(t1again).toBe(t1);
+
+      // P2 gate parity: cliVersion is not ingest-scrubbed — under the configured
+      // env set the gate must refuse (witnessed firing), never persist.
+      let caught: unknown;
+      try {
+        formatGitProvenanceTrailer({
+          enabled: true,
+          config: cfg,
+          provider: "zai",
+          model: "glm-5.3",
+          cliVersion: value
+        });
+      } catch (e) {
+        caught = e;
+      }
+      expect(caught).toBeInstanceOf(ComplianceRefusalError);
+      expect((caught as ComplianceRefusalError).code).toBe("PROVENANCE_SEAL_FAILED");
+      expect((caught as ComplianceRefusalError).brokenTerm).toBe("R_missing_consequence");
+
+      // Boundary: empty config array (the resolved default) keeps the default env
+      // set — lawful default-set material still scrubs (no weakening)...
+      const emptyCfg = parseComplianceConfigToml(
+        '[compliance]\nprofile = "high-risk-annex-iii"\ngit_provenance_trailer = true\nredact_env = []\n',
+        { env: {} }
+      );
+      const tDefault = formatGitProvenanceTrailer({
+        enabled: true,
+        config: emptyCfg,
+        provider: "zai",
+        model: "Bearer sk-live-9ce8af97",
+        sessionId: "sess_a09_empty_env"
+      });
+      expect(tDefault).not.toContain("sk-live-9ce8af97");
+      expect(tDefault).toContain("model=Bearer REDACTED");
+      // ...and the custom value has no env knowledge under [] (no false refusal,
+      // value-shape is not a secret shape): byte-identical to pre-fix behavior.
+      const tCustom = formatGitProvenanceTrailer({
+        enabled: true,
+        config: emptyCfg,
+        provider: "zai",
+        model: "glm-5.3",
+        sessionId: `sess-${value}`
+      });
+      expect(tCustom).toContain(`session=sess-${value}`);
+    } finally {
+      if (prev === undefined) delete process.env[name];
+      else process.env[name] = prev;
+    }
+  });
+
+  test("A09 audit (2026-12-17): seal verifier type-refuses non-string ocel_unrecorded_reason injected beside an honest seal (witnessed firing)", () => {
+    // Witnessed firing for the guard at disclosure.ts (RECORDED FAILED EDGE,
+    // probe /tmp/a09-probe-1217.ts P1): canonicalUnsealedSidecar's
+    // `typeof === "string"` filter silently DROPS a non-string
+    // ocel_unrecorded_reason from the sealed bytes, so injecting a non-string
+    // value beside a seal minted WITHOUT the field re-computes a MATCHING seal
+    // (the key is in SEALED_SIDECAR_FIELD_SET, so the field-set check passes
+    // too) — without the type-refusal the verifier asserted integrity over a
+    // document field it excluded from evidence. The 2026-12-10 tamper matrix
+    // only injects STRING reasons (caught by seal drift), so this guard had no
+    // witnessed firing until this suite (a probe with no witnessed firing
+    // carries no bits).
+    const root = mkdtempSync(join(tmpdir(), "zcode-prov-a09-1217-reason-"));
+    try {
+      const wsDir = join(root, "ws");
+      mkdirSync(wsDir, { recursive: true });
+      writeFileSync(join(wsDir, "a.ts"), "export const a = 1;\n", "utf8");
+
+      // Honest sidecar sealed WITHOUT the reason — the attack substrate: its
+      // seal covers exactly the canonical form that drops the reason.
+      const sealed = writeProvenanceSidecar({
+        sessionId: "sess_a09_1217_reason",
+        workspaceDir: wsDir,
+        provider: "zai",
+        model: "glm-5.3",
+        profile: "art50-only",
+        ocelHeadHash: "a".repeat(64),
+        modifiedSpans: [{ filePath: "a.ts" }],
+        timestamp: "2026-12-17T00:00:00.000Z"
+      });
+      const doc = JSON.parse(readFileSync(sealed.sidecarPath, "utf8")) as Record<string, unknown>;
+      expect(verifyProvenanceSidecarSeal(doc).ok).toBe(true);
+
+      // Non-string injections must type-refuse. The non-vacuity witness: the
+      // seal evidence stays intact (expectedSeal equals the honest seal —
+      // canonical drops the non-string) and no unknown-field error fires (the
+      // key is in the sealed field set), so the type-refusal is the SOLE
+      // refusal source — deleting the guard flips every probe below to ok.
+      for (const [kind, injected] of [
+        ["number", 42],
+        ["object", { reason: "ocel_not_recorded" }],
+        ["null", null]
+      ] as Array<[string, unknown]>) {
+        const forged = structuredClone(doc);
+        forged.ocel_unrecorded_reason = injected;
+        const v = verifyProvenanceSidecarSeal(forged);
+        expect(v.ok).toBe(false);
+        expect(v.errors.some((e) => e.includes("ocel_unrecorded_reason must be a string when present"))).toBe(true);
+        expect(v.expectedSeal).toBe(doc.seal_sha256 as string);
+        expect(v.errors.some((e) => e.includes("unknown field(s)"))).toBe(false);
+        void kind;
+      }
+
+      // False-refusal control: the honest shape (reason absent) still verifies;
+      // the guard refuses values, never absence.
+      expect(verifyProvenanceSidecarSeal(doc).ok).toBe(true);
+
+      // Asymmetry control: the STRING-valued injection into the same substrate
+      // is caught by seal drift instead (canonical keeps it, bytes change) —
+      // pinning WHERE each refusal law fires.
+      const stringForged = structuredClone(doc);
+      stringForged.ocel_unrecorded_reason = "ocel_not_recorded";
+      const sv = verifyProvenanceSidecarSeal(stringForged);
+      expect(sv.ok).toBe(false);
+      expect(sv.errors.some((e) => e.includes("seal_sha256 mismatch"))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 30000);
+
+  test("A09 audit (2026-12-13, boundary pin): file deletions between snapshots stay outside the provenance sidecar (RECORDED FAILED EDGE)", () => {
+    // Witnessed probe (OPERATION 0xDEC25 Wave 1 A09): diffWorkspaceSnapshots
+    // iterates after.files only, so BOTH deletion classes — a pre-existing file
+    // removed mid-run and a file created-and-deleted within the run — leave the
+    // sealed Art. 50(2) sidecar with no span, no markdown marking, and no OCEL
+    // event, while the sidecar still seal-verifies ok (the miss is in the
+    // capture surface, upstream of the seal). Closing the gap requires a
+    // sealed-schema extension (deleted-span class per the disclosure.ts
+    // failed-edge note) — a conscious recall decision over the sealed contract,
+    // NOT a silent diff change (naive wiring turns every deletion into a
+    // writeProvenanceSidecar refusal on the un-hashable missing file). If this
+    // test flips, the deletion capture surface changed deliberately.
+    const root = mkdtempSync(join(tmpdir(), "zcode-prov-a09-deletion-"));
+    try {
+      const wsDir = join(root, "ws");
+      mkdirSync(wsDir, { recursive: true });
+      writeFileSync(join(wsDir, "existing.md"), "# before\n", "utf8");
+      const before = snapshotWorkspaceFiles(wsDir);
+
+      writeFileSync(join(wsDir, "created-then-deleted.md"), "# ghost\n", "utf8");
+      writeFileSync(join(wsDir, "kept.md"), "# survivor\n", "utf8");
+      rmSync(join(wsDir, "created-then-deleted.md"), { force: true });
+      rmSync(join(wsDir, "existing.md"), { force: true });
+
+      const res = applyRuntimeArt50Provenance({
+        workspaceDir: wsDir,
+        beforeSnapshot: before,
+        sessionId: "sess_a09_deletion",
+        profile: "art50-only",
+        provider: "zai",
+        model: "glm-5.3",
+        ocelHeadHash: "a".repeat(64)
+      });
+      expect(res).not.toBeNull();
+      expect(res!.modifiedFiles).toEqual(["kept.md"]);
+      expect(res!.document.modified_spans.map((s) => s.path)).toEqual(["kept.md"]);
+      // The seal is honest over what it captured — the gap is upstream capture,
+      // not seal integrity; this assertion pins that distinction.
+      const onDisk = JSON.parse(readFileSync(res!.sidecarPath, "utf8")) as Record<string, unknown>;
+      expect(verifyProvenanceSidecarSeal(onDisk).ok).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("A09 audit (2026-12-15, boundary pin): mid-line BARE credential in eventId rides through scrub unrefused — detect==redact parity (RECORDED FAILED EDGE)", () => {
+    // Witnessed probe (OPERATION 0xDEC25 Wave 1 A09): the redactor's MIDLINE
+    // patterns are quoted-only by pinned law (redactor.ts MIDLINE block; Suite 12
+    // pin in test/compliance-redactor.test.ts), so a mid-line BARE credential
+    // assignment inside eventId rides the ingest scrub UNSCRUBBED and the
+    // mandatory Art. 50(1) envelope still ships — the egress gate AGREES
+    // (detect==redact parity: no vacuity, no false refusal). Widening the
+    // midline recall surface would start REFUSING such eventIds (mandatory
+    // disclosure fails closed), so this pass-through is a conscious recall
+    // boundary, not a silent one. If any assertion here flips, the redactor's
+    // midline recall changed deliberately.
+    const bareTokenId = "evt token=sk_a09_bare_0123456789";
+    let envelope: ReturnType<typeof buildArt50DisclosureEnvelope> | null = null;
+    expect(() => {
+      envelope = buildArt50DisclosureEnvelope({
+        profile: "standard",
+        sessionId: "sess_a09_eventid_edge",
+        eventId: bareTokenId
+      });
+    }).not.toThrow();
+    // The token rides through byte-identical (the boundary itself, pinned
+    // honestly — this asserts what IS, not what should be).
+    expect(envelope!.eventId).toBe(bareTokenId);
+    // The gate agrees with the scrub: no vacuity, no false refusal.
+    expect(containsUnredactedSecretsOrPii(JSON.stringify(envelope))).toBe(false);
+    // Control: the QUOTED midline variant IS scrubbed — pins WHERE the boundary
+    // sits (bare vs quoted), guarding against a future blanket pass-through.
+    const quoted = buildArt50DisclosureEnvelope({
+      profile: "standard",
+      sessionId: "sess_a09_eventid_edge",
+      eventId: 'evt api_key="sk_a09_quoted_0123456789"'
+    });
+    expect(quoted.eventId).not.toBe('evt api_key="sk_a09_quoted_0123456789"');
+    expect(quoted.eventId).toContain("REDACTED");
+    expect(containsUnredactedSecretsOrPii(JSON.stringify(quoted))).toBe(false);
+  });
+
+  test("A09 audit (2026-12-15, boundary pin): provenance seal is unkeyed tamper-EVIDENCE — a coordinated tamper+reseal verifies ok (RECORDED FAILED EDGE)", () => {
+    // Witnessed probe (OPERATION 0xDEC25 Wave 1 A09, /tmp/a09-probe-unkeyed-seal.ts):
+    // seal_sha256 is a bare SHA-256 over canonicalUnsealedSidecar — no key. It
+    // detects uncoordinated drift (the tamper matrix in the 2026-12-10 audit
+    // refuses every mutation WITHOUT reseal), but a write-capable attacker who
+    // edits persisted content AND recomputes the seal over the canonical form
+    // verifies clean: the seal is integrity evidence, not authenticity. Closing
+    // the gap requires a keyed HMAC over the sealed contract — a conscious
+    // operator decision over the seal format (every verifyProvenanceSidecarSeal
+    // caller, compliance-cli reconstruction, key custody), NOT a silent diff.
+    // If the tamper+reseal assertion below flips, the seal became
+    // authenticity-bearing deliberately.
+    const root = mkdtempSync(join(tmpdir(), "zcode-prov-a09-unkeyed-"));
+    try {
+      const wsDir = join(root, "ws");
+      mkdirSync(wsDir, { recursive: true });
+      writeFileSync(join(wsDir, "a.ts"), "export const a = 1;\n", "utf8");
+      const sealed = writeProvenanceSidecar({
+        sessionId: "sess_a09_unkeyed",
+        workspaceDir: wsDir,
+        provider: "zai",
+        model: "glm-5.3",
+        profile: "art50-only",
+        ocelHeadHash: "a".repeat(64),
+        modifiedSpans: [{ filePath: "a.ts" }],
+        timestamp: "2026-12-15T00:00:00.000Z"
+      });
+      const doc = JSON.parse(readFileSync(sealed.sidecarPath, "utf8")) as Record<string, unknown>;
+      expect(verifyProvenanceSidecarSeal(doc).ok).toBe(true);
+
+      // The boundary itself: tamper + recompute the unkeyed seal over the
+      // canonical form -> verifier accepts (asserts what IS, honestly).
+      const forged = structuredClone(doc);
+      forged.provider = "evil-provider-rewrites-history";
+      forged.seal_sha256 = createHash("sha256")
+        .update(JSON.stringify(canonicalUnsealedSidecar(forged)), "utf8")
+        .digest("hex");
+      const resealVerdict = verifyProvenanceSidecarSeal(forged);
+      expect(resealVerdict.ok).toBe(true);
+      expect(resealVerdict.errors).toEqual([]);
+
+      // Control: the same tamper WITHOUT reseal still refuses (the existing
+      // tripwire keeps firing — the boundary is reseal-capability, not absence
+      // of detection).
+      const naive = structuredClone(doc);
+      naive.provider = "evil-provider-rewrites-history";
+      const naiveVerdict = verifyProvenanceSidecarSeal(naive);
+      expect(naiveVerdict.ok).toBe(false);
+      expect(naiveVerdict.errors.some((e) => e.includes("seal_sha256 mismatch"))).toBe(true);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

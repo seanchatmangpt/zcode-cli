@@ -55,6 +55,9 @@ export interface OcpnSoundnessResult {
     }
   >;
   synchronizationDeadlocks?: string[];
+  /** True when the cross-object-type joint state-space exploration hit its bound (512 states / 3 tokens per place):
+   *  absence of deadlock claims above is then UNVERIFIED (truncated evidence), not proven absent. */
+  synchronizationTruncated?: boolean;
   issues: string[];
 }
 
@@ -928,6 +931,7 @@ export function validateOcpnSoundness(ocpn: OcpnModel): OcpnSoundnessResult {
 
   // Cross-object-type synchronization deadlock check over shared transitions
   const synchronizationDeadlocks: string[] = [];
+  let synchronizationTruncated = false;
   const sharedTransitions = ocpn.transitions.filter((t) => t.objectTypes.length > 1);
   if (sharedTransitions.length > 0) {
     const syncOts = [...new Set(sharedTransitions.flatMap((t) => t.objectTypes))].filter(
@@ -998,12 +1002,14 @@ export function validateOcpnSoundness(ocpn: OcpnModel): OcpnSoundnessResult {
           for (const [pIdx, add] of tr.post.entries()) nextM[pIdx]! += add;
           if (nextM.some((v) => v > MAX_JOINT_TOKENS)) {
             jointTruncated = true;
+            synchronizationTruncated = true;
             continue;
           }
           const nextKey = encode(nextM);
           if (!visited.has(nextKey)) {
             if (visited.size >= MAX_JOINT_STATES) {
               jointTruncated = true;
+              synchronizationTruncated = true;
             } else {
               visited.set(nextKey, nextM);
               queue.push(nextKey);
@@ -1035,6 +1041,7 @@ export function validateOcpnSoundness(ocpn: OcpnModel): OcpnSoundnessResult {
     sound: globalIssues.length === 0,
     perObjectType,
     synchronizationDeadlocks,
+    synchronizationTruncated,
     issues: globalIssues
   };
 }

@@ -50,9 +50,19 @@ export interface ZcodeExecutorOptions {
  * or the code followed by its status text (Too Many Requests / Service
  * Unavailable). ProviderBusinessError / rate_limit_error / ECONNRESET-class
  * tokens stay unconditional: they are unambiguous transport signatures.
+ *
+ * Only the SQUARE-bracketed `[1302]` is an unconditional convention marker:
+ * the parenthesized `(1302)` arm was removed (falsified 2026-12-14, A12 —
+ * `fatal error at src/foo.cpp(1302): undefined symbol`, a plain work failure,
+ * classified as transport backpressure because MSVC-style `file(line)`
+ * diagnostics collide with the paren convention; it fed the AIMD re-queue
+ * against a work event). Paren-form transport codes keep full coverage through
+ * the keyword arm (`provider error (1302)` matches) and the status-text arm;
+ * square brackets cannot collide with compiler diagnostics, so the witnessed
+ * `[1302]` rate-kill signature stays unconditional.
  */
 const TRANSPORT_BACKPRESSURE_RE =
-  /ProviderBusinessError|rate_limit_error|UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|rate.?limit|\[\s*1302\s*\]|\(\s*1302\s*\)|\berror\s+code\s*:?\s*1302\b|(?:\bstatus(?:_?code)?|\bcode|\berror|\bhttp|\bprovider)\W{0,8}"?\s*(?:429|503|1302)\b|\b(?:429|503)\b\W{0,8}(?:too\s+many\s+requests|service\s+unavailable)/i;
+  /ProviderBusinessError|rate_limit_error|UND_ERR_CONNECT_TIMEOUT|ECONNRESET|ETIMEDOUT|rate.?limit|\[\s*1302\s*\]|\berror\s+code\s*:?\s*1302\b|(?:\bstatus(?:_?code)?|\bcode|\berror|\bhttp|\bprovider)\W{0,8}"?\s*(?:429|503|1302)\b|\b(?:429|503)\b\W{0,8}(?:too\s+many\s+requests|service\s+unavailable)/i;
 
 const MAX_TURNS_RE = /error_max_turns|Reached maximum number of turns/i;
 const SESSION_ID_RE = /"sessionId"\s*:\s*"([^"]+)"/;
@@ -210,6 +220,12 @@ export function createZcodeAgentExecutor(
         if (forceKillTimer) clearTimeout(forceKillTimer);
         if (drainGuardTimer) clearTimeout(drainGuardTimer);
         if (logStream && logUsable) logStream.end();
+        // Post-finish writes are intentionally dropped, never disclosed: a
+        // grandchild inheriting the pipe write end can deliver stdout data after
+        // end(), and a write-after-end 'error' here would announce "telemetry
+        // degraded" on a normally-completed transition. Only pre-finish log
+        // failures are fail-loud disclosures.
+        logUsable = false;
         resolveRun(res);
       };
 
@@ -269,7 +285,16 @@ export function createZcodeAgentExecutor(
       // Shared end-of-run classification: used by both `close` (normal path)
       // and the orphan-pipe drain guard (grandchild holds the pipe write end).
       const handleEnd = (code: number | null | undefined) => {
-        if (timedOut) {
+        // A delivered natural exit code is decisive over a fired stall callback:
+        // when the host loop is blocked across the deadline, node (libuv) runs
+        // the timers phase BEFORE the pending exit callback (witnessed:
+        // timer@527 | exit@544 for a child that exited 0 at ~50ms), so the
+        // stall callback can set timedOut on a child that had already finished
+        // its work. The 124 transport classification is lawful only when the
+        // child was actually killed by the ladder (code === null, signal
+        // delivered); a synthetic 124 from a natural exit would feed the AIMD
+        // re-queue against a transport event that never happened.
+        if (timedOut && code === null) {
           finish({
             outcome: {
               ok: false,
@@ -306,6 +331,16 @@ export function createZcodeAgentExecutor(
 
       child.on("exit", (code) => {
         exitCodeSeen = code;
+        // The stall/escalation ladder guards a hung CHILD, not a hung pipe: once
+        // `exit` fires the direct child is dead, so the timer must be disarmed
+        // here — `finish()` only runs on `close`, and a grandchild holding the
+        // pipe write end can defer `close` past the stall deadline (witnessed:
+        // exit at 400ms, stall at 600ms fired on the already-exited pid, set
+        // `timedOut`, and the drain guard then classified a successful run as
+        // exit 124 + transportBackpressure — a transport event that never
+        // happened, feeding the AIMD re-queue).
+        if (stallTimer) clearTimeout(stallTimer);
+        if (forceKillTimer) clearTimeout(forceKillTimer);
         // The direct child is dead; if `close` never arrives because an
         // inherited-pipe grandchild still holds the write end, force-finish
         // after the grace window instead of stalling the loop forever.
@@ -354,10 +389,18 @@ export function createZcodeAgentExecutor(
     let result = await runOnce(baseArgs, safeId);
     let continuations = 0;
 
+    // Backpressure ≠ max-turns (witnessed 2026-12-15, A12 Bell-6 falsifier: a
+    // run emitting sessionId + error_max_turns + a `[1302]` rate-kill resumed,
+    // and the resumed outcome then reported transportBackpressure:false — the
+    // transport signal was erased from the returned value, so the AIMD re-queue
+    // never saw the rate-kill). A transport-classified run is rejected by the
+    // transport layer and re-queued upstream; `--resume` may not resurrect it —
+    // same law already pinned for the timeout path (hitMaxTurns:false there).
     while (
       !opts.minimalFlags &&
       !result.outcome.ok &&
       result.hitMaxTurns &&
+      !result.outcome.transportBackpressure &&
       result.sessionId &&
       continuations < maxContinuations
     ) {
